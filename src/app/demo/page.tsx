@@ -100,13 +100,13 @@ export default function DemoPage() {
             <p className="kick">Simulated wallet · play money</p>
             <h1>Try it <em>on one device.</em></h1>
             <p className="lead">
-              Ask for money as the seller. Hear it and approve it as the customer.
+              A shop&apos;s AI assistant asks for money. Only the customer approves it, in Pay Alone.
             </p>
           </div>
           <ol className="d5-steps" aria-label="How to try it">
-            <li><span aria-hidden="true">01</span><b>Seller</b> Pick the customer, enter 2000, send.</li>
+            <li><span aria-hidden="true">01</span><b>Shop</b> Ask the shop assistant to buy rice. Press Enter to send it to Pay Alone.</li>
             <li><span aria-hidden="true">02</span><b>Customer</b> Hear the amount. Approve it.</li>
-            <li><span aria-hidden="true">03</span><b>Seller</b> See it arrive.</li>
+            <li><span aria-hidden="true">03</span><b>Customer</b> Hear the receipt. The shop is paid in play money.</li>
           </ol>
         </header>
 
@@ -131,7 +131,7 @@ export default function DemoPage() {
               </div>
               <div className="demo-stage" data-tab={tab}>
                 <div className="demo-col"><span className="demo-label customer"><Icon name="person" size={18} /> Customer</span><iframe key={`c${frame}`} className="demo-pane customer" title="Customer app" src="/wallet" allow="microphone; autoplay; publickey-credentials-get; publickey-credentials-create" /></div>
-                <div className="demo-col"><span className="demo-label seller"><Icon name="shop" size={18} /> Seller</span><iframe key={`s${frame}`} className="demo-pane seller" title="Seller app" src="/merchant" allow="camera; autoplay" /></div>
+                <div className="demo-col"><span className="demo-label seller"><Icon name="shop" size={18} /> Seller</span><iframe key={`s${frame}`} className="demo-pane seller" title="Shop assistant (AI agent)" src="/agent-shop/index.html" allow="autoplay" /></div>
               </div>
             </>
           )}
