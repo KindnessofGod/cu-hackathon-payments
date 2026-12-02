@@ -19,6 +19,7 @@
     "@simplewebauthn/browser": "^14.0.0",
     "@simplewebauthn/server": "^14.1.0",
     "@supabase/supabase-js": "2.118.0",
+    "@vercel/analytics": "^2.0.1",
     "jsqr": "^1.4.0",
     "morphdom": "^2.7.4",
     "next": "16.4.6",

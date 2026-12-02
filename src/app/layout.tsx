@@ -4,6 +4,8 @@ import { currentCustomer } from "@/lib/http";
 import { Inter, Instrument_Serif } from "next/font/google";
 import "./globals.css";
 import "./app-v5.css";
+import { Analytics } from "@vercel/analytics/next";
+import ReadAloud from "@/components/ReadAloud";
 
 const sans = Inter({ subsets: ["latin"], variable: "--font-sans", display: "swap" });
 const serif = Instrument_Serif({ subsets: ["latin"], weight: "400", style: ["normal", "italic"], variable: "--font-serif", display: "swap" });
@@ -33,7 +35,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             SIMULATED DEMO: pretend wallet, play money. No real money moves.
           </div>
         )}
+        <ReadAloud />
         {children}
+        <Analytics />
       </body>
     </html>
   );
