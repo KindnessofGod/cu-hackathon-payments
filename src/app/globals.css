@@ -565,3 +565,10 @@ input:focus, select:focus { border-color: var(--ink); box-shadow: 0 0 0 4px rgba
 .demo-stage { gap: 2rem; }
 .demo-steps li { border-radius: 24px; }
 .demo-bar .demo-tabs button { min-height: 3rem; }
+
+/* Read this page aloud (components/ReadAloud.tsx): calm pill, bottom right, large target, strong focus ring. */
+.read-aloud { position: fixed; right: 16px; bottom: 16px; z-index: 50; min-height: 48px; padding: 0 20px; border-radius: 999px; border: 1px solid #0d1f19; background: #0d1f19; color: #f6f3ec; font: 600 15px/1 var(--font-sans), system-ui, sans-serif; cursor: pointer; box-shadow: 0 4px 16px rgba(13, 31, 25, 0.18); }
+.read-aloud:hover { background: #17352b; }
+.read-aloud:focus-visible { outline: 3px solid #b6e34a; outline-offset: 3px; }
+.read-aloud-note { position: fixed; right: 16px; bottom: 72px; z-index: 50; max-width: 280px; padding: 10px 14px; border-radius: 12px; background: #fff; color: #0d1f19; border: 1px solid #0d1f19; font-size: 14px; }
+@media (prefers-reduced-motion: reduce) { .read-aloud { transition: none; } }
