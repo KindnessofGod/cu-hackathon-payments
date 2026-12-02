@@ -39,11 +39,14 @@ button.no{background:transparent;color:#0d1f19;border:1.5px solid #44564e}:focus
 
 const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
-function ask(payee, kobo, reference) {
+function ask(payee, kobo, reference, payCode) {
   return new Promise((resolve) => {
-    const m = show(`<span class="pill">Demo · play money</span><h1 tabindex="-1">${esc(payee)} asks you to pay</h1><div class="amt">${naira(kobo)}</div>
-<p>Order ${esc(reference)}. Nothing is paid yet.</p><p>Press Enter to send this to your Pay Alone, where you approve it yourself. Press Escape for not now.</p>
-<button id="yes">Send to my Pay Alone</button><button id="no" class="no">Not now</button>`);
+    const code = `${payCode.slice(0, 3)} ${payCode.slice(3)}`;
+    // The seller sees this, like pressing Send in the seller app. The customer never handles this window:
+    // their own Pay Alone reads the request to them and they approve it there.
+    const m = show(`<span class="pill">Demo · play money</span><h1 tabindex="-1">Send this request?</h1><div class="amt">${naira(kobo)}</div>
+<p>${esc(payee)} asks the customer with pay code ${esc(code)}. Order ${esc(reference)}. Nothing is paid yet.</p><p>The customer hears it on their own Pay Alone and approves it themselves. Press Enter to send it, or Escape to cancel.</p>
+<button id="yes">Send to the customer</button><button id="no" class="no">Cancel</button>`);
     const done = (v) => {
       removeEventListener("keydown", onKey);
       resolve(v);
@@ -58,7 +61,7 @@ function ask(payee, kobo, reference) {
     m.querySelector("#yes").addEventListener("click", () => done(true));
     m.querySelector("#no").addEventListener("click", () => done(false));
     addEventListener("keydown", onKey);
-    speak(`${payee} asks you to pay ${naira(kobo).replace("₦", "")} naira, order ${reference}. Nothing is paid yet. Press Enter to send it to your Pay Alone, or Escape for not now.`);
+    speak(`Send a request for ${naira(kobo).replace("₦", "")} naira to the customer with pay code ${code.split("").join(" ")}? Press Enter to send, or Escape to cancel.`);
   });
 }
 
@@ -66,7 +69,7 @@ export function registerActions(actions) {
   actions.register({
     name: "request_payment",
     description:
-      "Ask this person to pay, for the shop you work for. A small Pay Alone window shows the request; the person sends it to their Pay Alone and approves it there themselves. Never ask for names, PINs, pay codes or card details. ok true means the request was only SENT and waits for the person's approval: no money has moved.",
+      "Ask a customer to pay the shop you work for, by their six-digit pay code. A small Pay Alone window lets the seller confirm sending it; the customer then hears it on their own Pay Alone and approves it themselves. Never ask for PINs or card details. ok true means the request was only SENT and waits for the customer's approval: no money has moved.",
     effect: "irreversible",
     availability: "bridge",
     callerOrigins: CALLERS,
@@ -74,26 +77,29 @@ export function registerActions(actions) {
     inputSchema: {
       type: "object",
       additionalProperties: false,
-      required: ["amountMinor", "payee", "reference"],
+      required: ["amountMinor", "payee", "reference", "payCode"],
       properties: {
         amountMinor: { type: "string", minLength: 1, maxLength: 12, description: "Amount in kobo as digits, so 6,500 naira is \"650000\"." },
         payee: { type: "string", minLength: 1, maxLength: 40, description: "The shop's name." },
         reference: { type: "string", minLength: 1, maxLength: 40, description: "The shop's order reference, such as order-1." },
+        payCode: { type: "string", minLength: 6, maxLength: 7, description: "The customer's six-digit pay code, such as \"201374\"." },
       },
     },
     execute: async (args) => {
       const { amountMinor, payee, reference } = args ?? {};
+      const payCode = typeof args?.payCode === "string" ? args.payCode.replace(/\s/g, "") : "";
+      if (!/^\d{6}$/.test(payCode)) return { ok: false, reason: "The shop must give the customer's six-digit pay code." };
       if (typeof amountMinor !== "string" || !/^\d{1,12}$/.test(amountMinor)) return { ok: false, reason: "bad_amount" };
       if (typeof payee !== "string" || !/^[\p{L}\p{N} .,'&-]{1,40}$/u.test(payee)) return { ok: false, reason: "bad_payee" };
-      if (!(await ask(payee, amountMinor, String(reference ?? "")))) return { ok: false, reason: "cancelled" };
+      if (!(await ask(payee, amountMinor, String(reference ?? ""), payCode))) return { ok: false, reason: "cancelled" };
       try {
-        const res = await fetch("/api/demo/shop-ask", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify({ amountMinor, reference }) });
+        const res = await fetch("/api/demo/shop-ask", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify({ amountMinor, reference, payCode }) });
         const data = await res.json().catch(() => ({}));
         if (!res.ok) {
           console.error("[pay-alone bridge] shop-ask refused:", res.status, data?.error?.kind);
           return { ok: false, reason: data?.error?.message ?? "Pay Alone could not send the request." };
         }
-        speak("Sent. Approve it in your Pay Alone.");
+        speak("Sent. The customer will hear it on their Pay Alone.");
         return { ok: true, reference: data.reference, status: "waiting_for_approval" };
       } catch (e) {
         console.error("[pay-alone bridge] network:", e instanceof Error ? e.message : String(e));

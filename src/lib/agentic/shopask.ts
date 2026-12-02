@@ -3,9 +3,12 @@
 // customer only, and the customer approves it in their own Pay Alone screen. Nothing here pays. Play money.
 export const SHOP_ASK_MAX_KOBO = BigInt(5_000_000); // N50,000: the demo customer's weekly limit
 
-export type ShopAsk = { ok: true; major: string; reference: string } | { ok: false; reason: "bad_amount" | "over_limit" | "bad_reference" };
+export type ShopAsk = { ok: true; major: string; reference: string; payCode: string } | { ok: false; reason: "bad_amount" | "over_limit" | "bad_reference" | "bad_pay_code" };
 
-export function parseShopAsk(raw: { amountMinor?: unknown; reference?: unknown }): ShopAsk {
+export function parseShopAsk(raw: { amountMinor?: unknown; reference?: unknown; payCode?: unknown }): ShopAsk {
+  // The seller's cashier agent gets the customer's pay code the way the seller app does (QR or typed).
+  const code = typeof raw.payCode === "string" ? raw.payCode.replace(/\s/g, "") : "";
+  if (!/^\d{6}$/.test(code)) return { ok: false, reason: "bad_pay_code" };
   const a = raw.amountMinor;
   if (typeof a !== "string" || !/^\d{1,12}$/.test(a) || BigInt(a) <= BigInt(0)) return { ok: false, reason: "bad_amount" };
   if (BigInt(a) > SHOP_ASK_MAX_KOBO) return { ok: false, reason: "over_limit" };
@@ -13,5 +16,5 @@ export function parseShopAsk(raw: { amountMinor?: unknown; reference?: unknown }
   if (typeof ref !== "string" || !/^[A-Za-z0-9 ._-]{1,40}$/.test(ref)) return { ok: false, reason: "bad_reference" };
   const k = BigInt(a);
   const major = `${k / BigInt(100)}.${String(k % BigInt(100)).padStart(2, "0")}`;
-  return { ok: true, major, reference: ref };
+  return { ok: true, major, reference: ref, payCode: code };
 }

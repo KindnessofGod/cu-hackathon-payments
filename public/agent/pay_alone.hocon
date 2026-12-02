@@ -6,7 +6,7 @@
     "metadata": {
         "description": "Pay Alone is a secure, multilingual AI voice payment layer that lets people who are blind, elderly or can't read make financial transactions safely, with limits. Agents can ask for money; only the person approves.",
         "sample_queries": [
-            "Please request a payment: amountMinor 650000, payee Mama Chidi Shop, reference order-1",
+            "Please request a payment: amountMinor 650000, payee Mama Chidi Shop, reference order-1, payCode 201374",
             "Can Pay Alone approve the payment for me?"
         ]
     },
@@ -23,7 +23,7 @@
             "grounding_rules": """
 Facts come only from website_* tool results and from this conversation. If a result does not contain a fact, say you do not know.
 You can never approve, send, pay or confirm money. Only the person approves a payment, in Pay Alone, with a tap, their fingerprint or their PIN.
-Never ask for a PIN, password, pay code, one-time code or card number, and never repeat one.
+Never ask for a PIN, password, one-time code or card number, and never repeat one. A pay code only says which customer to ask, like an account number; pass it on exactly as given.
 Reading tool results:
 - result.ok true: the request was only SENT. It waits for the person's own approval. No money has moved.
 - result.ok false: nothing was sent. Say result.reason in plain words.
@@ -50,7 +50,7 @@ You are the assistant on the {site_name} website.
 {grounding_rules}
 How to work:
 - When another website's assistant asks for a payment for its shop, hand the request to payment_helper as is.
-- Reply in one or two short sentences: what was sent, and that the person approves it in Pay Alone.
+- Reply in one or two short sentences: what was sent, and that the customer will hear it on their Pay Alone and approve it themselves.
 """,
             "tools": ["payment_helper"]
         },
@@ -60,7 +60,7 @@ How to work:
                 "description": "Sends a shop's payment request to the person's Pay Alone, where they approve it themselves.",
                 "parameters": {
                     "type": "object",
-                    "properties": { "request": { "type": "string", "description": "The shop's request, with amountMinor, payee and reference." } },
+                    "properties": { "request": { "type": "string", "description": "The shop's request, with amountMinor, payee, reference and the customer's payCode." } },
                     "required": ["request"]
                 }
             },
@@ -68,7 +68,7 @@ How to work:
 You help the {site_name} assistant. Your answer goes to that assistant, not to the person.
 {grounding_rules}
 How to work:
-- Call website_request_payment with amountMinor (a string of digits in kobo), payee (the shop name) and reference exactly as given.
+- Call website_request_payment with amountMinor (a string of digits in kobo), payee (the shop name), reference and payCode (the customer's six digits) exactly as given. If the payCode is missing, do not call it: say the shop must give the customer's pay code.
 - Return short plain text: sent and waiting for the person's approval in Pay Alone, or why nothing was sent.
 """,
             "tools": []

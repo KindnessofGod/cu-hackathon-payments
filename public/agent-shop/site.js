@@ -16,13 +16,15 @@ function render() {
     const n = document.createElement("span"); n.className = "n"; n.textContent = i.name;
     const p = document.createElement("span"); p.className = "p"; p.textContent = naira(i.priceMinor);
     const b = document.createElement("button"); b.textContent = "Add"; b.setAttribute("aria-label", `Add ${i.name}, ${naira(i.priceMinor)}`);
-    b.addEventListener("click", () => { App.page.addItem(i.id, 1); render(); say(`Added ${i.name}. Your basket total is ${naira(App.page.getState().totalMinor)}.`); });
+    b.addEventListener("click", () => { App.page.addItem(i.id, 1); render(); say(`Added ${i.name}. The total is ${naira(App.page.getState().totalMinor)}.`); });
     li.append(n, p, b);
     return li;
   }));
   const basket = document.getElementById("basket");
   basket.replaceChildren();
-  if (s.cart.length === 0) { basket.textContent = "Your basket is empty."; return; }
+  const custline = document.getElementById("custline");
+  if (custline) custline.textContent = s.customer ? `Serving the customer with pay code ${s.customer}.` : "No customer yet. Scan or type their pay code.";
+  if (s.cart.length === 0) { basket.textContent = "The basket is empty."; return; }
   const lines = s.cart.map((c) => `${c.qty} × ${CATALOG.find((i) => i.id === c.id).name}`).join(", ");
   const t = document.createElement("b"); t.textContent = naira(s.totalMinor);
   basket.append(lines, document.createElement("br"), t);
@@ -39,7 +41,7 @@ class Mount {
       const orig = booted.engine.onActionConfirm;
       const needsKey = !booted.engine.mockLLM && !booted.engine.publisherFundedLLM && (!booted.engine.byokKey || booted.engine.byokKey === "demo");
       status.textContent = needsKey ? "Assistant needs your AI provider key. Add it in AI model settings below." : "Assistant connected to this page.";
-      say(needsKey ? "This shop's assistant needs an AI provider key before it can chat. You can still add items with the buttons." : "The shop assistant is ready. Type a request and press Enter.");
+      say(needsKey ? "This shop's assistant needs an AI provider key before it can chat. You can still add items with the buttons." : "The cashier is ready. Type what the customer is buying and press Enter.");
       setInterval(render, 1500);
       void orig;
     } catch (e) {
@@ -50,5 +52,12 @@ class Mount {
   }
 }
 render();
+document.getElementById("cust")?.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const input = document.getElementById("paycode");
+  const r = App.page.setCustomer(input.value);
+  render();
+  say(r.ok ? `Customer set: pay code ${r.customer}.` : "That is not a pay code. It has six digits, on the customer's Pay Alone card.");
+});
 document.addEventListener("keydown", (e) => { if (e.key === "Enter" && document.activeElement === document.body) say("You can add items with the buttons, or ask the assistant. Press Tab to reach them."); });
 await Mount.start();

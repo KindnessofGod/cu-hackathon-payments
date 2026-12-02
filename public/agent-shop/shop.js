@@ -1,5 +1,6 @@
 // Mama Chidi Shop: a tiny demo shop that is its own agentic website, on a different origin from Pay Alone.
-// Money is integer kobo as strings. The shop never holds a PIN, a pay code or an approval: it only ASKS.
+// The seller's AI cashier. Money is integer kobo as strings. It holds the customer's pay code (scanned or typed,
+// as in the seller app) but never a PIN or an approval: it only ASKS, and the customer approves in Pay Alone.
 export const CATALOG = [
   { id: "bread", name: "Fresh bread", priceMinor: "150000" },
   { id: "rice", name: "Rice, 5 kg", priceMinor: "650000" },
@@ -11,6 +12,7 @@ export class Shop {
   constructor() {
     this.cart = new Map();
     this.version = 0;
+    this.customer = null; // six-digit pay code of the customer being served
   }
 
   total() {
@@ -26,6 +28,7 @@ export class Shop {
       catalog: CATALOG.map((i) => ({ ...i })),
       cart: [...this.cart].map(([id, qty]) => ({ id, qty })),
       totalMinor: this.total().toString(),
+      customer: this.customer ? `${this.customer.slice(0, 3)} ${this.customer.slice(3)}` : null,
     };
   }
 
@@ -37,10 +40,20 @@ export class Shop {
     return { ok: true, ...this.getState() };
   }
 
+  /** The customer's pay code, from their QR or read out by them. Six digits; spaces allowed. */
+  setCustomer(payCode) {
+    const code = typeof payCode === "string" ? payCode.replace(/\s/g, "") : "";
+    if (!/^\d{6}$/.test(code)) return { ok: false, reason: "bad_pay_code" };
+    this.customer = code;
+    this.version += 1;
+    return { ok: true, ...this.getState() };
+  }
+
   /** What the shop's agent may ask Pay Alone for: amount, payee, reference. Nothing else. */
   paymentAsk() {
     if (this.cart.size === 0) return { ok: false, reason: "cart_empty" };
-    return { ok: true, ask: { amountMinor: this.total().toString(), payee: SHOP_NAME, reference: `order-${this.version}` } };
+    if (!this.customer) return { ok: false, reason: "no_customer" };
+    return { ok: true, ask: { amountMinor: this.total().toString(), payee: SHOP_NAME, reference: `order-${this.version}`, payCode: this.customer } };
   }
 }
 export const App = { page: new Shop() };
