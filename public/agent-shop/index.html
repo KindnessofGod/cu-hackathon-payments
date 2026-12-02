@@ -13,6 +13,11 @@
     .shop-items .n { flex: 1; } .shop-items .p { color: var(--ink-2); }
     .shop-items button, .basket button { min-height: 2.75rem; padding: .4rem 1.1rem; border-radius: 999px; border: 0; background: var(--brand); color: #fff; font: 600 .95rem var(--sans); cursor: pointer; }
     .basket { margin-top: 1.5rem; max-width: 30rem; font-size: 1rem; }
+    .cust { margin-top: 1.25rem; max-width: 30rem; display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+    .cust label { width: 100%; font-weight: 600; }
+    .cust input { flex: 1 1 12rem; font: inherit; font-size: 1.1rem; padding: .65rem .8rem; border: 1.5px solid #44564e; border-radius: .6rem; letter-spacing: .08em; }
+    .cust button { font: inherit; padding: .65rem 1.1rem; border-radius: 999px; border: 0; background: #0e7a55; color: #fff; font-weight: 600; }
+    .cust p { width: 100%; margin: .25rem 0 0; }
     .basket b { font-family: var(--serif); font-weight: 400; font-size: 2rem; }
   </style>
   <script type="module" src="site.js"></script>
@@ -22,9 +27,15 @@
   <div class="pa-wrap">
     <header class="pa-hero">
       <h1>Mama Chidi <em>Shop.</em></h1>
-      <p class="pa-lead">Choose what you need. When you pay, only you approve it, on Pay Alone.</p>
+      <p class="pa-lead">The seller's AI cashier. It asks the customer's Pay Alone for the money. The customer hears it and approves it themselves.</p>
       <ul class="shop-items" id="items" aria-label="Items for sale"></ul>
-      <div class="basket" id="basket" role="status" aria-live="polite">Your basket is empty.</div>
+      <div class="basket" id="basket" role="status" aria-live="polite">The basket is empty.</div>
+      <form class="cust" id="cust" aria-label="Customer">
+        <label for="paycode">Customer's pay code</label>
+        <input id="paycode" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="6 digits, on their Pay Alone card">
+        <button type="submit">Set customer</button>
+        <p id="custline" role="status" aria-live="polite">No customer yet. Scan or type their pay code.</p>
+      </form>
     </header>
     <main class="pa-card" id="assistant" aria-labelledby="assistant-heading">
       <h2 id="assistant-heading" style="position:absolute;left:-9999px">Ask the shop assistant</h2>
@@ -35,7 +46,7 @@
         <div class="assistant-panels"><div data-ns-slot="chat"></div><div data-ns-slot="agents"></div></div>
         <div data-ns-slot="settings"></div>
       </div>
-      <p class="pa-note">This shop's assistant asks Pay Alone, another site, to request your payment, after you agree on a card. Your messages go to the AI provider you choose in the settings.</p>
+      <p class="pa-note">This cashier asks Pay Alone, another site, to request the payment. The seller confirms the request in a Pay Alone window; the customer approves it on their own Pay Alone. Your messages go to the AI provider you choose in the settings.</p>
     </main>
   </div>
 </body>

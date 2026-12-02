@@ -5,15 +5,15 @@
       "name": "harbor_shop",
       "front_man": "shop_assistant",
       "hocon": "./harbor_shop.network.json",
-      "description": "A small demo shop. Its assistant fills your basket and asks Pay Alone to request the payment from you.",
+      "description": "A small demo shop. Its AI cashier rings up items for the seller and asks Pay Alone to request the payment from the customer, who approves it on their own Pay Alone.",
       "tags": [
         "agentified-website",
         "demo-shop"
       ],
       "sample_queries": [
         "What do you sell?",
-        "Add two loaves of bread and a bag of rice to my basket.",
-        "I want to pay now.",
+        "Ring up two loaves of bread and a bag of rice.",
+        "Charge the customer with pay code 201374.",
         "Can you give me a loan?"
       ]
     }
@@ -75,6 +75,7 @@
     "agentTools": [
       "get_shop",
       "add_item",
+      "set_customer",
       "payment_ask"
     ]
   }

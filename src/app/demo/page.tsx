@@ -102,12 +102,12 @@ export default function DemoPage() {
             <p className="kick">Simulated wallet · play money</p>
             <h1>Try it <em>on one device.</em></h1>
             <p className="lead">
-              A shop&apos;s AI assistant asks for money. Only the customer approves it, in Pay Alone.
+              The shop&apos;s AI cashier asks for money. The customer hears it and approves it alone.
             </p>
           </div>
           <ol className="d5-steps" aria-label="How to try it">
-            <li><span aria-hidden="true">01</span><b>Shop</b> Ask the shop assistant to buy rice. Press Enter to send it to Pay Alone.</li>
-            <li><span aria-hidden="true">02</span><b>Customer</b> Hear the amount. Approve it.</li>
+            <li><span aria-hidden="true">01</span><b>Shop</b> Tell the AI cashier what the customer buys and their pay code. Press Enter to send.</li>
+            <li><span aria-hidden="true">02</span><b>Customer</b> Hear who is asking and how much. Approve it.</li>
             <li><span aria-hidden="true">03</span><b>Customer</b> Hear the receipt. The shop is paid in play money.</li>
           </ol>
         </header>
