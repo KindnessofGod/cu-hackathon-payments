@@ -13,6 +13,9 @@ const eslintConfig = defineConfig([
     "build/**",
     "next-env.d.ts",
     ".claude/**",
+    // Vendored Cognizant agent runtime and plain static agent files.
+    "public/agent/**",
+    "public/agent-shop/**",
   ]),
   {
     // Reading localStorage and the URL once after mount needs a setState in an effect.

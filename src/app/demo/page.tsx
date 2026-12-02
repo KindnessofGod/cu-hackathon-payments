@@ -31,6 +31,8 @@ export default function DemoPage() {
   const [session, setSession] = useState<Session | null>(null);
   const [frame, setFrame] = useState(0); // changing this reloads both panes
   const [tab, setTab] = useState<"customer" | "seller">("customer");
+  // Seller side: the shop's AI assistant (Open Agentic Web entry) or the original seller app.
+  const [seller, setSeller] = useState<"agent" | "app">("agent");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [panel, setPanel] = useState<"" | "key" | "judge">("");
@@ -100,13 +102,13 @@ export default function DemoPage() {
             <p className="kick">Simulated wallet · play money</p>
             <h1>Try it <em>on one device.</em></h1>
             <p className="lead">
-              Ask for money as the seller. Hear it and approve it as the customer.
+              A shop&apos;s AI assistant asks for money. Only the customer approves it, in Pay Alone.
             </p>
           </div>
           <ol className="d5-steps" aria-label="How to try it">
-            <li><span aria-hidden="true">01</span><b>Seller</b> Pick the customer, enter 2000, send.</li>
+            <li><span aria-hidden="true">01</span><b>Shop</b> Ask the shop assistant to buy rice. Press Enter to send it to Pay Alone.</li>
             <li><span aria-hidden="true">02</span><b>Customer</b> Hear the amount. Approve it.</li>
-            <li><span aria-hidden="true">03</span><b>Seller</b> See it arrive.</li>
+            <li><span aria-hidden="true">03</span><b>Customer</b> Hear the receipt. The shop is paid in play money.</li>
           </ol>
         </header>
 
@@ -127,11 +129,12 @@ export default function DemoPage() {
                   <button role="tab" aria-selected={tab === "customer"} className={tab === "customer" ? "" : "secondary"} onClick={() => setTab("customer")}>Customer</button>
                   <button role="tab" aria-selected={tab === "seller"} className={tab === "seller" ? "seller" : "secondary"} onClick={() => setTab("seller")}>Seller</button>
                 </div>
-                <button className="secondary" style={{ marginLeft: "auto" }} onClick={() => void restart()} disabled={busy}>Start over</button>
+                <button className="secondary" style={{ marginLeft: "auto" }} onClick={() => setSeller(seller === "agent" ? "app" : "agent")}>{seller === "agent" ? "Use the seller app instead" : "Use the shop assistant"}</button>
+                <button className="secondary" onClick={() => void restart()} disabled={busy}>Start over</button>
               </div>
               <div className="demo-stage" data-tab={tab}>
                 <div className="demo-col"><span className="demo-label customer"><Icon name="person" size={18} /> Customer</span><iframe key={`c${frame}`} className="demo-pane customer" title="Customer app" src="/wallet" allow="microphone; autoplay; publickey-credentials-get; publickey-credentials-create" /></div>
-                <div className="demo-col"><span className="demo-label seller"><Icon name="shop" size={18} /> Seller</span><iframe key={`s${frame}`} className="demo-pane seller" title="Seller app" src="/merchant" allow="camera; autoplay" /></div>
+                <div className="demo-col"><span className="demo-label seller"><Icon name="shop" size={18} /> Seller</span><iframe key={`s${frame}${seller}`} className="demo-pane seller" title={seller === "agent" ? "Shop assistant (AI agent)" : "Seller app"} src={seller === "agent" ? "/agent-shop/index.html" : "/merchant"} allow="camera; autoplay" /></div>
               </div>
             </>
           )}
