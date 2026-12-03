@@ -20,7 +20,8 @@ import {
 
 export const MOCK_HOST = "https://mock-wallet.invalid";
 const AUTH = `${MOCK_HOST}/auth`;
-const ASSET = { assetCode: "NGN", assetScale: 2 };
+// Dollars (Kindness, 3 Dec: "let's be saying dollars and not naira"). Play money only.
+const ASSET = { assetCode: "USD", assetScale: 2 };
 const TOKEN_LIFETIME_S = 600;
 
 export interface MockGrant {

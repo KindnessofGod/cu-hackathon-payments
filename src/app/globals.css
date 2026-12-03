@@ -596,3 +596,6 @@ input:focus, select:focus { border-color: var(--ink); box-shadow: 0 0 0 4px rgba
 .demo-col.guide-focus .demo-pane { box-shadow: 0 0 0 4px var(--lime, #c6ef7a), 0 0 40px 6px rgba(198,239,122,.45); }
 .demo-col.guide-focus .demo-label { box-shadow: 0 0 0 3px var(--lime, #c6ef7a); }
 @media (prefers-reduced-motion: reduce) { .d5-guide { animation: none; } .demo-col { transition: none; } }
+.demo-stage[data-lead="customer"] .customer-col { order: -1; }
+.d5-start-top { margin-top: 1.4rem; font-size: 1.25rem; padding: 1rem 2.4rem; }
+::view-transition-group(pa-seller), ::view-transition-group(pa-customer) { animation-duration: .7s; animation-timing-function: cubic-bezier(.2,.9,.3,1); }

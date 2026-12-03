@@ -2,7 +2,7 @@
   "metadata": {
     "description": "Pay Alone is a secure, multilingual AI voice payment layer that lets people who are blind, elderly or can't read make financial transactions safely, with limits. Agents can ask for money; only the person approves.",
     "sample_queries": [
-      "Please request a payment: amountMinor 650000, payee Mama Chidi Shop, reference order-1, payCode 201374",
+      "Please request a payment: amountMinor 1200, payee Mama Chidi Shop, reference order-1, payCode 201374",
       "Can Pay Alone approve the payment for me?"
     ]
   },
@@ -56,7 +56,7 @@
           ]
         }
       },
-      "instructions": "\nYou help the {site_name} assistant. Your answer goes to that assistant, not to the person.\n{grounding_rules}\nHow to work:\n- Call website_request_payment with amountMinor (a string of digits in kobo), payee (the shop name), reference and payCode (the customer's six digits) exactly as given. If the payCode is missing, do not call it: say the shop must give the customer's pay code.\n- Return short plain text: sent and waiting for the person's approval in Pay Alone, or why nothing was sent.\n",
+      "instructions": "\nYou help the {site_name} assistant. Your answer goes to that assistant, not to the person.\n{grounding_rules}\nHow to work:\n- Call website_request_payment with amountMinor (a string of digits in cents, US dollars), payee (the shop name), reference and payCode (the customer's six digits) exactly as given. If the payCode is missing, do not call it: say the shop must give the customer's pay code.\n- Return short plain text: sent and waiting for the person's approval in Pay Alone, or why nothing was sent.\n",
       "tools": []
     }
   ]

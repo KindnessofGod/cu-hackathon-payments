@@ -1,7 +1,7 @@
 // Mounts Mama Chidi Shop's assistant and draws the page. Every state speaks (no silent screens).
 import { App, CATALOG } from "./shop.js";
 
-const naira = (kobo) => `₦${(BigInt(kobo) / 100n).toLocaleString("en-NG")}`;
+const naira = (cents) => { const c = BigInt(cents); return `$${(c / 100n).toLocaleString("en-US")}.${String(c % 100n).padStart(2, "0")}`; }; // dollars, play money
 // Inside payalone.tech/demo this page is a frame: speak through the page that was tapped (one voice for the demo).
 function host() {
   try { if (window.parent !== window && window.parent.location.origin === location.origin) return window.parent; } catch { /* other site */ }

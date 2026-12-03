@@ -34,6 +34,14 @@ export default function DemoPage() {
   const [tab, setTab] = useState<"customer" | "seller">("seller");
   // The step-by-step guide shown after Start the demo (null = closed).
   const [guide, setGuide] = useState<number | null>(null);
+  // Which phone is in front (left). The shop first; once the request is sent, the customer slides to the left.
+  const [lead, setLeadState] = useState<"seller" | "customer">("seller");
+  const setLead = useCallback((to: "seller" | "customer") => {
+    const d = document as Document & { startViewTransition?: (cb: () => void) => unknown };
+    if (d.startViewTransition && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) d.startViewTransition(() => setLeadState(to));
+    else setLeadState(to);
+  }, []);
+  const studio = useRef<HTMLElement | null>(null);
   // Seller side: the shop's AI assistant (Open Agentic Web entry) or the original seller app.
   const [seller, setSeller] = useState<"agent" | "app">("agent");
   const [busy, setBusy] = useState(false);
@@ -108,10 +116,11 @@ export default function DemoPage() {
     const on = (e: MessageEvent) => {
       if (e.origin !== window.location.origin || e.data?.type !== "pa-demo") return;
       setGuide((g) => (g === null ? g : guideAfter(g, e.data.step as GuideEvent)));
+      if (e.data.step === "arrived") setLead("customer");
     };
     window.addEventListener("message", on);
     return () => window.removeEventListener("message", on);
-  }, []);
+  }, [setLead]);
 
   async function start() {
     setBusy(true);
@@ -120,7 +129,9 @@ export default function DemoPage() {
       await api("/api/demo/start", { method: "POST", body: {} });
       await refresh();
       setFrame((f) => f + 1);
+      setLeadState("seller");
       setGuide(0);
+      studio.current?.scrollIntoView({ behavior: "smooth", block: "start" });
     } catch (e) {
       setError(errorText(e).message);
     } finally {
@@ -144,6 +155,11 @@ export default function DemoPage() {
             <p className="lead">
               The shop&apos;s AI cashier asks for money. The customer hears it and approves it alone.
             </p>
+            {!session?.demo && (
+              <button className="lime-btn d5-start-top" onClick={() => void start()} disabled={busy}>
+                {busy ? "Setting up…" : "Start demo"}
+              </button>
+            )}
           </div>
           <ol className="d5-steps" aria-label="How to try it">
             <li><span aria-hidden="true">01</span><b>Shop</b> Add an item, type the customer&apos;s pay code, press Send payment request.</li>
@@ -154,13 +170,13 @@ export default function DemoPage() {
 
         {error && <p role="alert" className="status bad"><span>{error}</span></p>}
 
-        <section className="d5-studio" aria-label="The two apps">
+        <section className="d5-studio" aria-label="The two apps" ref={studio}>
           <div className="d5-floor" aria-hidden="true" />
           {!session?.demo ? (
             <div className="d5-start">
               <div className="d5-ghosts" aria-hidden="true"><i /><i /></div>
-              <button className="lime-btn" onClick={() => void start()} disabled={busy}>{busy ? "Setting up…" : "Start here"}</button>
-              <p>Play money. The customer has a ₦50,000 weekly limit.</p>
+              <button className="lime-btn" onClick={() => void start()} disabled={busy}>{busy ? "Setting up…" : "Start demo"}</button>
+              <p>Play money. The customer has a $100 weekly limit.</p>
             </div>
           ) : (
             <>
@@ -190,9 +206,9 @@ export default function DemoPage() {
                   </div>
                 </div>
               )}
-              <div className="demo-stage" data-tab={tab}>
-                <div className={`demo-col${step?.side === "seller" ? " guide-focus" : step?.side ? " guide-dim" : ""}`}><span className="demo-label seller"><Icon name="shop" size={18} /> Seller</span><iframe key={`s${frame}${seller}`} className="demo-pane seller" title={seller === "agent" ? "Shop assistant (AI agent)" : "Seller app"} src={seller === "agent" ? "/agent-shop/index.html" : "/merchant"} allow="camera; autoplay" /></div>
-                <div className={`demo-col${step?.side === "customer" ? " guide-focus" : step?.side ? " guide-dim" : ""}`}><span className="demo-label customer"><Icon name="person" size={18} /> Customer</span><iframe key={`c${frame}`} className="demo-pane customer" title="Customer app" src="/wallet" allow="microphone; autoplay; publickey-credentials-get; publickey-credentials-create" /></div>
+              <div className="demo-stage" data-tab={tab} data-lead={lead}>
+                <div style={{ viewTransitionName: "pa-seller" } as React.CSSProperties} className={`demo-col seller-col${step?.side === "seller" ? " guide-focus" : step?.side ? " guide-dim" : ""}`}><span className="demo-label seller"><Icon name="shop" size={18} /> Seller</span><iframe key={`s${frame}${seller}`} className="demo-pane seller" title={seller === "agent" ? "Shop assistant (AI agent)" : "Seller app"} src={seller === "agent" ? "/agent-shop/index.html" : "/merchant"} allow="camera; autoplay" /></div>
+                <div style={{ viewTransitionName: "pa-customer" } as React.CSSProperties} className={`demo-col customer-col${step?.side === "customer" ? " guide-focus" : step?.side ? " guide-dim" : ""}`}><span className="demo-label customer"><Icon name="person" size={18} /> Customer</span><iframe key={`c${frame}`} className="demo-pane customer" title="Customer app" src="/wallet" allow="microphone; autoplay; publickey-credentials-get; publickey-credentials-create" /></div>
               </div>
             </>
           )}

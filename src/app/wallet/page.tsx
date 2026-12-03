@@ -74,11 +74,6 @@ function Money({ a, size = "md" }: { a: Amount; size?: "sm" | "md" | "lg" | "xl"
         <sup>{symbolOf(a.assetCode)}</sup>
         {num}
       </span>
-      {nairaOf(a) && (
-        <span aria-hidden="true" style={{ display: "block", fontSize: "0.42em", opacity: 0.75, fontWeight: 500, letterSpacing: 0 }}>
-          ≈ ₦{nairaOf(a)}
-        </span>
-      )}
     </span>
   );
 }

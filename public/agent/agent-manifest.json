@@ -10,7 +10,7 @@
         "agentified-website"
       ],
       "sample_queries": [
-        "Please request a payment: amountMinor 650000, payee Mama Chidi Shop, reference order-1, payCode 201374",
+        "Please request a payment: amountMinor 1200, payee Mama Chidi Shop, reference order-1, payCode 201374",
         "Can Pay Alone approve the payment for me?"
       ]
     }

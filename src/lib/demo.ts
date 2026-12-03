@@ -9,7 +9,7 @@ import { sign } from "./secret";
 import { getStore } from "./store";
 
 export const DEMO_SELLER_COOKIE = "cw_demo_seller";
-export const DEMO_LIMIT_NAIRA = "50000";
+export const DEMO_LIMIT = "100"; // $100 a week, play money
 
 /** Creates the simulated customer and sets the weekly limit, so the judge can pay straight away. */
 export async function startDemo(baseUrl: string): Promise<{ customer: Customer; deviceToken: string }> {
@@ -20,7 +20,7 @@ export async function startDemo(baseUrl: string): Promise<{ customer: Customer; 
   await getStore().put("customers", customer.id, customer);
 
   // Set the limit through the same code path the real app uses, approving on the simulated consent step.
-  const { redirectUrl } = await startCap(customer, DEMO_LIMIT_NAIRA, "week", baseUrl);
+  const { redirectUrl } = await startCap(customer, DEMO_LIMIT, "week", baseUrl);
   const grant = new URL(redirectUrl, baseUrl).searchParams.get("grant") ?? "";
   const back = new URL(await decideMockConsent(grant, true));
   const outcome = await handleCallback(customer, back.searchParams.get("session") ?? "", {

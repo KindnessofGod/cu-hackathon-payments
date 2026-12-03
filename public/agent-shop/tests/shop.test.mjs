@@ -8,12 +8,12 @@ test("an empty cart has total 0 and no payment request", () => {
   assert.deepEqual(s.paymentAsk(), { ok: false, reason: "cart_empty" });
 });
 
-test("adding items sums in integer kobo, never floats", () => {
+test("adding items sums in integer cents, never floats", () => {
   const s = new Shop();
   s.addItem("bread", 2);
   const r = s.addItem("oil", 1);
   assert.equal(r.ok, true);
-  assert.equal(s.getState().totalMinor, "720000"); // 2 x 150000 + 420000
+  assert.equal(s.getState().totalMinor, "1300"); // 2 x 250 + 800
   assert.equal(typeof s.getState().totalMinor, "string");
 });
 
@@ -42,7 +42,7 @@ test("the payment ask carries only amount, payee, reference and the customer's p
   assert.equal(a.ok, true);
   assert.deepEqual(Object.keys(a.ask).sort(), ["amountMinor", "payCode", "payee", "reference"]);
   assert.equal(a.ask.payCode, "201374");
-  assert.equal(a.ask.amountMinor, "650000");
+  assert.equal(a.ask.amountMinor, "1200");
   assert.equal(a.ask.payee, "Mama Chidi Shop");
   assert.match(a.ask.reference, /^order-\d+$/);
 });

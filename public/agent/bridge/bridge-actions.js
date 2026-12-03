@@ -12,9 +12,14 @@ function speak(text) {
   }
 }
 
-function naira(kobo) {
-  const k = BigInt(kobo);
-  return `₦${(k / 100n).toLocaleString("en-NG")}.${String(k % 100n).padStart(2, "0")}`;
+function spoken(cents) {
+  const k = BigInt(cents), d = k / 100n, c = k % 100n;
+  const ds = `${d.toLocaleString("en-US")} dollar${d === 1n ? "" : "s"}`;
+  return c === 0n ? ds : d === 0n ? `${c} cent${c === 1n ? "" : "s"}` : `${ds} and ${c} cent${c === 1n ? "" : "s"}`;
+}
+function dollars(cents) {
+  const k = BigInt(cents);
+  return `$${(k / 100n).toLocaleString("en-US")}.${String(k % 100n).padStart(2, "0")}`;
 }
 
 function show(html) {
@@ -39,12 +44,12 @@ button.no{background:transparent;color:#0d1f19;border:1.5px solid #44564e}:focus
 
 const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
-function ask(payee, kobo, reference, payCode) {
+function ask(payee, cents, reference, payCode) {
   return new Promise((resolve) => {
     const code = `${payCode.slice(0, 3)} ${payCode.slice(3)}`;
     // The seller sees this, like pressing Send in the seller app. The customer never handles this window:
     // their own Pay Alone reads the request to them and they approve it there.
-    const m = show(`<span class="pill">Demo · play money</span><h1 tabindex="-1">Send this request?</h1><div class="amt">${naira(kobo)}</div>
+    const m = show(`<span class="pill">Demo · play money</span><h1 tabindex="-1">Send this request?</h1><div class="amt">${dollars(cents)}</div>
 <p>${esc(payee)} asks the customer with pay code ${esc(code)}. Order ${esc(reference)}. Nothing is paid yet.</p><p>The customer hears it on their own Pay Alone and approves it themselves. Press Enter to send it, or Escape to cancel.</p>
 <button id="yes">Send to the customer</button><button id="no" class="no">Cancel</button>`);
     const done = (v) => {
@@ -61,7 +66,7 @@ function ask(payee, kobo, reference, payCode) {
     m.querySelector("#yes").addEventListener("click", () => done(true));
     m.querySelector("#no").addEventListener("click", () => done(false));
     addEventListener("keydown", onKey);
-    speak(`Send a request for ${naira(kobo).replace("₦", "")} naira to the customer with pay code ${code.split("").join(" ")}? Press Enter to send, or Escape to cancel.`);
+    speak(`Send a request for ${spoken(cents)} to the customer with pay code ${code.split("").join(" ")}? Press Enter to send, or Escape to cancel.`);
   });
 }
 
@@ -79,7 +84,7 @@ export function registerActions(actions) {
       additionalProperties: false,
       required: ["amountMinor", "payee", "reference", "payCode"],
       properties: {
-        amountMinor: { type: "string", minLength: 1, maxLength: 12, description: "Amount in kobo as digits, so 6,500 naira is \"650000\"." },
+        amountMinor: { type: "string", minLength: 1, maxLength: 12, description: "Amount in cents (US dollars) as digits, so $12.00 is \"1200\"." },
         payee: { type: "string", minLength: 1, maxLength: 40, description: "The shop's name." },
         reference: { type: "string", minLength: 1, maxLength: 40, description: "The shop's order reference, such as order-1." },
         payCode: { type: "string", minLength: 6, maxLength: 7, description: "The customer's six-digit pay code, such as \"201374\"." },
