@@ -27,11 +27,15 @@ export default function ReadAloud() {
   const [speaking, setSpeaking] = useState(false);
   const [note, setNote] = useState("");
   const token = useRef(0);
+  // Only ever stop OUR reading. This component is on every page, including the apps framed inside
+  // payalone.tech/demo; cancelling on load there cut the demo guide off mid-word (browsers share one voice).
+  const mine = useRef(false);
   const hidden = OWN_VOICE.some((p) => path === p || path.startsWith(p + "/"));
 
   const stop = useCallback(() => {
     token.current++;
-    window.speechSynthesis?.cancel();
+    if (mine.current) window.speechSynthesis?.cancel();
+    mine.current = false;
     setSpeaking(false);
   }, []);
 
@@ -42,6 +46,7 @@ export default function ReadAloud() {
       return;
     }
     synth.cancel();
+    mine.current = true;
     const me = ++token.current;
     const parts = [readAloudIntro(document.title || "This page"), ...pageParts(), "End of page."];
     setNote("");

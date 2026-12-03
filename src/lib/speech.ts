@@ -15,6 +15,8 @@ export interface SpeechOutput {
 }
 
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- held on purpose so the line is not garbage-collected
+let lastSpoken: SpeechSynthesisUtterance | null = null;
 export class BrowserSpeechOutput implements SpeechOutput {
   speak(text: string): Promise<void> {
     return new Promise((resolve) => {
@@ -25,6 +27,7 @@ export class BrowserSpeechOutput implements SpeechOutput {
       const u = new SpeechSynthesisUtterance(text);
       u.lang = "en-NG";
       u.rate = 0.95;
+      lastSpoken = u; // a live reference, or Chrome can drop it mid-word
       u.onend = () => resolve();
       u.onerror = () => resolve();
       synth.speak(u);
