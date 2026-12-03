@@ -1,10 +1,10 @@
 // Mama Chidi Shop: a tiny demo shop that is its own agentic website, on a different origin from Pay Alone.
-// The seller's AI cashier. Money is integer kobo as strings. It holds the customer's pay code (scanned or typed,
+// The seller's AI cashier. Money is integer cents (US dollars, play money) as strings. It holds the customer's pay code (scanned or typed,
 // as in the seller app) but never a PIN or an approval: it only ASKS, and the customer approves in Pay Alone.
 export const CATALOG = [
-  { id: "bread", name: "Fresh bread", priceMinor: "150000" },
-  { id: "rice", name: "Rice, 5 kg", priceMinor: "650000" },
-  { id: "oil", name: "Cooking oil, 2 L", priceMinor: "420000" },
+  { id: "bread", name: "Fresh bread", priceMinor: "250" },
+  { id: "rice", name: "Rice, 5 kg", priceMinor: "1200" },
+  { id: "oil", name: "Cooking oil, 2 L", priceMinor: "800" },
 ];
 export const SHOP_NAME = "Mama Chidi Shop";
 

@@ -81,11 +81,10 @@ export function nairaOf(a: Amount): string | null {
   return group(naira.toString());
 }
 
-/** For speech: "2,050 naira" or "12 dollars and 50 cents, about 16,925 naira". Never drops a non-zero fraction. */
-/** Spoken amounts are short: naira only, once ("about 5,000 naira"). The screen shows dollars as well. */
+/** For speech, in the wallet's own currency: "2,050 naira", "12 dollars and 50 cents". Never drops a non-zero fraction.
+ *  (3 Dec: dollars are said as dollars, no naira conversion.) */
 export function speakAmount(a: Amount): string {
-  const n = nairaOf(a);
-  return n && n !== "0" ? `about ${n} naira` : speakPlain(a);
+  return speakPlain(a);
 }
 
 export function speakPlain(a: Amount): string {

@@ -32,7 +32,7 @@ export const GUIDE: GuideStep[] = [
   {
     side: "customer",
     title: "The customer hears it",
-    say: () => "The request lands on the customer's Pay Alone and is read aloud. Tap the request to hear it again, then tap once more to approve.",
+    say: () => "The customer's phone moves to the front. The request lands on their Pay Alone and is read aloud. Tap the request to hear it again, then tap once more to approve.",
     next: "Next",
     speak: false, // the customer's own Pay Alone voice is speaking now: one voice at a time
   },

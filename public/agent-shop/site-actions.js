@@ -5,7 +5,7 @@ class SiteActions {
   static registerActions(actions) {
     actions.register({
       name: "get_shop",
-      description: "Read the catalog, the basket, its total in kobo, the customer being served (pay code or null) and the basket version. Call it before answering about items, prices or the basket.",
+      description: "Read the catalog, the basket, its total in cents (US dollars), the customer being served (pay code or null) and the basket version. Call it before answering about items, prices or the basket.",
       effect: "read",
       inputSchema: { type: "object", properties: {}, additionalProperties: false },
       execute: () => App.page.getState(),
@@ -39,7 +39,7 @@ class SiteActions {
     });
     actions.register({
       name: "payment_ask",
-      description: "Get the exact amount in kobo, the shop name, the order reference and the customer's pay code to ask Pay Alone for. Changes nothing. Returns ok false when the basket is empty or no customer is set.",
+      description: "Get the exact amount in cents (US dollars), the shop name, the order reference and the customer's pay code to ask Pay Alone for. Changes nothing. Returns ok false when the basket is empty or no customer is set.",
       effect: "read",
       inputSchema: { type: "object", properties: {}, additionalProperties: false },
       execute: () => App.page.paymentAsk(),

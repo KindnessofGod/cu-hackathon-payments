@@ -23,15 +23,15 @@ describe("one-device demo", () => {
     expect(customer.wallet.id.startsWith(MOCK_HOST)).toBe(true);
     const cap = capSummary(customer.cap);
     expect(cap?.status).toBe("active");
-    expect(cap?.limit.value).toBe("5000000"); // 50,000 naira in kobo
+    expect(cap?.limit.value).toBe("10000"); // $100 in cents
     expect((await customerFromDeviceToken(deviceToken))?.id).toBe(customer.id);
   });
   it("runs a whole payment on the simulated wallet: seller asks, customer approves, seller sees it received", async () => {
     const { customer } = await startDemo("https://example.test");
-    const req = await createRequest(customer.payCode, "2000");
+    const req = await createRequest(customer.payCode, "20");
     const pending = await pendingRequest(customer);
-    expect(pending?.quote?.debitAmount.value).toBe("202000"); // 2,000 naira plus the simulated 1% fee
-    const c = issueChallenge({ requestId: pending!.id, quoteId: pending!.quote!.id, debitValue: pending!.quote!.debitAmount.value, assetCode: "NGN", assetScale: 2 });
+    expect(pending?.quote?.debitAmount.value).toBe("2020"); // $20 plus the simulated 1% fee
+    const c = issueChallenge({ requestId: pending!.id, quoteId: pending!.quote!.id, debitValue: pending!.quote!.debitAmount.value, assetCode: "USD", assetScale: 2 });
     expect(c).toBeTruthy();
     const proof = { method: "confirm-button", challenge: pending!.approval!.challenge };
     const done = await approveRequest(customer, req.id, proof, "https://example.test");
