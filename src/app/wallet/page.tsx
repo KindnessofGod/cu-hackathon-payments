@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AppBar, Icon } from "@/components/ui";
 import { api, errorText, type ApiError } from "@/lib/client";
 import { formatAmount, nairaOf, speakAmount, type Amount } from "@/lib/money";
+import { tellDemo } from "@/lib/speechhost";
 import { BrowserSpeechOutput, HostedSpeechOutput } from "@/lib/speech";
 import { startAuthentication, startRegistration, WebAuthnAbortService } from "@simplewebauthn/browser";
 import { inNativeApp, nativeCreateKey, nativeSign } from "@/lib/native";
@@ -722,6 +723,7 @@ export default function WalletPage() {
   useEffect(() => {
     if (pending && pending.debitAmount && spokenFor.current !== pending.id) {
       spokenFor.current = pending.id;
+      tellDemo(window, "arrived");
       if (pending.id === sentByVoice.current) return; // the customer asked for it by voice; the agent is already talking about it
       if (liveActive.current && liveFor.current === pending.id) return; // the agent is already talking about it
       if (liveActive.current && liveFor.current !== pending.id) {
@@ -751,6 +753,7 @@ export default function WalletPage() {
       const s = await refresh();
       const text = resultSentence(r, s?.customer?.cap ?? null);
       setNotice({ text, good: r.status === "paid", walletSaid: r.failure?.walletSaid });
+      tellDemo(window, r.status === "paid" ? "paid" : "not_paid");
       if (quiet) return; // the live voice already told the customer
       if (r.status === "paid") sayOurs({ what: "result", id: r.id }, text);
       else say(text);
@@ -1591,6 +1594,12 @@ function Approve({
       : null;
   return (
     <div className="takeover" role="dialog" aria-modal="true" aria-label="Payment request">
+      {!request.outgoing && (
+        <div className="req-alert" role="alert">
+          <span className="req-dot" aria-hidden="true" />
+          <span><b>New payment request.</b> {titleCase(request.merchantName)} sent you a payment request. Do you approve?</span>
+        </div>
+      )}
       <button
         ref={buttonRef}
         className={`approve pay-sheet ${armed || hearing === "listening" ? "armed" : ""}`}
@@ -1911,7 +1920,7 @@ function Home(props: {
                 <span className="op-mark">Open Payments</span>
               </div>
               <div className="stack-row strong">
-                <span>Pay code&nbsp;&nbsp;{customer.payCode.replace(/(\d{3})(\d{3})/, "$1 $2")}</span>
+                <span className="paycode-big" aria-label={`Your pay code: ${customer.payCode.split("").join(" ")}`}><small>Pay code</small>{customer.payCode.replace(/(\d{3})(\d{3})/, "$1 $2")}</span>
                 <button className="qr-chip" onClick={() => setShowCode(true)} aria-label="Show my QR code">
                   <Icon name="qr" size={18} /> QR
                 </button>
