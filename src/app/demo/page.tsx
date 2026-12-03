@@ -131,7 +131,7 @@ export default function DemoPage() {
         const said = e.data.said.slice(0, 400);
         if (e.data.step === "arrived" || e.data.step === "paid") setHeard((h) => ({ ...h, [e.data.step]: said }));
         // While the customer's phone is talking, the card shows its latest words, so screen and voice agree.
-        else if (e.data.step === "said" && guideNow.current === 4) setHeard((h) => ({ ...h, arrived: said }));
+        else if (e.data.step === "said" && guideNow.current === 3) setHeard((h) => ({ ...h, arrived: said }));
       }
     };
     window.addEventListener("message", on);
@@ -218,7 +218,7 @@ export default function DemoPage() {
                   <span className="g-count">Step {guide + 1} of {GUIDE.length}</span>
                   <p className="g-title">{step.title}</p>
                   <p className="g-text">{guideText(guide, code, heard).text}</p>
-                  {step.side === "customer" && code && guide === 2 && <p className="g-code" aria-hidden="true">{code}</p>}
+                  {code && guide === 2 && <p className="g-code" aria-hidden="true">{code}</p>}
                   <div className="g-actions">
                     {guide > 0 && <button className="secondary" onClick={() => setGuide(guide - 1)}>Back</button>}
                     {guide < GUIDE.length - 1 ? (

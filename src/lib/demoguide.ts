@@ -13,18 +13,18 @@ export const GUIDE: GuideStep[] = [
     next: "Show me",
     speak: true,
   },
-  { side: "seller", title: "Add something to sell", say: () => "In the shop on the left, press Add next to Rice.", next: "I added it", speak: true, show: "#items" },
   {
-    side: "customer",
-    title: "Find the customer's pay code",
-    say: (code) => `On the customer's Pay Alone, the big number is their pay code: ${theCode(code)}. In a real shop, the seller scans it.`,
-    next: "Got it",
+    side: "seller",
+    title: "Fill the basket",
+    say: () => "In the shop on the left, add what the customer is buying. Add as many items as you like. When the basket is ready, press Ready to pay.",
+    next: "Ready to pay",
     speak: true,
+    show: "#items",
   },
   {
     side: "seller",
-    title: "Send the payment request",
-    say: (code) => `In the shop, type ${theCode(code)} as the customer's pay code and press Send payment request. A small Pay Alone window opens for you, the seller. Press Enter to send it.`,
+    title: "Ask for the pay code",
+    say: (code) => `Now the customer pays. Their pay code is the big number on their Pay Alone: ${theCode(code)}. Type it in the shop and press Send payment request. A small Pay Alone window opens for you, the seller. Press Enter to send it.`,
     next: "I sent it",
     speak: true,
     show: "#cust", // the element in the shop to scroll into view
@@ -45,7 +45,8 @@ export const GUIDE: GuideStep[] = [
   },
 ];
 
-const AFTER: Record<GuideEvent, number> = { added: 2, sending: 3, arrived: 4, paid: 5, not_paid: -1 };
+// Adding items never moves the guide on: the seller may add several. Only the welcome step jumps to the basket.
+const AFTER: Record<GuideEvent, number> = { added: 1, sending: 2, arrived: 3, paid: 4, not_paid: -1 };
 
 /** The step to show after an app reports an event: forward only, never back. */
 export function guideAfter(current: number, e: GuideEvent): number {
@@ -64,7 +65,7 @@ export type Heard = { arrived?: string; paid?: string };
 export function guideText(i: number, code: string, heard: Heard): { text: string; speak: boolean } {
   const s = GUIDE[i];
   if (!s) return { text: "", speak: false };
-  if (i === 4) return { text: heard.arrived ?? s.say(code), speak: false };
-  if (i === 5 && heard.paid) return { text: heard.paid, speak: false };
+  if (i === 3) return { text: heard.arrived ?? s.say(code), speak: false };
+  if (i === 4 && heard.paid) return { text: heard.paid, speak: false };
   return { text: s.say(code), speak: s.speak };
 }
