@@ -20,3 +20,20 @@ describe("demo guide", () => {
     expect(guideAfter(2, "not_paid")).toBe(2);
   });
 });
+
+describe("guideText: what you hear is what you see", async () => {
+  const { guideText } = await import("./demoguide");
+  it("shows the customer's exact request words and stays quiet while their Pay Alone speaks", () => {
+    const said = "New payment request. Mama Chidi Shop is asking for 12 dollars. Tap anywhere to hear this again.";
+    expect(guideText(4, "123 456", { arrived: said })).toEqual({ text: said, speak: false });
+  });
+  it("shows the receipt the customer heard, word for word", () => {
+    const paid = "Paid. 12 dollars and 12 cents left your account for Mama Chidi Shop.";
+    expect(guideText(5, "", { paid })).toEqual({ text: paid, speak: false });
+  });
+  it("speaks its own steps with the same words it shows", () => {
+    const g = guideText(2, "123 456", {});
+    expect(g.speak).toBe(true);
+    expect(g.text).toContain("123 456");
+  });
+});

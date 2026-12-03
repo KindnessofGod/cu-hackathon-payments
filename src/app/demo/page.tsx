@@ -4,7 +4,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AppBar, Icon } from "@/components/ui";
 import { api, errorText } from "@/lib/client";
-import { GUIDE, guideAfter, type GuideEvent } from "@/lib/demoguide";
+import { GUIDE, guideAfter, guideText, type GuideEvent, type Heard } from "@/lib/demoguide";
+import { CHIME_MS, playChime } from "@/lib/chime";
 
 type Voice = "open" | "judge" | "byok" | "locked";
 type Session = { demo: boolean; voice: Voice; payCode?: string };
@@ -34,6 +35,12 @@ export default function DemoPage() {
   const [tab, setTab] = useState<"customer" | "seller">("seller");
   // The step-by-step guide shown after Start the demo (null = closed).
   const [guide, setGuide] = useState<number | null>(null);
+  // What the customer's Pay Alone said out loud, word for word, so the guide shows the same words.
+  const [heard, setHeard] = useState<Heard>({});
+  // The guide waits for the welcome sound to finish before it speaks.
+  const quietUntil = useRef(0);
+  const guideNow = useRef<number | null>(null);
+  guideNow.current = guide;
   // Which phone is in front (left). The shop first; once the request is sent, the customer slides to the left.
   const [lead, setLeadState] = useState<"seller" | "customer">("seller");
   const setLead = useCallback((to: "seller" | "customer") => {
@@ -100,23 +107,35 @@ export default function DemoPage() {
         /* not loaded yet */
       }
     }
-    if (!step.speak) return;
+    const shown = guideText(guide ?? 0, code, heard);
+    if (!shown.speak) return;
+    const wait = Math.max(0, quietUntil.current - Date.now());
+    const t = setTimeout(() => {
     try {
       speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(step.say(code));
+      // Say exactly what the card shows: its title, then its text.
+      const u = new SpeechSynthesisUtterance(`${step.title}. ${shown.text}`);
       u.lang = "en-NG";
       u.rate = 0.97;
       speechSynthesis.speak(u);
     } catch {
       /* the text is on screen */
     }
-  }, [step, code]);
+    }, wait);
+    return () => clearTimeout(t);
+  }, [step, code, guide, heard]);
   // The two apps tell this page what happened (same site only), and the guide moves on by itself.
   useEffect(() => {
     const on = (e: MessageEvent) => {
       if (e.origin !== window.location.origin || e.data?.type !== "pa-demo") return;
       setGuide((g) => (g === null ? g : guideAfter(g, e.data.step as GuideEvent)));
       if (e.data.step === "arrived") setLead("customer");
+      if (typeof e.data.said === "string") {
+        const said = e.data.said.slice(0, 400);
+        if (e.data.step === "arrived" || e.data.step === "paid") setHeard((h) => ({ ...h, [e.data.step]: said }));
+        // While the customer's phone is talking, the card shows its latest words, so screen and voice agree.
+        else if (e.data.step === "said" && guideNow.current === 4) setHeard((h) => ({ ...h, arrived: said }));
+      }
     };
     window.addEventListener("message", on);
     return () => window.removeEventListener("message", on);
@@ -130,6 +149,7 @@ export default function DemoPage() {
       await refresh();
       setFrame((f) => f + 1);
       setLeadState("seller");
+      setHeard({});
       setGuide(0);
       studio.current?.scrollIntoView({ behavior: "smooth", block: "start" });
     } catch (e) {
@@ -137,6 +157,14 @@ export default function DemoPage() {
     } finally {
       setBusy(false);
     }
+  }
+  // Start demo: the welcome sound plays at once (straight from the tap), the page glides to the two phones,
+  // then the guide speaks when the sound has faded.
+  function begin() {
+    playChime();
+    quietUntil.current = Date.now() + CHIME_MS;
+    studio.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    void (session?.demo ? restart() : start());
   }
   async function restart() {
     await api("/api/demo/start", { method: "DELETE" }).catch(() => undefined);
@@ -155,7 +183,7 @@ export default function DemoPage() {
             <p className="lead">
               The shop&apos;s AI cashier asks for money. The customer hears it and approves it alone.
             </p>
-            <button className="lime-btn d5-start-top" onClick={() => void (session?.demo ? restart() : start())} disabled={busy}>
+            <button className="lime-btn d5-start-top" onClick={begin} disabled={busy}>
               {busy ? "Setting up…" : "Start demo"}
             </button>
           </div>
@@ -173,7 +201,7 @@ export default function DemoPage() {
           {!session?.demo ? (
             <div className="d5-start">
               <div className="d5-ghosts" aria-hidden="true"><i /><i /></div>
-              <button className="lime-btn" onClick={() => void start()} disabled={busy}>{busy ? "Setting up…" : "Start demo"}</button>
+              <button className="lime-btn" onClick={begin} disabled={busy}>{busy ? "Setting up…" : "Start demo"}</button>
               <p>Play money. The customer has a $100 weekly limit.</p>
             </div>
           ) : (
@@ -191,7 +219,7 @@ export default function DemoPage() {
                 <div className="d5-guide" role="region" aria-label="Guide" aria-live="polite">
                   <span className="g-count">Step {guide + 1} of {GUIDE.length}</span>
                   <p className="g-title">{step.title}</p>
-                  <p className="g-text">{step.say(code)}</p>
+                  <p className="g-text">{guideText(guide, code, heard).text}</p>
                   {step.side === "customer" && code && guide === 2 && <p className="g-code" aria-hidden="true">{code}</p>}
                   <div className="g-actions">
                     {guide > 0 && <button className="secondary" onClick={() => setGuide(guide - 1)}>Back</button>}
