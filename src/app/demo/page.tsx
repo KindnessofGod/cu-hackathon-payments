@@ -155,11 +155,9 @@ export default function DemoPage() {
             <p className="lead">
               The shop&apos;s AI cashier asks for money. The customer hears it and approves it alone.
             </p>
-            {!session?.demo && (
-              <button className="lime-btn d5-start-top" onClick={() => void start()} disabled={busy}>
-                {busy ? "Setting up…" : "Start demo"}
-              </button>
-            )}
+            <button className="lime-btn d5-start-top" onClick={() => void (session?.demo ? restart() : start())} disabled={busy}>
+              {busy ? "Setting up…" : "Start demo"}
+            </button>
           </div>
           <ol className="d5-steps" aria-label="How to try it">
             <li><span aria-hidden="true">01</span><b>Shop</b> Add an item, type the customer&apos;s pay code, press Send payment request.</li>
