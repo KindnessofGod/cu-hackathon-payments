@@ -290,7 +290,7 @@ function requestSentence(r: RequestView): string {
 
 /** The new-request alert: shown on screen and spoken word for word, so what you hear is what you see. */
 function alertSentence(r: RequestView): string {
-  return `New payment request. ${requestSentence({ ...r, merchantName: titleCase(r.merchantName) })} Tap anywhere to hear this again.`;
+  return `New payment request. ${requestSentence({ ...r, merchantName: titleCase(r.merchantName) })} Tap anywhere to hear this request.`; // the same words as the button's own instruction
 }
 
 function resultSentence(r: RequestView, cap: CapView | null): string {

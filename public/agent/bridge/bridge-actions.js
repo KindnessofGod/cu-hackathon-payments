@@ -51,8 +51,8 @@ function ask(payee, cents, reference, payCode) {
     // The seller sees this, like pressing Send in the seller app. The customer never handles this window:
     // their own Pay Alone reads the request to them and they approve it there.
     const m = show(`<span class="pill">Demo · play money</span><h1 tabindex="-1">Send this request?</h1><div class="amt">${dollars(cents)}</div>
-<p>${esc(payee)} asks the customer with pay code ${esc(code)}. Nothing is paid yet.</p><p>Press Enter to send it, or Escape to cancel.</p><p class="ref">Order ${esc(reference)}</p>
-<button id="yes">Send to the customer</button><button id="no" class="no">Cancel</button>`);
+<p>${esc(payee)} asks the customer with pay code ${esc(code)}. Nothing is paid yet.</p><p>Press Send payment request, or press Cancel.</p><p class="ref">Order ${esc(reference)}</p>
+<button id="yes">Send payment request</button><button id="no" class="no">Cancel</button>`);
     const done = (v) => {
       removeEventListener("keydown", onKey);
       resolve(v);
@@ -68,7 +68,7 @@ function ask(payee, cents, reference, payCode) {
     m.querySelector("#no").addEventListener("click", () => done(false));
     addEventListener("keydown", onKey);
     // Word for word what the window shows (the order number is only on screen, small).
-    speak(`Send this request? ${spoken(cents)}. ${payee} asks the customer with pay code ${code.split("").join(" ")}. Nothing is paid yet. Press Enter to send it, or Escape to cancel.`);
+    speak(`Send this request? ${spoken(cents)}. ${payee} asks the customer with pay code ${code.split("").join(" ")}. Nothing is paid yet. Press Send payment request, or press Cancel.`);
   });
 }
 

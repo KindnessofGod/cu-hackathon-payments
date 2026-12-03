@@ -41,6 +41,7 @@ export default function DemoPage() {
   // The guide waits for the welcome sound to finish before it speaks.
   const quietUntil = useRef(0);
   const guideNow = useRef<number | null>(null);
+  const idle = useRef<ReturnType<typeof setTimeout> | null>(null);
   guideNow.current = guide;
   // Which phone is in front (left). The shop first; once the request is sent, the customer slides to the left.
   const [lead, setLeadState] = useState<"seller" | "customer">("seller");
@@ -114,7 +115,12 @@ export default function DemoPage() {
     const t = setTimeout(() => {
     try {
       // Say exactly what the card shows: its title, then its text, sentence by sentence so it is heard to the end.
-      saySteady(speechSynthesis, `${step.title}. ${shown.text}`);
+      const at = Date.now();
+      // An explaining step moves on by itself when the voice finishes (and has been on screen at least 4 s).
+      const onDone = step.autoNext
+        ? () => setTimeout(() => setGuide((g) => (g === guideNow.current && g !== null && GUIDE[g] === step ? g + 1 : g)), Math.max(700, 4000 - (Date.now() - at)))
+        : undefined;
+      saySteady(speechSynthesis, `${step.title}. ${shown.text}`, { onDone });
     } catch {
       /* the text is on screen */
     }
@@ -126,12 +132,17 @@ export default function DemoPage() {
     const on = (e: MessageEvent) => {
       if (e.origin !== window.location.origin || e.data?.type !== "pa-demo") return;
       setGuide((g) => (g === null ? g : guideAfter(g, e.data.step as GuideEvent)));
+      // Still shopping: after each Add, wait. If no more items come for 6 seconds, the basket is done.
+      if (e.data.step === "added") {
+        if (idle.current) clearTimeout(idle.current);
+        idle.current = setTimeout(() => setGuide((g) => (g === 1 ? 2 : g)), 6000);
+      }
       if (e.data.step === "arrived") setLead("customer");
       if (typeof e.data.said === "string") {
         const said = e.data.said.slice(0, 400);
         if (e.data.step === "arrived" || e.data.step === "paid") setHeard((h) => ({ ...h, [e.data.step]: said }));
         // While the customer's phone is talking, the card shows its latest words, so screen and voice agree.
-        else if (e.data.step === "said" && guideNow.current === 3) setHeard((h) => ({ ...h, arrived: said }));
+        else if (e.data.step === "said" && guideNow.current === 4) setHeard((h) => ({ ...h, arrived: said }));
       }
     };
     window.addEventListener("message", on);

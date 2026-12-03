@@ -10,7 +10,7 @@ const held: SpeechSynthesisUtterance[] = []; // live references until each line 
 let keepAlive: ReturnType<typeof setInterval> | null = null;
 let gen = 0;
 
-export function saySteady(synth: SpeechSynthesis, text: string, opts: { lang?: string; rate?: number } = {}): void {
+export function saySteady(synth: SpeechSynthesis, text: string, opts: { lang?: string; rate?: number; onDone?: () => void } = {}): void {
   const me = ++gen;
   const busy = synth.speaking || synth.pending;
   if (busy) synth.cancel();
@@ -22,7 +22,7 @@ export function saySteady(synth: SpeechSynthesis, text: string, opts: { lang?: s
       const u = new SpeechSynthesisUtterance(p);
       u.lang = opts.lang ?? "en-NG";
       u.rate = opts.rate ?? 0.97;
-      if (i === parts.length - 1) u.onend = u.onerror = () => { if (me === gen) stopKeepAlive(); };
+      if (i === parts.length - 1) u.onend = u.onerror = () => { if (me === gen) { stopKeepAlive(); opts.onDone?.(); } };
       held.push(u);
       synth.speak(u);
     });
