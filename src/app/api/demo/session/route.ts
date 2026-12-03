@@ -8,7 +8,8 @@ export async function GET() {
     const c = await currentCustomer();
     const demo = Boolean(c && c.demo && isMockWallet(c.wallet.id));
     const voice = await voiceStatus(demo ? c : null, await voiceJar());
-    return ok({ demo, voice });
+    // The demo customer's pay code, so the guide can point at it (play money, this browser's own demo only).
+    return ok({ demo, voice, payCode: demo && c ? c.payCode : undefined });
   } catch (e) {
     return fail(e);
   }

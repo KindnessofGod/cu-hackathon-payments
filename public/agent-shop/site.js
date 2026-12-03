@@ -2,10 +2,19 @@
 import { App, CATALOG } from "./shop.js";
 
 const naira = (kobo) => `₦${(BigInt(kobo) / 100n).toLocaleString("en-NG")}`;
+// Inside payalone.tech/demo this page is a frame: speak through the page that was tapped (one voice for the demo).
+function host() {
+  try { if (window.parent !== window && window.parent.location.origin === location.origin) return window.parent; } catch { /* other site */ }
+  return window;
+}
 function say(text) {
   const box = document.getElementById("pa-said");
   if (box) box.textContent = text;
-  try { window.speechSynthesis.cancel(); window.speechSynthesis.speak(new SpeechSynthesisUtterance(text)); } catch { /* text is on screen */ }
+  try { const s = host().speechSynthesis; s.cancel(); s.speak(new SpeechSynthesisUtterance(text)); } catch { /* text is on screen */ }
+}
+// Tells the guided demo (the page holding this frame) what just happened, so the guide moves on.
+function tell(step) {
+  try { if (host() !== window) window.parent.postMessage({ type: "pa-demo", step }, location.origin); } catch { /* not in the demo */ }
 }
 
 function render() {
@@ -16,14 +25,14 @@ function render() {
     const n = document.createElement("span"); n.className = "n"; n.textContent = i.name;
     const p = document.createElement("span"); p.className = "p"; p.textContent = naira(i.priceMinor);
     const b = document.createElement("button"); b.textContent = "Add"; b.setAttribute("aria-label", `Add ${i.name}, ${naira(i.priceMinor)}`);
-    b.addEventListener("click", () => { App.page.addItem(i.id, 1); render(); say(`Added ${i.name}. The total is ${naira(App.page.getState().totalMinor)}.`); });
+    b.addEventListener("click", () => { App.page.addItem(i.id, 1); render(); say(`Added ${i.name}. The total is ${naira(App.page.getState().totalMinor)}.`); tell("added"); });
     li.append(n, p, b);
     return li;
   }));
   const basket = document.getElementById("basket");
   basket.replaceChildren();
   const custline = document.getElementById("custline");
-  if (custline) custline.textContent = s.customer ? `Serving the customer with pay code ${s.customer}.` : "No customer yet. Scan or type their pay code.";
+  if (custline) custline.textContent = s.customer ? `Serving the customer with pay code ${s.customer}.` : "Type the customer's pay code, then press Send payment request.";
   if (s.cart.length === 0) { basket.textContent = "The basket is empty."; return; }
   const lines = s.cart.map((c) => `${c.qty} × ${CATALOG.find((i) => i.id === c.id).name}`).join(", ");
   const t = document.createElement("b"); t.textContent = naira(s.totalMinor);
@@ -57,7 +66,17 @@ document.getElementById("cust")?.addEventListener("submit", (e) => {
   const input = document.getElementById("paycode");
   const r = App.page.setCustomer(input.value);
   render();
-  say(r.ok ? `Customer set: pay code ${r.customer}.` : "That is not a pay code. It has six digits, on the customer's Pay Alone card.");
+  if (!r.ok) { say("That is not a pay code. It has six digits, on the customer's Pay Alone card."); return; }
+  if (App.page.getState().cart.length === 0) { say("Add an item first, then press Send payment request."); return; }
+  // One tap: the cashier agent asks Pay Alone's agent for the money, as if the seller had typed it.
+  const chat = document.getElementById("ns-input");
+  const send = document.getElementById("ns-send");
+  if (!chat || !send) { say("The cashier is still starting. Try again in a moment."); return; }
+  chat.value = `Charge the customer with pay code ${r.customer.replace(" ", "")} for the basket.`;
+  chat.dispatchEvent(new Event("input", { bubbles: true }));
+  send.click();
+  say(`Sending a payment request to pay code ${r.customer}. A Pay Alone window will ask you to confirm.`);
+  tell("sending");
 });
 document.addEventListener("keydown", (e) => { if (e.key === "Enter" && document.activeElement === document.body) say("You can add items with the buttons, or ask the assistant. Press Tab to reach them."); });
 await Mount.start();

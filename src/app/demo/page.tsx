@@ -4,9 +4,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AppBar, Icon } from "@/components/ui";
 import { api, errorText } from "@/lib/client";
+import { GUIDE, guideAfter, type GuideEvent } from "@/lib/demoguide";
 
 type Voice = "open" | "judge" | "byok" | "locked";
-type Session = { demo: boolean; voice: Voice };
+type Session = { demo: boolean; voice: Voice; payCode?: string };
 type JudgeStatus = { status: "pending" | "approved" | "denied"; expiresAt?: string; usage?: { agent: number; speak: number; listen: number }; limits?: { agent: number } };
 const JUDGE_KEY = "pa_judge";
 
@@ -30,7 +31,9 @@ function saveJudge(v: { id: string; token: string } | null) {
 export default function DemoPage() {
   const [session, setSession] = useState<Session | null>(null);
   const [frame, setFrame] = useState(0); // changing this reloads both panes
-  const [tab, setTab] = useState<"customer" | "seller">("customer");
+  const [tab, setTab] = useState<"customer" | "seller">("seller");
+  // The step-by-step guide shown after Start the demo (null = closed).
+  const [guide, setGuide] = useState<number | null>(null);
   // Seller side: the shop's AI assistant (Open Agentic Web entry) or the original seller app.
   const [seller, setSeller] = useState<"agent" | "app">("agent");
   const [busy, setBusy] = useState(false);
@@ -74,6 +77,42 @@ export default function DemoPage() {
     return () => clearInterval(t);
   }, [judge?.status, poll]);
 
+  const code = session?.payCode ? session.payCode.replace(/(\d{3})(\d{3})/, "$1 $2") : "";
+  const step = guide === null ? null : GUIDE[guide];
+  // Each step is spoken by this page (it was tapped, so the browser lets it speak) and points at one side.
+  useEffect(() => {
+    if (!step) return;
+    if (step.side) setTab(step.side);
+    if (step.show) {
+      // Same site: scroll the shop to the part this step talks about, so nothing is hidden below the fold.
+      try {
+        const doc = document.querySelector<HTMLIFrameElement>("iframe.demo-pane.seller")?.contentDocument;
+        doc?.querySelector(step.show)?.scrollIntoView({ behavior: "smooth", block: "center" });
+      } catch {
+        /* not loaded yet */
+      }
+    }
+    if (!step.speak) return;
+    try {
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(step.say(code));
+      u.lang = "en-NG";
+      u.rate = 0.97;
+      speechSynthesis.speak(u);
+    } catch {
+      /* the text is on screen */
+    }
+  }, [step, code]);
+  // The two apps tell this page what happened (same site only), and the guide moves on by itself.
+  useEffect(() => {
+    const on = (e: MessageEvent) => {
+      if (e.origin !== window.location.origin || e.data?.type !== "pa-demo") return;
+      setGuide((g) => (g === null ? g : guideAfter(g, e.data.step as GuideEvent)));
+    };
+    window.addEventListener("message", on);
+    return () => window.removeEventListener("message", on);
+  }, []);
+
   async function start() {
     setBusy(true);
     setError("");
@@ -81,6 +120,7 @@ export default function DemoPage() {
       await api("/api/demo/start", { method: "POST", body: {} });
       await refresh();
       setFrame((f) => f + 1);
+      setGuide(0);
     } catch (e) {
       setError(errorText(e).message);
     } finally {
@@ -106,7 +146,7 @@ export default function DemoPage() {
             </p>
           </div>
           <ol className="d5-steps" aria-label="How to try it">
-            <li><span aria-hidden="true">01</span><b>Shop</b> Tell the AI cashier what the customer buys and their pay code. Press Enter to send.</li>
+            <li><span aria-hidden="true">01</span><b>Shop</b> Add an item, type the customer&apos;s pay code, press Send payment request.</li>
             <li><span aria-hidden="true">02</span><b>Customer</b> Hear who is asking and how much. Approve it.</li>
             <li><span aria-hidden="true">03</span><b>Customer</b> Hear the receipt. The shop is paid in play money.</li>
           </ol>
@@ -119,22 +159,40 @@ export default function DemoPage() {
           {!session?.demo ? (
             <div className="d5-start">
               <div className="d5-ghosts" aria-hidden="true"><i /><i /></div>
-              <button className="lime-btn" onClick={() => void start()} disabled={busy}>{busy ? "Setting up…" : "Start the demo"}</button>
+              <button className="lime-btn" onClick={() => void start()} disabled={busy}>{busy ? "Setting up…" : "Start here"}</button>
               <p>Play money. The customer has a ₦50,000 weekly limit.</p>
             </div>
           ) : (
             <>
               <div className="d5-bar">
                 <div className="demo-tabs" role="tablist" aria-label="Which side to show on a narrow screen">
+                  <button role="tab" aria-selected={tab === "seller"} className={tab === "seller" ? "seller" : "secondary"} onClick={() => setTab("seller")}>Shop</button>
                   <button role="tab" aria-selected={tab === "customer"} className={tab === "customer" ? "" : "secondary"} onClick={() => setTab("customer")}>Customer</button>
-                  <button role="tab" aria-selected={tab === "seller"} className={tab === "seller" ? "seller" : "secondary"} onClick={() => setTab("seller")}>Seller</button>
                 </div>
                 <button className="secondary" style={{ marginLeft: "auto" }} onClick={() => setSeller(seller === "agent" ? "app" : "agent")}>{seller === "agent" ? "Use the seller app instead" : "Use the shop assistant"}</button>
+                {guide === null && <button className="secondary" onClick={() => setGuide(0)}>Show the guide</button>}
                 <button className="secondary" onClick={() => void restart()} disabled={busy}>Start over</button>
               </div>
+              {step && guide !== null && (
+                <div className="d5-guide" role="region" aria-label="Guide" aria-live="polite">
+                  <span className="g-count">Step {guide + 1} of {GUIDE.length}</span>
+                  <p className="g-title">{step.title}</p>
+                  <p className="g-text">{step.say(code)}</p>
+                  {step.side === "customer" && code && guide === 2 && <p className="g-code" aria-hidden="true">{code}</p>}
+                  <div className="g-actions">
+                    {guide > 0 && <button className="secondary" onClick={() => setGuide(guide - 1)}>Back</button>}
+                    {guide < GUIDE.length - 1 ? (
+                      <button className="lime-btn" onClick={() => setGuide(guide + 1)}>{step.next}</button>
+                    ) : (
+                      <button className="lime-btn" onClick={() => void restart()}>Try it again</button>
+                    )}
+                    <button className="g-close" onClick={() => setGuide(null)}>Close the guide</button>
+                  </div>
+                </div>
+              )}
               <div className="demo-stage" data-tab={tab}>
-                <div className="demo-col"><span className="demo-label customer"><Icon name="person" size={18} /> Customer</span><iframe key={`c${frame}`} className="demo-pane customer" title="Customer app" src="/wallet" allow="microphone; autoplay; publickey-credentials-get; publickey-credentials-create" /></div>
-                <div className="demo-col"><span className="demo-label seller"><Icon name="shop" size={18} /> Seller</span><iframe key={`s${frame}${seller}`} className="demo-pane seller" title={seller === "agent" ? "Shop assistant (AI agent)" : "Seller app"} src={seller === "agent" ? "/agent-shop/index.html" : "/merchant"} allow="camera; autoplay" /></div>
+                <div className={`demo-col${step?.side === "seller" ? " guide-focus" : step?.side ? " guide-dim" : ""}`}><span className="demo-label seller"><Icon name="shop" size={18} /> Seller</span><iframe key={`s${frame}${seller}`} className="demo-pane seller" title={seller === "agent" ? "Shop assistant (AI agent)" : "Seller app"} src={seller === "agent" ? "/agent-shop/index.html" : "/merchant"} allow="camera; autoplay" /></div>
+                <div className={`demo-col${step?.side === "customer" ? " guide-focus" : step?.side ? " guide-dim" : ""}`}><span className="demo-label customer"><Icon name="person" size={18} /> Customer</span><iframe key={`c${frame}`} className="demo-pane customer" title="Customer app" src="/wallet" allow="microphone; autoplay; publickey-credentials-get; publickey-credentials-create" /></div>
               </div>
             </>
           )}

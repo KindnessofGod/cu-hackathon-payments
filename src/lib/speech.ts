@@ -5,6 +5,8 @@
 // Listening:    src/lib/listen.ts records a short answer; /api/voice/listen hears it (Spitch or ElevenLabs).
 //               A spoken "pay" only opens the fingerprint prompt.
 
+import { speechHost } from "./speechhost";
+
 export type Lang = "en" | "yo" | "ig" | "ha" | "pcm";
 
 export interface SpeechOutput {
@@ -17,17 +19,18 @@ export class BrowserSpeechOutput implements SpeechOutput {
   speak(text: string): Promise<void> {
     return new Promise((resolve) => {
       if (typeof window === "undefined" || !("speechSynthesis" in window)) return resolve();
-      window.speechSynthesis.cancel();
+      const synth = speechHost(window).speechSynthesis ?? window.speechSynthesis;
+      synth.cancel();
       const u = new SpeechSynthesisUtterance(text);
       u.lang = "en-NG";
       u.rate = 0.95;
       u.onend = () => resolve();
       u.onerror = () => resolve();
-      window.speechSynthesis.speak(u);
+      synth.speak(u);
     });
   }
   stop(): void {
-    if (typeof window !== "undefined" && "speechSynthesis" in window) window.speechSynthesis.cancel();
+    if (typeof window !== "undefined" && "speechSynthesis" in window) (speechHost(window).speechSynthesis ?? window.speechSynthesis).cancel();
   }
 }
 
