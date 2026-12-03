@@ -12,6 +12,12 @@ function say(text) {
   if (box) box.textContent = text;
   try { const s = host().speechSynthesis; s.cancel(); s.speak(new SpeechSynthesisUtterance(text)); } catch { /* text is on screen */ }
 }
+// Inside the guided demo the guide is the one voice: the shop only speaks problems (they are on screen too).
+const inDemo = () => host() !== window;
+function note(text) {
+  if (inDemo()) { const box = document.getElementById("pa-said"); if (box) box.textContent = text; return; }
+  say(text);
+}
 // Tells the guided demo (the page holding this frame) what just happened, so the guide moves on.
 function tell(step) {
   try { if (host() !== window) window.parent.postMessage({ type: "pa-demo", step }, location.origin); } catch { /* not in the demo */ }
@@ -25,7 +31,7 @@ function render() {
     const n = document.createElement("span"); n.className = "n"; n.textContent = i.name;
     const p = document.createElement("span"); p.className = "p"; p.textContent = naira(i.priceMinor);
     const b = document.createElement("button"); b.textContent = "Add"; b.setAttribute("aria-label", `Add ${i.name}, ${naira(i.priceMinor)}`);
-    b.addEventListener("click", () => { App.page.addItem(i.id, 1); render(); say(`Added ${i.name}. The total is ${naira(App.page.getState().totalMinor)}.`); tell("added"); });
+    b.addEventListener("click", () => { App.page.addItem(i.id, 1); render(); note(`Added ${i.name}. The total is ${naira(App.page.getState().totalMinor)}.`); tell("added"); });
     li.append(n, p, b);
     return li;
   }));
@@ -50,7 +56,7 @@ class Mount {
       const orig = booted.engine.onActionConfirm;
       const needsKey = !booted.engine.mockLLM && !booted.engine.publisherFundedLLM && (!booted.engine.byokKey || booted.engine.byokKey === "demo");
       status.textContent = needsKey ? "Assistant needs your AI provider key. Add it in AI model settings below." : "Assistant connected to this page.";
-      say(needsKey ? "This shop's assistant needs an AI provider key before it can chat. You can still add items with the buttons." : "The cashier is ready. Type what the customer is buying and press Enter.");
+      (needsKey ? say : note)(needsKey ? "This shop's assistant needs an AI provider key before it can chat. You can still add items with the buttons." : "The cashier is ready. Type what the customer is buying and press Enter.");
       setInterval(render, 1500);
       void orig;
     } catch (e) {
@@ -75,7 +81,7 @@ document.getElementById("cust")?.addEventListener("submit", (e) => {
   chat.value = `Charge the customer with pay code ${r.customer.replace(" ", "")} for the basket.`;
   chat.dispatchEvent(new Event("input", { bubbles: true }));
   send.click();
-  say(`Sending a payment request to pay code ${r.customer}. A Pay Alone window will ask you to confirm.`);
+  note(`Sending a payment request to pay code ${r.customer}. A Pay Alone window will ask you to confirm.`);
   tell("sending");
 });
 document.addEventListener("keydown", (e) => { if (e.key === "Enter" && document.activeElement === document.body) say("You can add items with the buttons, or ask the assistant. Press Tab to reach them."); });

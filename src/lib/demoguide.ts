@@ -52,3 +52,19 @@ export function guideAfter(current: number, e: GuideEvent): number {
   const to = AFTER[e] ?? -1;
   return to > current ? to : current;
 }
+
+/** What the customer's Pay Alone said out loud, word for word (sent by the app with its event). */
+export type Heard = { arrived?: string; paid?: string };
+
+/**
+ * The words on the guide card for a step, and whether the guide itself says them.
+ * Rule: what you hear is what you see. When the customer's Pay Alone is the one speaking (the request, the
+ * receipt), the card shows its exact words and the guide stays quiet, so there is one voice and one text.
+ */
+export function guideText(i: number, code: string, heard: Heard): { text: string; speak: boolean } {
+  const s = GUIDE[i];
+  if (!s) return { text: "", speak: false };
+  if (i === 4) return { text: heard.arrived ?? s.say(code), speak: false };
+  if (i === 5 && heard.paid) return { text: heard.paid, speak: false };
+  return { text: s.say(code), speak: s.speak };
+}

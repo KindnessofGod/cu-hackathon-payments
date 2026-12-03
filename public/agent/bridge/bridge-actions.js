@@ -29,6 +29,7 @@ function show(html) {
     s.textContent = `@font-face{font-family:Inter;font-weight:100 900;font-display:swap;src:url(/fonts/inter-latin-wght-normal.woff2) format('woff2')}@font-face{font-family:'Instrument Serif';font-weight:400;font-display:swap;src:url(/fonts/instrument-serif-latin-400-normal.woff2) format('woff2')}
 body{margin:0;min-height:100vh;background:#f5f2eb;color:#0d1f19;font:18px/1.55 Inter,system-ui,sans-serif;display:grid;place-items:center;padding:1rem}
 main{background:#fff;border-radius:24px;box-shadow:0 8px 28px rgba(12,42,33,.08);padding:1.75rem;max-width:30rem;width:100%}
+.ref{color:#6b6b6b;font-size:.85rem}
 .pill{display:inline-block;background:#e6efd9;color:#2a4a12;font-weight:600;font-size:.85rem;padding:.3rem .8rem;border-radius:999px}
 h1{font:400 2rem/1.1 'Instrument Serif',Georgia,serif;margin:1rem 0 .25rem}.amt{font:400 3.2rem/1 'Instrument Serif',Georgia,serif;margin:.5rem 0}
 p{margin:.4rem 0;color:#44564e}button{min-height:3rem;padding:.6rem 1.4rem;border-radius:999px;border:0;background:#0e7a55;color:#fff;font:600 1rem Inter,system-ui,sans-serif;cursor:pointer;margin:.75rem .5rem 0 0}
@@ -50,7 +51,7 @@ function ask(payee, cents, reference, payCode) {
     // The seller sees this, like pressing Send in the seller app. The customer never handles this window:
     // their own Pay Alone reads the request to them and they approve it there.
     const m = show(`<span class="pill">Demo · play money</span><h1 tabindex="-1">Send this request?</h1><div class="amt">${dollars(cents)}</div>
-<p>${esc(payee)} asks the customer with pay code ${esc(code)}. Order ${esc(reference)}. Nothing is paid yet.</p><p>The customer hears it on their own Pay Alone and approves it themselves. Press Enter to send it, or Escape to cancel.</p>
+<p>${esc(payee)} asks the customer with pay code ${esc(code)}. Nothing is paid yet.</p><p>Press Enter to send it, or Escape to cancel.</p><p class="ref">Order ${esc(reference)}</p>
 <button id="yes">Send to the customer</button><button id="no" class="no">Cancel</button>`);
     const done = (v) => {
       removeEventListener("keydown", onKey);
@@ -66,7 +67,8 @@ function ask(payee, cents, reference, payCode) {
     m.querySelector("#yes").addEventListener("click", () => done(true));
     m.querySelector("#no").addEventListener("click", () => done(false));
     addEventListener("keydown", onKey);
-    speak(`Send a request for ${spoken(cents)} to the customer with pay code ${code.split("").join(" ")}? Press Enter to send, or Escape to cancel.`);
+    // Word for word what the window shows (the order number is only on screen, small).
+    speak(`Send this request? ${spoken(cents)}. ${payee} asks the customer with pay code ${code.split("").join(" ")}. Nothing is paid yet. Press Enter to send it, or Escape to cancel.`);
   });
 }
 
@@ -104,7 +106,7 @@ export function registerActions(actions) {
           console.error("[pay-alone bridge] shop-ask refused:", res.status, data?.error?.kind);
           return { ok: false, reason: data?.error?.message ?? "Pay Alone could not send the request." };
         }
-        speak("Sent. The customer will hear it on their Pay Alone.");
+        // No "Sent" line here: the customer's Pay Alone speaks the request at once, and one voice at a time.
         return { ok: true, reference: data.reference, status: "waiting_for_approval" };
       } catch (e) {
         console.error("[pay-alone bridge] network:", e instanceof Error ? e.message : String(e));

@@ -37,9 +37,11 @@ describe("tellDemo", () => {
     top.postMessage = (m: unknown, o: string) => sent.push([m, o]);
     tellDemo(win("https://payalone.tech", top), "arrived");
     expect(sent).toEqual([[{ type: "pa-demo", step: "arrived" }, "https://payalone.tech"]]);
+    tellDemo(win("https://payalone.tech", top), "paid", "Paid. 12 dollars left your account.");
+    expect(sent[1]).toEqual([{ type: "pa-demo", step: "paid", said: "Paid. 12 dollars left your account." }, "https://payalone.tech"]);
     const alone = win("https://payalone.tech") as unknown as Record<string, unknown>;
     alone.postMessage = () => sent.push("wrong");
     tellDemo(alone as unknown as Window, "paid");
-    expect(sent).toHaveLength(1);
+    expect(sent).toHaveLength(2);
   });
 });

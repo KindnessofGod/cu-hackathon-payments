@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AppBar, Icon } from "@/components/ui";
 import { api, errorText, type ApiError } from "@/lib/client";
 import { formatAmount, nairaOf, speakAmount, type Amount } from "@/lib/money";
-import { tellDemo } from "@/lib/speechhost";
+import { speechHost, tellDemo } from "@/lib/speechhost";
 import { BrowserSpeechOutput, HostedSpeechOutput } from "@/lib/speech";
 import { startAuthentication, startRegistration, WebAuthnAbortService } from "@simplewebauthn/browser";
 import { inNativeApp, nativeCreateKey, nativeSign } from "@/lib/native";
@@ -252,6 +252,9 @@ interface VoicePrefs {
 }
 
 function readPrefs(): VoicePrefs {
+  // Inside the guided demo (payalone.tech/demo) the app says exactly what is on screen, in the device's own
+  // voice: no live agent improvising, no listening. What you hear is what you see.
+  if (typeof window !== "undefined" && speechHost(window) !== window) return { on: true, natural: false, listen: false, auto: false, lang: "en" };
   try {
     const l = window.localStorage.getItem("lang") as Lang | null;
     return {
@@ -275,6 +278,7 @@ function savePref(key: string, value: string) {
 }
 
 function requestSentence(r: RequestView): string {
+  r = { ...r, merchantName: titleCase(r.merchantName) }; // the same name as on screen
   if (r.outgoing)
     return r.debitAmount && r.receiveAmount
       ? `You are sending ${speakAmount(r.receiveAmount)} to ${r.merchantName}. ${speakAmount(r.debitAmount)} will leave your account.`
@@ -284,10 +288,15 @@ function requestSentence(r: RequestView): string {
   return `${who} is asking for ${speakAmount(r.receiveAmount)}. ${speakAmount(r.debitAmount)} will leave your account.`;
 }
 
+/** The new-request alert: shown on screen and spoken word for word, so what you hear is what you see. */
+function alertSentence(r: RequestView): string {
+  return `New payment request. ${requestSentence({ ...r, merchantName: titleCase(r.merchantName) })} Tap anywhere to hear this again.`;
+}
+
 function resultSentence(r: RequestView, cap: CapView | null): string {
   if (r.status === "paid" && r.paid) {
     const left = cap?.status === "active" ? ` ${speakAmount(cap.left)} is left of your limit for this ${cap.every}.` : "";
-    return `Paid. ${speakAmount(r.paid.debitAmount)} left your account for ${r.merchantName}.${left}`;
+    return `Paid. ${speakAmount(r.paid.debitAmount)} left your account for ${titleCase(r.merchantName)}.${left}`;
   }
   if (r.status === "declined") return `Not paid. ${r.failure?.message ?? "No money moved."}`;
   if (r.status === "expired") return "Not paid. The request ran out of time. No money moved.";
@@ -718,7 +727,7 @@ export default function WalletPage() {
   useEffect(() => {
     if (pending && pending.debitAmount && spokenFor.current !== pending.id) {
       spokenFor.current = pending.id;
-      tellDemo(window, "arrived");
+      tellDemo(window, "arrived", alertSentence(pending));
       if (pending.id === sentByVoice.current) return; // the customer asked for it by voice; the agent is already talking about it
       if (liveActive.current && liveFor.current === pending.id) return; // the agent is already talking about it
       if (liveActive.current && liveFor.current !== pending.id) {
@@ -739,7 +748,7 @@ export default function WalletPage() {
         sayOurs({ what: "asking", id: pending.id }, `${requestSentence(pending)} Tap the screen to talk about it.`);
         return;
       }
-      say(`${requestSentence(pending)} Tap anywhere to hear this again.`);
+      say(alertSentence(pending));
     }
   }, [pending, say, sayOurs, prefs, startLiveVoice]);
 
@@ -748,7 +757,7 @@ export default function WalletPage() {
       const s = await refresh();
       const text = resultSentence(r, s?.customer?.cap ?? null);
       setNotice({ text, good: r.status === "paid", walletSaid: r.failure?.walletSaid });
-      tellDemo(window, r.status === "paid" ? "paid" : "not_paid");
+      tellDemo(window, r.status === "paid" ? "paid" : "not_paid", text);
       if (quiet) return; // the live voice already told the customer
       if (r.status === "paid") sayOurs({ what: "result", id: r.id }, text);
       else say(text);
@@ -1505,9 +1514,9 @@ function Approve({
         if (!quiet) say("Tap the screen to pay.");
         return "waiting";
       }
-      sayOurs({ what: "asking", id: request.id }, sentence);
+      sayOurs({ what: "asking", id: request.id }, `${sentence} Tap again to pay. To refuse, do nothing.`);
       setMessage(`${sentence}${consentNote} Tap again to pay. To refuse, do nothing.`);
-      setTimeout(() => say("Tap again to pay."), 9000);
+      setTimeout(() => { if (armedRef.current) say("Tap again to pay."); }, 9000); // only if still waiting
       return "";
     }
     setBusy(true);
@@ -1592,7 +1601,7 @@ function Approve({
       {!request.outgoing && (
         <div className="req-alert" role="alert">
           <span className="req-dot" aria-hidden="true" />
-          <span><b>New payment request.</b> {titleCase(request.merchantName)} sent you a payment request. Do you approve?</span>
+          <span><b>New payment request.</b> {alertSentence(request).replace(/^New payment request\. /, "")}</span>
         </div>
       )}
       <button

@@ -8,8 +8,9 @@ export function speechHost(w: Window): Window {
   return w;
 }
 
-/** Tells the guided demo (payalone.tech/demo, holding this frame) what just happened, so its guide moves on. */
-export function tellDemo(w: Window, step: "arrived" | "paid" | "not_paid"): void {
+/** Tells the guided demo (payalone.tech/demo, holding this frame) what just happened, so its guide moves on.
+ * `said` is exactly what the app is saying out loud, so the guide can show the same words. */
+export function tellDemo(w: Window, step: "arrived" | "paid" | "not_paid" | "said", said?: string): void {
   const host = speechHost(w);
-  if (host !== w) host.postMessage({ type: "pa-demo", step }, w.location.origin);
+  if (host !== w) host.postMessage(said ? { type: "pa-demo", step, said } : { type: "pa-demo", step }, w.location.origin);
 }
