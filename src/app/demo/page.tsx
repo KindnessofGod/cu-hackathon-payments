@@ -6,6 +6,7 @@ import { AppBar, Icon } from "@/components/ui";
 import { api, errorText } from "@/lib/client";
 import { GUIDE, guideAfter, guideText, type GuideEvent, type Heard } from "@/lib/demoguide";
 import { CHIME_MS, playChime } from "@/lib/chime";
+import { saySteady, unlockSpeech } from "@/lib/saysteady";
 
 type Voice = "open" | "judge" | "byok" | "locked";
 type Session = { demo: boolean; voice: Voice; payCode?: string };
@@ -112,12 +113,8 @@ export default function DemoPage() {
     const wait = Math.max(0, quietUntil.current - Date.now());
     const t = setTimeout(() => {
     try {
-      speechSynthesis.cancel();
-      // Say exactly what the card shows: its title, then its text.
-      const u = new SpeechSynthesisUtterance(`${step.title}. ${shown.text}`);
-      u.lang = "en-NG";
-      u.rate = 0.97;
-      speechSynthesis.speak(u);
+      // Say exactly what the card shows: its title, then its text, sentence by sentence so it is heard to the end.
+      saySteady(speechSynthesis, `${step.title}. ${shown.text}`);
     } catch {
       /* the text is on screen */
     }
@@ -162,6 +159,7 @@ export default function DemoPage() {
   // then the guide speaks when the sound has faded.
   function begin() {
     playChime();
+    try { unlockSpeech(speechSynthesis); } catch { /* no speech */ }
     quietUntil.current = Date.now() + CHIME_MS;
     studio.current?.scrollIntoView({ behavior: "smooth", block: "start" });
     void (session?.demo ? restart() : start());
