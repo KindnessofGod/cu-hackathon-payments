@@ -67,6 +67,8 @@ class Mount {
   }
 }
 render();
+// Touching the pay code box means the basket is done: the guide moves to the pay code step.
+document.getElementById("paycode")?.addEventListener("focus", () => tell("checkout"));
 document.getElementById("cust")?.addEventListener("submit", (e) => {
   e.preventDefault();
   const input = document.getElementById("paycode");
