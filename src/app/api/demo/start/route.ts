@@ -6,7 +6,7 @@ import { publicCustomer } from "@/lib/domain";
 export async function POST() {
   try {
     const { customer, deviceToken } = await startDemo(await baseUrl());
-    const res = ok({ customer: publicCustomer(customer) });
+    const res = ok({ customer: publicCustomer(customer, await baseUrl()) });
     const opts = { httpOnly: true, sameSite: "lax" as const, secure: process.env.NODE_ENV === "production", path: "/", maxAge: 60 * 60 * 24 };
     res.cookies.set(DEVICE_COOKIE, deviceToken, opts);
     res.cookies.set(DEMO_SELLER_COOKIE, demoSellerCookie(customer.id), opts);

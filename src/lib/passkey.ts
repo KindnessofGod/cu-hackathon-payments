@@ -19,6 +19,17 @@ export interface StoredPasskey {
   counter: number;
   transports?: string[];
   createdAt: string;
+  /** The site it was made on (a passkey only works there). Missing on ones made before 5 Dec: those were made on payalone.vercel.app. */
+  rpID?: string;
+}
+
+const LEGACY_RP_ID = "payalone.vercel.app";
+
+/** Only the passkeys this device can use on this site. With no base URL (tests, scripts): all of them. */
+export function passkeysForSite(passkeys: StoredPasskey[] | undefined, baseUrl?: string): StoredPasskey[] {
+  if (!baseUrl) return passkeys ?? [];
+  const { rpID } = relyingParty(baseUrl);
+  return (passkeys ?? []).filter((p) => (p.rpID ?? LEGACY_RP_ID) === rpID);
 }
 
 export interface PendingRegistration {
@@ -84,6 +95,7 @@ export async function finishRegistration(args: {
       counter: c.counter,
       transports: c.transports,
       createdAt: new Date().toISOString(),
+      rpID,
     };
   } catch {
     return null;

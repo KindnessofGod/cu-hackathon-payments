@@ -1,5 +1,6 @@
 import { balanceEstimate, capSummary, customerHistory, getRequestFor, isOpen, payeesOf } from "@/lib/domain";
-import { fail, requireCustomer, voiceJar, voiceLocked } from "@/lib/http";
+import { passkeysForSite } from "@/lib/passkey";
+import { baseUrl, fail, requireCustomer, voiceJar, voiceLocked } from "@/lib/http";
 import { voiceGrant } from "@/lib/voice/entitlement";
 import { getStore } from "@/lib/store";
 import { exceedsCap, remainingOfCap, speakAmount } from "@/lib/money";
@@ -71,7 +72,7 @@ export async function GET(req: Request) {
       /* keep the call going without it */
     }
     const hasDevice = Boolean(customer.deviceKeys?.length);
-    const hasPasskey = Boolean(customer.passkeys?.length);
+    const hasPasskey = passkeysForSite(customer.passkeys, await baseUrl()).length > 0;
     const approveHow =
       native && hasDevice
         ? "Rest your finger on the Home button."
