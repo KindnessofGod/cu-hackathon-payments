@@ -324,32 +324,6 @@ export default function MerchantPage() {
             </div>
           </header>
 
-          <div className="sa-amount">
-            {data.merchant.assetCode === "USD" && (
-              <div className="sa-seg" role="radiogroup" aria-label="Currency">
-                {(["NGN", "USD"] as const).map((c) => (
-                  <button
-                    key={c}
-                    type="button"
-                    role="radio"
-                    aria-checked={cur === c}
-                    onClick={() => {
-                      setCur(c);
-                      setAmount("");
-                    }}
-                  >
-                    {c === "NGN" ? "₦ Naira" : "$ Dollars"}
-                  </button>
-                ))}
-              </div>
-            )}
-            <p className={`sa-big ${amount ? "" : "empty"}`} aria-live="polite" aria-label={`Amount: ${amountText} ${isNaira ? "naira" : "dollars"}`}>
-              <sup>{isNaira ? "₦" : "$"}</sup>
-              {amountText}
-            </p>
-            <p className="sa-other">{other}</p>
-          </div>
-
           {payCode.length === 6 ? (
             <div className={`sa-picked ${flash ? "flash" : ""}`} role="status" aria-live="polite">
               <span className="sa-av big" aria-hidden="true">
@@ -434,6 +408,32 @@ export default function MerchantPage() {
               )}
             </div>
           )}
+
+          <div className="sa-amount">
+            {data.merchant.assetCode === "USD" && (
+              <div className="sa-seg" role="radiogroup" aria-label="Currency">
+                {(["NGN", "USD"] as const).map((c) => (
+                  <button
+                    key={c}
+                    type="button"
+                    role="radio"
+                    aria-checked={cur === c}
+                    onClick={() => {
+                      setCur(c);
+                      setAmount("");
+                    }}
+                  >
+                    {c === "NGN" ? "₦ Naira" : "$ Dollars"}
+                  </button>
+                ))}
+              </div>
+            )}
+            <p className={`sa-big ${amount ? "" : "empty"}`} aria-live="polite" aria-label={`Amount: ${amountText} ${isNaira ? "naira" : "dollars"}`}>
+              <sup>{isNaira ? "₦" : "$"}</sup>
+              {amountText}
+            </p>
+            <p className="sa-other">{other}</p>
+          </div>
 
           <div className="sa-keys" role="group" aria-label="Keypad">
             {["1", "2", "3", "4", "5", "6", "7", "8", "9"].map((k) => (
