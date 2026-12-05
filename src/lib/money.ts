@@ -69,15 +69,15 @@ const CURRENCY_WORDS: Record<string, [string, string, string, string]> = {
 
 /**
  * The test network has no naira, so dollar amounts also carry a naira figure for Nigerian users:
- * at the CBN official rate of 16 Nov 2026 (NGN 1,353.97 per USD), rounded to the nearest 10 naira (one cent is
- * about 13.5 naira, so a seller's "2,000 naira" comes back as 2,000, not 2,004). Display only: the money moves in dollars.
+ * at the CBN official rate of 16 Nov 2026 (NGN 1,353.97 per USD), rounded to the nearest 50 naira (one cent is
+ * about 13.5 naira, so a seller's "3,500 naira" comes back as 3,500, not 3,490). Display only: the money moves in dollars.
  */
 export const NGN_PER_USD_KOBO = BigInt(135397);
 export const NGN_RATE_NOTE = "at the CBN rate of 16 Nov (₦1,353.97 per $1)";
 export function nairaOf(a: Amount): string | null {
   if (a.assetCode !== "USD") return null;
   const cents = (BigInt(a.value) * BigInt(100)) / BigInt(10) ** BigInt(a.assetScale);
-  const naira = ((cents * NGN_PER_USD_KOBO + BigInt(50000)) / BigInt(100000)) * BigInt(10);
+  const naira = ((cents * NGN_PER_USD_KOBO + BigInt(250000)) / BigInt(500000)) * BigInt(50);
   return group(naira.toString());
 }
 
