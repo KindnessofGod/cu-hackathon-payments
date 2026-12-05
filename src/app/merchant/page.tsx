@@ -9,7 +9,7 @@ import { api, errorText, type ApiError } from "@/lib/client";
 import { formatAmount as fmtPlain, nairaOf, type Amount } from "@/lib/money";
 
 /** Dollars on the test network, with the naira figure for Nigerian sellers (display only). */
-const formatAmount = (a: Amount) => (nairaOf(a) ? `${fmtPlain(a)} (≈ ₦${nairaOf(a)})` : fmtPlain(a));
+const formatAmount = (a: Amount) => (nairaOf(a) ? `₦${nairaOf(a)} (${fmtPlain(a)})` : fmtPlain(a));
 
 interface MerchantData {
   simulated: boolean;
