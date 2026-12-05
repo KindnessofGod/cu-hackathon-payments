@@ -962,9 +962,12 @@ function historyItem(r: PaymentRequest) {
 
 export function publicRequest(r: PaymentRequest, customer: Customer) {
   const known = customer.contacts[r.merchantWalletId];
+  // A request still marked "paying" after its time ran out never finished (e.g. the server stopped mid-way). It can
+  // no longer be paid, so it is shown as expired, as in the history, not as a payment still in progress.
+  const stuck = (r.status === "paying" || r.status === "consent") && Date.parse(r.expiresAt) < Date.now();
   return {
     id: r.id,
-    status: r.status,
+    status: stuck ? ("expired" as const) : r.status,
     merchantName: r.merchantName,
     knownPayee: Boolean(known),
     outgoing: Boolean(r.outgoing),
@@ -977,7 +980,7 @@ export function publicRequest(r: PaymentRequest, customer: Customer) {
     challenge: r.status === "quoted" ? r.approval?.challenge : undefined,
     deviceChallenge: r.status === "quoted" && r.approval ? approvalChallengeForDevice(r.approval.challenge) : undefined,
     paid: r.paid,
-    failure: r.failure,
+    failure: stuck ? { kind: "expired", message: "This payment did not finish and has expired. Check your wallet history before paying again." } : r.failure,
     expiresAt: r.expiresAt,
     needsWalletConsent: customer.cap?.status !== "active",
   };
