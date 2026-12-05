@@ -7,9 +7,7 @@ import { startMirror } from "@/lib/mirror";
 import { LIVE_KEY, stageOpen } from "@/lib/stage";
 import { api, errorText, type ApiError } from "@/lib/client";
 import { formatAmount as fmtPlain, nairaOf, type Amount } from "@/lib/money";
-
-/** Dollars on the test network, with the naira figure for Nigerian sellers (display only). */
-const formatAmount = (a: Amount) => (nairaOf(a) ? `₦${nairaOf(a)} (${fmtPlain(a)})` : fmtPlain(a));
+import "./seller.css";
 
 interface MerchantData {
   simulated: boolean;
@@ -110,12 +108,35 @@ export default function MerchantPage() {
   }
 
   const naira = data?.merchant.assetCode === "USD" && cur === "NGN";
+  const [showAll, setShowAll] = useState(false);
+  const amountOk = /^\d+(\.\d{1,2})?$/.test(amount.trim()) && Number(amount) > 0;
+  const other =
+    data?.merchant.assetCode === "USD" && amountOk
+      ? naira
+        ? `≈ $${(Number(amount) / 1353.97).toFixed(2)}`
+        : `≈ ₦${nairaOf({ value: String(Math.round(Number(amount) * 100)), assetCode: "USD", assetScale: 2 })}`
+      : null;
+  // One chip per customer name: earlier set-ups of the same person are left out.
+  const regulars = (data?.recentCustomers ?? []).filter((c, i, all) => all.findIndex((x) => x.name === c.name) === i).slice(0, 4);
+  const history = data ? (showAll ? data.history : data.history.slice(0, 6)) : [];
+  const typedAmount = amountOk ? (naira ? `₦${Number(amount).toLocaleString("en-NG")}` : `$${Number(amount).toFixed(2)}`) : "";
 
   return (
     <>
       <AppBar role="Seller" />
-      <main className="seller-app">
-        <h1>{data ? data.merchant.name : "Seller"}</h1>
+      <main className="sl">
+        <header className="sl-top">
+          <div>
+            <h1>{data ? data.merchant.name : "Seller"}</h1>
+            {data && (
+              <p className="sl-sub" title={data.merchant.walletAddress}>
+                {data.simulated ? "Simulated wallet" : "Interledger test wallet"} · {data.merchant.walletAddress.replace(/^https?:\/\/[^/]+\//, "$")}
+              </p>
+            )}
+          </div>
+          {data && <span className="sl-live">{data.simulated ? "Simulated" : "Live"}</span>}
+        </header>
+
         {loadError?.kind === "not_allowed" && <MerchantKey what="The seller page" onDone={load} />}
         {loadError && loadError.kind !== "not_allowed" && (
           <div className="status bad" role="alert">
@@ -125,206 +146,155 @@ export default function MerchantPage() {
           </div>
         )}
         {!data && !loadError && <p role="status">Loading the seller wallet…</p>}
-        {data && (
-          <p className="muted">
-            Receiving in {data.merchant.assetCode} at {data.merchant.walletAddress}
-          </p>
-        )}
 
-        <div className="split">
-          {data && !view && (
-            <form onSubmit={send} className="card">
-              <div className="card-head">
-                <span className="card-icon seller">
-                  <Icon name="shop" size={22} />
-                </span>
-                <h2>Ask a customer to pay</h2>
-              </div>
-              <label htmlFor="paycode">Customer pay code</label>
-              <input
-                className="code-input"
-                placeholder="000000"
-                id="paycode"
-                inputMode="numeric"
-                autoComplete="off"
-                pattern="[0-9 ]{6,7}"
-                required
-                value={payCode}
-                onChange={(e) => setPayCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
-              />
-              <button type="button" className="secondary wide" onClick={() => setScanning((s) => !s)} aria-expanded={scanning}>
-                <Icon name="qr" size={22} /> {scanning ? "Close the camera" : "Scan the customer's code"}
-              </button>
-              {scanning && (
-                <Scanner
-                  onCode={(code) => {
-                    setPayCode(code);
-                    setScanning(false);
-                  }}
-                />
-              )}
-              {data.recentCustomers.length > 0 && (
-                <fieldset style={{ border: 0, padding: 0, margin: "0.8rem 0 0" }}>
-                  <legend style={{ fontWeight: 700, marginBottom: "0.4rem" }}>Recent customers</legend>
-                  <div className="chips">
-                    {data.recentCustomers.map((c) => (
-                      <button key={c.payCode} type="button" className="chip" aria-pressed={payCode === c.payCode} onClick={() => setPayCode(c.payCode)}>
-                        {c.name} · {c.payCode}
+        {data && (
+          <div className="sl-grid">
+            {!view ? (
+              <form onSubmit={send} className="sl-panel sl-new" aria-labelledby="new-h">
+                <div className="sl-row">
+                  <h2 id="new-h">New request</h2>
+                  {data.merchant.assetCode === "USD" && (
+                    <div className="sl-seg" role="radiogroup" aria-label="Currency">
+                      {(["NGN", "USD"] as const).map((c) => (
+                        <button key={c} type="button" role="radio" aria-checked={cur === c} onClick={() => setCur(c)}>
+                          {c === "NGN" ? "₦ Naira" : "$ Dollars"}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                <label htmlFor="amount" className="sl-label">
+                  Amount
+                </label>
+                <div className="sl-amount">
+                  <span aria-hidden="true">{naira ? "₦" : data.merchant.assetCode === "USD" ? "$" : data.merchant.assetCode}</span>
+                  <input
+                    id="amount"
+                    inputMode="decimal"
+                    autoComplete="off"
+                    required
+                    placeholder={naira ? "2,000" : "0.00"}
+                    value={amount}
+                    onChange={(e) => setAmount(e.target.value.replace(/[^\d.]/g, ""))}
+                  />
+                </div>
+                <p className="sl-hint">{other ? `${other} · the test wallets run in dollars (CBN rate, 16 Nov)` : " "}</p>
+
+                <label htmlFor="paycode" className="sl-label">
+                  Customer
+                </label>
+                <div className="sl-who">
+                  <button type="button" className="sl-scan" onClick={() => setScanning((s) => !s)} aria-expanded={scanning}>
+                    <Icon name="qr" size={22} /> {scanning ? "Close camera" : "Scan QR"}
+                  </button>
+                  <input
+                    className="sl-code"
+                    placeholder="Pay code"
+                    id="paycode"
+                    inputMode="numeric"
+                    autoComplete="off"
+                    pattern="[0-9 ]{6,7}"
+                    required
+                    value={payCode}
+                    onChange={(e) => setPayCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                  />
+                </div>
+                {scanning && (
+                  <Scanner
+                    onCode={(code) => {
+                      setPayCode(code);
+                      setScanning(false);
+                    }}
+                  />
+                )}
+                {regulars.length > 0 && (
+                  <div className="sl-chips" aria-label="Recent customers">
+                    {regulars.map((c) => (
+                      <button key={c.payCode} type="button" aria-pressed={payCode === c.payCode} onClick={() => setPayCode(c.payCode)}>
+                        <span className="sl-avatar" aria-hidden="true">
+                          {c.name.slice(0, 1).toUpperCase()}
+                        </span>
+                        {c.name} <small>{c.payCode}</small>
                       </button>
                     ))}
                   </div>
-                </fieldset>
-              )}
-              {data.merchant.assetCode === "USD" && (
-                <div role="radiogroup" aria-label="Currency" style={{ display: "flex", gap: 8, marginBottom: 8 }}>
-                  {(["NGN", "USD"] as const).map((c) => (
-                    <button key={c} type="button" role="radio" aria-checked={cur === c} className={cur === c ? "seller" : "secondary"} onClick={() => setCur(c)} style={{ flex: 1 }}>
-                      {c === "NGN" ? "₦ Naira" : "$ Dollars"}
-                    </button>
-                  ))}
-                </div>
-              )}
-              <label htmlFor="amount">Amount in {naira ? "naira" : data.merchant.assetCode}</label>
-              <div className="money-input">
-                <span aria-hidden="true">{naira ? "₦" : data.merchant.assetCode}</span>
-                <input
-                  id="amount"
-                  inputMode="decimal"
-                  autoComplete="off"
-                  required
-                  placeholder={naira ? "2000" : "0.00"}
-                  value={amount}
-                  onChange={(e) => setAmount(e.target.value)}
-                />
-              </div>
-              {data.merchant.assetCode === "USD" && /^\d+(\.\d{1,2})?$/.test(amount.trim()) && Number(amount) > 0 && (
-                <p className="muted" style={{ marginTop: 6 }}>
-                  {naira
-                    ? `≈ $${(Number(amount) / 1353.97).toFixed(2)} on the test network, which runs in dollars (CBN rate of 16 Nov, ₦1,353.97 per $1).`
-                    : `≈ ₦${nairaOf({ value: String(Math.round(Number(amount) * 100)), assetCode: "USD", assetScale: 2 })} at the CBN rate of 16 Nov (₦1,353.97 per $1). The test network runs in dollars.`}
-                </p>
-              )}
-              {error && (
-                <div className="status bad" role="alert" style={{ marginTop: "1rem" }}>
-                  <p>{error.message}</p>
-                  {error.walletSaid && <p className="muted">The wallet said: {error.walletSaid}</p>}
-                </div>
-              )}
-              <button className="wide seller" disabled={busy} style={{ marginTop: "1rem" }}>
-                {busy ? "Sending the request…" : "Request payment"}
-              </button>
-            </form>
-          )}
+                )}
 
-          {data && !view && (
-            <aside className="card" aria-labelledby="how-h">
-              <h2 id="how-h">What the customer gets</h2>
-              <ol className="history">
-                <li className="wait">
-                  <span className="mark" aria-hidden="true">
-                    <Icon name="speaker" size={18} />
-                  </span>
-                  <div>
-                    <p className="title">The request, read aloud</p>
-                    <p className="muted">With the exact amount their wallet will send.</p>
+                {error && (
+                  <div className="status bad" role="alert" style={{ marginTop: "1rem" }}>
+                    <p>{error.message}</p>
+                    {error.walletSaid && <p className="muted">The wallet said: {error.walletSaid}</p>}
                   </div>
-                </li>
-                <li className="wait">
-                  <span className="mark" aria-hidden="true">
-                    <Icon name="finger" size={18} />
-                  </span>
-                  <div>
-                    <p className="title">Their fingerprint approves it</p>
-                    <p className="muted">Nobody else can approve on their behalf.</p>
-                  </div>
-                </li>
-                <li className="wait">
-                  <span className="mark" aria-hidden="true">
-                    <Icon name="check" size={18} />
-                  </span>
-                  <div>
-                    <p className="title">You see it arrive</p>
-                    <p className="muted">This screen reads the amount from your own wallet.</p>
-                  </div>
-                </li>
-              </ol>
-            </aside>
-          )}
-
-          {view && (
-            <section className="card" aria-labelledby="req-h">
-              <h2 id="req-h">Request to customer {view.customerPayCode}</h2>
-              <div
-                ref={statusRef}
-                tabIndex={-1}
-                role="status"
-                aria-live="polite"
-                className={`status ${view.status === "received" ? "good" : view.status === "waiting" ? "wait" : "bad"}`}
-              >
-                <span className="status-icon">
-                  <Icon name={view.status === "received" ? "check" : view.status === "waiting" ? "clock" : "cross"} size={18} />
-                </span>
-                <p>
-                  {STATUS_TEXT[view.status]}
-                  {view.reason ? `. ${view.reason}` : ""}
+                )}
+                <button className="sl-go" disabled={busy}>
+                  {busy ? "Sending…" : typedAmount ? `Request ${typedAmount}` : "Request payment"}
+                </button>
+                <p className="sl-foot">
+                  <Icon name="finger" size={16} /> The customer hears the request and approves it with their own fingerprint.
                 </p>
+              </form>
+            ) : (
+              <section className={`sl-panel sl-now ${view.status}`} aria-labelledby="req-h">
+                <div ref={statusRef} tabIndex={-1} role="status" aria-live="polite" className="sl-now-state">
+                  <span className="sl-now-icon" aria-hidden="true">
+                    <Icon name={view.status === "received" ? "check" : view.status === "waiting" ? "clock" : "cross"} size={30} />
+                  </span>
+                  <h2 id="req-h">{STATUS_TEXT[view.status]}</h2>
+                  {view.reason && <p className="sl-sub">{view.reason}</p>}
+                </div>
+                <p className="sl-now-amt">{nairaOf(view.status === "received" ? view.received : view.requested) ? `₦${nairaOf(view.status === "received" ? view.received : view.requested)}` : fmtPlain(view.requested)}</p>
+                <p className="sl-sub">
+                  {view.status === "received" ? "Received, as your wallet reports it" : "Asked for"} · {fmtPlain(view.status === "received" ? view.received : view.requested)} · customer {view.customerPayCode}
+                </p>
+                {pollError && <p role="alert">Cannot check the wallet right now: {pollError.message} Still trying.</p>}
+                <button className="sl-go" onClick={reset}>
+                  {view.status === "waiting" ? "Cancel and start again" : "New request"}
+                </button>
+              </section>
+            )}
+
+            <section className="sl-panel sl-hist" aria-labelledby="mhist-h">
+              <div className="sl-row">
+                <h2 id="mhist-h">Recent requests</h2>
+                <span className="sl-sub">{data.history.filter((h) => h.status === "paid").length} paid</span>
               </div>
-              <dl className="facts">
-                <dt>Asked for</dt>
-                <dd>{formatAmount(view.requested)}</dd>
-                <dt>Received, as reported by the wallet</dt>
-                <dd className="amount">{formatAmount(view.received)}</dd>
-              </dl>
-              {pollError && <p role="alert">Cannot check the wallet right now: {pollError.message} Still trying.</p>}
-              <button className="wide seller" onClick={reset}>
-                {view.status === "waiting" ? "Cancel and start a new request" : "New request"}
-              </button>
+              {data.history.length === 0 ? (
+                <p className="sl-sub">Requests you send appear here.</p>
+              ) : (
+                <ol>
+                  {history.map((h) => {
+                    const good = h.status === "paid";
+                    const open = !["paid", "declined", "expired", "failed"].includes(h.status);
+                    const label = good ? "Paid" : h.status === "declined" ? "Said no" : h.status === "expired" ? "Timed out" : h.status === "failed" ? "Not paid" : "Waiting";
+                    const a = good ? (h.receiveAmount ?? h.requested) : h.requested;
+                    return (
+                      <li key={h.id} className={good ? "good" : open ? "wait" : "bad"}>
+                        <span className="sl-mark" aria-hidden="true">
+                          <Icon name={good ? "check" : open ? "clock" : "cross"} size={16} />
+                        </span>
+                        <span className="sl-who-line">
+                          <b>{h.customerName}</b>
+                          <time dateTime={h.at}>
+                            {new Date(h.at).toLocaleString(undefined, { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}
+                          </time>
+                        </span>
+                        <span className="sl-amt-line">
+                          <b>{nairaOf(a) ? `₦${nairaOf(a)}` : fmtPlain(a)}</b>
+                          <small>{label}</small>
+                        </span>
+                      </li>
+                    );
+                  })}
+                </ol>
+              )}
+              {data.history.length > 6 && (
+                <button type="button" className="sl-more" onClick={() => setShowAll((v) => !v)}>
+                  {showAll ? "Show fewer" : `Show all ${data.history.length}`}
+                </button>
+              )}
             </section>
-          )}
-        </div>
-        {data && data.history.length > 0 && (
-          <section className="card" aria-labelledby="mhist-h">
-            <div className="card-head">
-              <span className="card-icon seller">
-                <Icon name="list" size={22} />
-              </span>
-              <h2 id="mhist-h">Recent requests</h2>
-            </div>
-            <p className="muted">Requests made from this app, newest first. Your wallet&apos;s own transaction list is the full record.</p>
-            <ol className="history">
-              {data.history.map((h) => {
-                const good = h.status === "paid";
-                const label =
-                  h.status === "paid"
-                    ? `Paid ${formatAmount(h.receiveAmount ?? h.requested)}`
-                    : h.status === "declined"
-                      ? "Customer said no"
-                      : h.status === "expired"
-                        ? "Ran out of time"
-                        : h.status === "failed"
-                          ? "Not paid"
-                          : "In progress";
-                return (
-                  <li key={h.id} className={good ? "good" : label === "In progress" ? "wait" : "bad"}>
-                    <span className="mark" aria-hidden="true">
-                      <Icon name={good ? "check" : label === "In progress" ? "clock" : "cross"} size={18} />
-                    </span>
-                    <div>
-                      <p className="title">
-                        {label}: asked {h.customerName} ({h.customerPayCode}) for {formatAmount(h.requested)}
-                      </p>
-                      <p className="muted">
-                        <time dateTime={h.at}>
-                          {new Date(h.at).toLocaleString(undefined, { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}
-                        </time>
-                        {h.reason ? `. ${h.reason}` : ""}
-                      </p>
-                    </div>
-                  </li>
-                );
-              })}
-            </ol>
-          </section>
+          </div>
         )}
       </main>
     </>

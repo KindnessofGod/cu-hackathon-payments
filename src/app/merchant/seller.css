@@ -1,0 +1,114 @@
+/* Seller page (5 Dec 2026): a till, not a form. Amount first and big, then the customer, one clear button.
+   Phones: one column. Tablets in landscape and computers: the request on the left, recent requests on the right. */
+
+.sl {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: clamp(0.9rem, 3vw, 2rem) clamp(0.9rem, 3vw, 2rem) 3rem;
+  box-sizing: border-box;
+  overflow-x: hidden;
+}
+.sl *, .sl *::before, .sl *::after { box-sizing: border-box; }
+
+.sl-top > div { min-width: 0; }
+.sl-top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1.1rem; }
+.sl-top h1 { margin: 0; font-size: clamp(1.9rem, 5vw, 2.6rem); line-height: 1.05; color: var(--ink); text-transform: capitalize; }
+.sl-sub { margin: 0.25rem 0 0; color: var(--ink-2); font-size: 0.92rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+.sl-live {
+  flex: none; display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.35rem 0.8rem; border-radius: 999px;
+  background: var(--good-soft); color: var(--good); font-weight: 700; font-size: 0.85rem;
+}
+.sl-live::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+
+.sl-grid { display: grid; gap: 1rem; grid-template-columns: minmax(0, 1fr); align-items: start; }
+@media (min-width: 900px) { .sl-grid { grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: 1.25rem; } }
+
+.sl-panel { background: var(--paper); border: 1px solid var(--line); border-radius: 22px; padding: clamp(1rem, 3vw, 1.6rem); box-shadow: var(--shadow); min-width: 0; }
+.sl-row { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; }
+.sl-panel h2 { margin: 0; font-size: 1.15rem; font-family: inherit; font-weight: 800; color: var(--ink); letter-spacing: 0; }
+
+/* currency switch */
+.sl-seg { display: inline-flex; background: var(--bg); border: 1px solid var(--line); border-radius: 999px; padding: 3px; }
+.sl .sl-seg button {
+  all: unset; cursor: pointer; padding: 0.35rem 0.85rem; border-radius: 999px; font-weight: 700; font-size: 0.85rem; color: var(--ink-2);
+}
+.sl .sl-seg button[aria-checked="true"] { background: var(--seller); color: #fff; }
+.sl .sl-seg button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+.sl-label { display: block; margin: 1.1rem 0 0.4rem; font-size: 0.8rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-2); }
+
+/* the amount, as big as a till display */
+.sl-amount {
+  display: flex; align-items: baseline; gap: 0.35rem; padding: 0.6rem 1rem; border-radius: 18px;
+  background: var(--seller-soft); border: 2px solid transparent;
+}
+.sl-amount:focus-within { border-color: var(--seller); }
+.sl-amount span { font-size: clamp(1.8rem, 6vw, 2.6rem); font-weight: 800; color: var(--seller); }
+.sl .sl-amount input {
+  all: unset; flex: 1; min-width: 0; font-size: clamp(2.2rem, 8vw, 3.4rem); font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums;
+}
+.sl .sl-amount input::placeholder { color: #b7b1cf; }
+.sl-hint { margin: 0.35rem 0 0; min-height: 1.2em; font-size: 0.85rem; color: var(--ink-2); }
+
+/* the customer */
+.sl-who { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.6rem; }
+.sl .sl-scan {
+  all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 0.5rem; padding: 0 1.1rem; min-height: 54px; border-radius: 16px;
+  background: var(--ink); color: #fff; font-weight: 800;
+}
+.sl .sl-code {
+  width: 100%; min-height: 54px; padding: 0 1rem; border-radius: 16px; border: 1px solid var(--line); background: var(--bg);
+  font-size: 1.35rem; font-weight: 800; letter-spacing: 0.25em; color: var(--ink); font-variant-numeric: tabular-nums;
+}
+.sl .sl-code::placeholder { letter-spacing: 0; font-weight: 600; font-size: 1rem; color: var(--ink-2); }
+.sl .sl-code:focus { outline: none; border-color: var(--seller); }
+.sl .sl-scan:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+.sl-chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.7rem; }
+.sl .sl-chips button {
+  all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.3rem 0.8rem 0.3rem 0.3rem; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--paper); font-weight: 700; font-size: 0.92rem; color: var(--ink);
+}
+.sl .sl-chips button small { color: var(--ink-2); font-weight: 600; font-variant-numeric: tabular-nums; }
+.sl .sl-chips button[aria-pressed="true"] { border-color: var(--seller); background: var(--seller-soft); }
+.sl .sl-chips button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.sl-avatar { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--seller); color: #fff; font-size: 0.85rem; }
+
+.sl .sl-go {
+  all: unset; cursor: pointer; box-sizing: border-box; display: block; width: 100%; margin-top: 1.2rem; padding: 1rem; border-radius: 18px; text-align: center;
+  background: var(--seller); color: #fff; font-weight: 800; font-size: 1.15rem; box-shadow: 0 8px 22px rgba(91, 72, 194, 0.28);
+}
+.sl .sl-go:disabled { opacity: 0.6; cursor: progress; }
+.sl .sl-go:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.sl-foot { display: flex; align-items: center; gap: 0.4rem; margin: 0.8rem 0 0; font-size: 0.85rem; color: var(--ink-2); }
+
+/* a request in progress */
+.sl-now { text-align: center; }
+.sl-now-state { display: grid; justify-items: center; gap: 0.5rem; outline: none; }
+.sl-now-icon { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; background: var(--seller-soft); color: var(--seller); }
+.sl-now.received .sl-now-icon { background: var(--good-soft); color: var(--good); }
+.sl-now.declined .sl-now-icon, .sl-now.expired .sl-now-icon, .sl-now.failed .sl-now-icon { background: var(--bad-soft); color: var(--bad); }
+.sl-now.waiting .sl-now-icon { animation: sl-pulse 1.6s ease-in-out infinite; }
+@keyframes sl-pulse { 50% { transform: scale(1.08); } }
+.sl-now h2 { font-size: 1.3rem; }
+.sl-now-amt { margin: 1rem 0 0; font-size: clamp(2.6rem, 9vw, 3.6rem); font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; }
+.sl-now .sl-sub { white-space: normal; }
+
+/* recent requests */
+.sl-hist ol { list-style: none; margin: 0.6rem 0 0; padding: 0; }
+.sl-hist li {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 0.7rem; padding: 0.7rem 0;
+  border-bottom: 1px solid var(--line);
+}
+.sl-hist li:last-child { border-bottom: 0; }
+.sl-mark { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; }
+.sl-hist li.good .sl-mark { background: var(--good-soft); color: var(--good); }
+.sl-hist li.bad .sl-mark { background: var(--bad-soft); color: var(--bad); }
+.sl-hist li.wait .sl-mark { background: var(--seller-soft); color: var(--seller); }
+.sl-who-line, .sl-amt-line { display: grid; min-width: 0; }
+.sl-who-line b { color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sl-who-line time, .sl-amt-line small { font-size: 0.8rem; color: var(--ink-2); }
+.sl-amt-line { text-align: right; }
+.sl-amt-line b { color: var(--ink); font-variant-numeric: tabular-nums; }
+.sl-hist li.bad .sl-amt-line b { color: var(--ink-2); text-decoration: line-through; text-decoration-thickness: 1px; }
+.sl .sl-more { all: unset; cursor: pointer; display: block; margin: 0.6rem auto 0; padding: 0.4rem 0.8rem; font-weight: 700; color: var(--seller); }
