@@ -253,9 +253,14 @@ export type Payee = { walletId: string; name: string; why: "paid before" | "aske
 const RECENT_ASK_MS = 24 * 60 * 60 * 1000;
 
 export async function payeesOf(customer: Customer): Promise<Payee[]> {
-  const out: Payee[] = Object.values(customer.contacts).map((c) => ({ walletId: c.walletId, name: c.name, why: "paid before" as const }));
+  const out: Payee[] = [];
+  for (const rec of await sameWalletRecords(customer)) {
+    for (const c of Object.values(rec.contacts ?? {})) {
+      if (!out.some((p) => p.walletId === c.walletId)) out.push({ walletId: c.walletId, name: c.name, why: "paid before" });
+    }
+  }
   const since = Date.now() - RECENT_ASK_MS;
-  const asked = (await store().listBy<PaymentRequest>("requests", "customerId", customer.id))
+  const asked = (await requestsOfWallet(customer))
     .filter((r) => !r.outgoing && Date.parse(r.createdAt) >= since)
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   for (const r of asked) {
@@ -835,8 +840,30 @@ export async function balanceEstimate(customer: Customer): Promise<{ amount: Amo
   };
 }
 
+/**
+ * Live demo (5 Dec 2026): each "Use this wallet" set-up makes a new customer record, so a re-set-up device
+ * lost its history. While this is true, history and saved people also come from earlier records for the
+ * same wallet address. Anyone who types that address sees them (not the spending limit, which stays on
+ * its own record). It reads every customer record on each poll, so tests run with it off. Set back to false after the demo.
+ */
+const DEMO_SHARE_HISTORY_BY_WALLET = process.env.NODE_ENV !== "test";
+
+/** This record first, then earlier records for the same wallet address (only while the demo switch is on). */
+async function sameWalletRecords(customer: Customer): Promise<Customer[]> {
+  if (!DEMO_SHARE_HISTORY_BY_WALLET) return [customer];
+  const wallet = normalizeWalletUrl(customer.wallet.id);
+  const others = (await store().list<Customer>("customers")).filter((c) => c.id !== customer.id && normalizeWalletUrl(c.wallet.id) === wallet);
+  return [customer, ...others];
+}
+
+async function requestsOfWallet(customer: Customer): Promise<PaymentRequest[]> {
+  const out: PaymentRequest[] = [];
+  for (const c of await sameWalletRecords(customer)) out.push(...(await store().listBy<PaymentRequest>("requests", "customerId", c.id)));
+  return out;
+}
+
 export async function customerHistory(customer: Customer) {
-  const mine = (await store().listBy<PaymentRequest>("requests", "customerId", customer.id))
+  const mine = (await requestsOfWallet(customer))
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
     .slice(0, HISTORY_LIMIT);
   const out = [];
