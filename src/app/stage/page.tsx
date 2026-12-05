@@ -11,6 +11,7 @@ import { GlassOrb, type OrbMode } from "@/components/GlassOrb";
 import { MerchantKey } from "@/components/MerchantKey";
 import { formatAmount, nairaOf, type Amount } from "@/lib/money";
 import { stageChannelName, stageListen, type StageEvent } from "@/lib/stage";
+import { isChime, playChime, type ChimeKind } from "@/lib/chimes";
 
 type Brief = {
   id: string;
@@ -111,6 +112,10 @@ class Player {
       osc.start(t0 + at);
       osc.stop(t0 + at + len + 0.05);
     }
+  }
+  /** The fingerprint "ok" and the "not paid" sounds, as on the iPad. */
+  chime(kind: ChimeKind) {
+    playChime(this.ctx, this.analyser, kind);
   }
   level(): number {
     this.analyser.getByteTimeDomainData(this.data);
@@ -550,7 +555,10 @@ function Stage() {
       if (e === "audio")
         player.current?.play(String(p.b64 ?? ""), String(p.fmt ?? "pcm_16000"));
       else if (e === "flush") player.current?.flush();
-      else if (e === "ding") player.current?.ding();
+      else if (e === "ding") {
+        if (isChime(p.kind) && p.kind !== "paid") player.current?.chime(p.kind);
+        else player.current?.ding();
+      }
       else if (e === "level") micLevel.current = Number(p.v) || 0;
       else if (e === "head") screen.current?.setHead(p as unknown as HeadInfo);
       else if (e === "mhead") mscreen.current?.setHead(p as unknown as HeadInfo);

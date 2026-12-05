@@ -38,6 +38,19 @@ describe("one-device demo", () => {
     expect(done.request.status).toBe("paid");
     expect((await merchantView(req.id)).status).toBe("received");
   });
+  it("a limit locked with another server key fails the payment cleanly instead of leaving it stuck", async () => {
+    const { customer } = await startDemo("https://example.test");
+    process.env.APP_SECRET = "other-secret-other-secret-other-secret-99";
+    customer.cap!.sealed = (await import("./secret")).seal(JSON.stringify({ accessToken: "x" })); // sealed with another key
+    process.env.APP_SECRET = "test-secret-test-secret-test-secret-1234";
+    await mem.put("customers", customer.id, customer);
+    const req = await createRequest(customer.payCode, "20");
+    const pending = await pendingRequest(customer);
+    const done = await approveRequest(customer, req.id, { method: "confirm-button", challenge: pending!.approval!.challenge }, "https://example.test");
+    expect(done.request.status).toBe("failed");
+    expect(done.request.failure?.message).toMatch(/set again/);
+    expect(customer.cap?.status).toBe("stopped");
+  });
   it("a real merchant request to a demo customer still uses the simulated seller", async () => {
     process.env.RECEIVER_WALLET_ADDRESS_URL = "https://ilp.interledger-test.dev/real-seller";
     const { customer } = await startDemo("https://example.test");
