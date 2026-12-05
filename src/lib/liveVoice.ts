@@ -4,6 +4,7 @@
 // conversation is opened over a WebSocket. The agent cannot move money; the fingerprint approves.
 import { Conversation, stripAudioTags, type VoiceConversation } from "@elevenlabs/client";
 import { stageSend } from "./stage";
+import { playChime, type ChimeKind } from "./chimes";
 
 export type LiveMode = "connecting" | "listening" | "speaking";
 
@@ -289,7 +290,25 @@ export function successChime(): void {
   } catch {
     // no sound possible here
   }
-  stageSend("ding", {});
+  stageSend("ding", { kind: "paid" });
+}
+
+/** The other two payment sounds: "finger" when the fingerprint is accepted, "fail" when nothing was paid. */
+export function payChime(kind: Exclude<ChimeKind, "paid">): void {
+  try {
+    const Ctx = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    const ctx = new Ctx();
+    void ctx.resume();
+    const comp = ctx.createDynamicsCompressor();
+    comp.threshold.value = -8;
+    comp.ratio.value = 10;
+    comp.connect(ctx.destination);
+    playChime(ctx, comp, kind, 1.2);
+    setTimeout(() => void ctx.close(), 1400);
+  } catch {
+    // no sound possible here
+  }
+  stageSend("ding", { kind });
 }
 
 /**

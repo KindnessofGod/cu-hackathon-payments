@@ -617,8 +617,13 @@ export async function handleCallback(
 export async function stopEverything(customer: Customer): Promise<void> {
   const cap = customer.cap;
   if (!cap || cap.status !== "active") throw new DomainError("wrong_state", "There is no active spending permission to stop.");
-  const s = JSON.parse(open(cap.sealed)) as CapSecrets;
-  await gatewayFor("wallet", customer.wallet.id).cancelGrant({ continueUri: s.continueUri, continueToken: s.continueToken });
+  let s: CapSecrets | null = null;
+  try {
+    s = JSON.parse(open(cap.sealed)) as CapSecrets;
+  } catch {
+    // locked with another server key: it cannot be used from here, so stopping it here is all we can do
+  }
+  if (s) await gatewayFor("wallet", customer.wallet.id).cancelGrant({ continueUri: s.continueUri, continueToken: s.continueToken });
   cap.status = "stopped";
   cap.stoppedAt = new Date().toISOString();
   await store().put("customers", customer.id, customer);
@@ -753,7 +758,24 @@ export async function approveRequest(
 
 async function payUnderCap(customer: Customer, r: PaymentRequest): Promise<PaymentRequest> {
   const cap = customer.cap!;
-  const secrets = JSON.parse(open(cap.sealed)) as CapSecrets;
+  let secrets: CapSecrets;
+  try {
+    secrets = JSON.parse(open(cap.sealed)) as CapSecrets;
+  } catch {
+    // The saved permission was locked with another server key (APP_SECRET), e.g. it was set up on another
+    // copy of the site. It cannot be used here: stop it, so the next payment asks for a new limit.
+    console.error("spending limit could not be unlocked with this server's APP_SECRET; marked stopped");
+    cap.status = "stopped";
+    cap.stoppedAt = new Date().toISOString();
+    await store().put("customers", customer.id, customer);
+    r.status = "failed";
+    r.failure = {
+      kind: "unknown",
+      message: "Your spending limit has to be set again on this site before Pay Alone can pay. No money moved.",
+    };
+    await store().put("requests", r.id, r);
+    return r;
+  }
   const g = gatewayFor("wallet", customer.wallet.id);
 
   const rotate = async () => {

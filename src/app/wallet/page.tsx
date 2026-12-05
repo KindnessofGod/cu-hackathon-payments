@@ -12,7 +12,7 @@ import { canListen, recordAnswer } from "@/lib/listen";
 import type { Intent } from "@/lib/voice/intent";
 import { LIVE_KEY, stageBrief, stageOpen, stageSend, stageStatus } from "@/lib/stage";
 import { startMirror } from "@/lib/mirror";
-import { nudgeAudio, report, stageMode, startLive, successChime, type LiveMode, type LiveSession } from "@/lib/liveVoice";
+import { nudgeAudio, payChime, report, stageMode, startLive, successChime, type LiveMode, type LiveSession } from "@/lib/liveVoice";
 import { GlassOrb } from "@/components/GlassOrb";
 import { canWake, startWake } from "@/lib/wake";
 import { createAvatar } from "@dicebear/core";
@@ -1323,6 +1323,7 @@ function Approve({
   /** Finishes a payment or refusal. In a live conversation the agent tells the result. */
   async function done(r: RequestView) {
     if (r.status === "paid") successChime(); // a happy sound the moment it is paid (also in the studio)
+    else if (r.status === "failed" || r.status === "expired") payChime("fail"); // a low "not paid" sound
     if (!liveOn.current) return onDone(r);
     const paid = r.status === "paid" && r.paid;
     const left = paid ? await live.leftNow() : "";
@@ -1498,6 +1499,7 @@ function Approve({
       try {
         const result = await ask;
         if (giveUp) clearTimeout(giveUp);
+        payChime("finger"); // the fingerprint was accepted
         stageSend("finger", { state: "ok", id: request.id });
         if (spoken && !useNative) rememberFingerNoTap("ok");
         proof = useNative
@@ -1510,6 +1512,7 @@ function Approve({
         const real = timedOut || Date.now() - fingerAt > 1500;
         stageSend("finger", { state: real ? "fail" : "closed", id: request.id });
         if (real || !spoken || useNative) {
+          if (real) payChime("fail");
           setArmed(false);
           retryByTap.current = true; // one tap anywhere opens the fingerprint again, as often as needed
           const text = timedOut
