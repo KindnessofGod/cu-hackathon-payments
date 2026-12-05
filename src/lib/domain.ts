@@ -400,6 +400,22 @@ export async function setupCustomer(walletUrl: string): Promise<{ customer: Cust
   const wallet = await gatewayFor("wallet", walletUrl).getWallet(walletUrl);
   const customers = await store().list<Customer>("customers");
   const secret = randomToken(24);
+  if (DEMO_SHARE_HISTORY_BY_WALLET) {
+    // Live demo: go back to this wallet's busiest earlier record (same pay code and QR, history, saved people)
+    // and add this device to it, as a link code would. Set the switch to false after the demo.
+    const same = customers.filter((c) => normalizeWalletUrl(c.wallet.id) === normalizeWalletUrl(wallet.id));
+    let best: Customer | null = null;
+    let most = -1;
+    for (const c of same) {
+      const n = (await store().listBy<PaymentRequest>("requests", "customerId", c.id)).length;
+      if (n > most) [best, most] = [c, n];
+    }
+    if (best) {
+      best.otherDeviceHashes = [...(best.otherDeviceHashes ?? []).slice(-4), sha256(secret)];
+      await store().put("customers", best.id, best);
+      return { customer: best, deviceToken: `${best.id}.${secret}` };
+    }
+  }
   const customer: Customer = {
     id: randomToken(12),
     payCode: await sixDigits(async (code) => customers.some((c) => c.payCode === code)),
@@ -841,10 +857,10 @@ export async function balanceEstimate(customer: Customer): Promise<{ amount: Amo
 }
 
 /**
- * Live demo (5 Dec 2026): each "Use this wallet" set-up makes a new customer record, so a re-set-up device
- * lost its history. While this is true, history and saved people also come from earlier records for the
- * same wallet address. Anyone who types that address sees them (not the spending limit, which stays on
- * its own record). It reads every customer record on each poll, so tests run with it off. Set back to false after the demo.
+ * Live demo (5 Dec 2026): each "Use this wallet" set-up made a new customer record, so a re-set-up device
+ * lost its history and pay code. While this is true, set-up joins this wallet's busiest earlier record
+ * (see setupCustomer), and history and saved people also come from its other records. Anyone who types the
+ * wallet address gets that record, spending limit included. It reads every customer record on each poll, so tests run with it off. Set back to false after the demo.
  */
 const DEMO_SHARE_HISTORY_BY_WALLET = process.env.NODE_ENV !== "test";
 
