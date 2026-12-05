@@ -40,6 +40,7 @@ interface View {
 
 type Tab = "charge" | "history" | "settings";
 
+const HIDDEN_KEY = "payalone-seller-hidden-customers";
 const RATE = 1353.97; // CBN, 16 Nov 2026 (display only; see lib/money.ts)
 
 /** "₦3,500" for dollar amounts on the test network (naira figure), else the plain amount. */
@@ -79,6 +80,35 @@ export default function MerchantPage() {
   const [scanning, setScanning] = useState(false);
   const [picking, setPicking] = useState(false);
   const [filter, setFilter] = useState<"all" | "paid" | "not">("all");
+  const [flash, setFlash] = useState(false);
+  // Customers the seller removed from the quick list (this device only; the history stays).
+  const [hidden, setHidden] = useState<string[]>([]);
+  useEffect(() => {
+    try {
+      setHidden(JSON.parse(localStorage.getItem(HIDDEN_KEY) ?? "[]"));
+    } catch {
+      /* nothing saved */
+    }
+  }, []);
+  function hide(codes: string[]) {
+    const next = [...new Set([...hidden, ...codes])];
+    setHidden(next);
+    localStorage.setItem(HIDDEN_KEY, JSON.stringify(next));
+  }
+  /** A customer was scanned, typed or tapped: show them big, buzz the phone. */
+  function choose(code: string) {
+    setPayCode(code);
+    setScanning(false);
+    setPicking(false);
+    setError(null);
+    setFlash(true);
+    setTimeout(() => setFlash(false), 1400);
+    try {
+      navigator.vibrate?.(80);
+    } catch {
+      /* not every phone can */
+    }
+  }
   const statusRef = useRef<HTMLDivElement>(null);
 
   const load = useCallback(() => {
@@ -111,7 +141,10 @@ export default function MerchantPage() {
   }, [view]);
 
   const isNaira = data?.merchant.assetCode === "USD" && cur === "NGN";
-  const customers = (data?.recentCustomers ?? []).filter((c, i, all) => all.findIndex((x) => x.name === c.name) === i).slice(0, 4);
+  const customers = (data?.recentCustomers ?? [])
+    .filter((c) => !hidden.includes(c.payCode))
+    .filter((c, i, all) => all.findIndex((x) => x.name === c.name) === i)
+    .slice(0, 4);
   const chosen = data?.recentCustomers.find((c) => c.payCode === payCode) ?? null;
   const customerName = chosen?.name ?? (payCode.length === 6 ? "Customer" : "");
 
@@ -317,29 +350,42 @@ export default function MerchantPage() {
             <p className="sa-other">{other}</p>
           </div>
 
-          <div className="sa-who">
-            <button type="button" className="sa-who-main" onClick={() => setPicking((p) => !p)} aria-expanded={picking}>
-              <span className={`sa-av ${customerName ? "" : "empty"}`} aria-hidden="true">
-                {customerName ? customerName.slice(0, 1).toUpperCase() : "+"}
+          {payCode.length === 6 ? (
+            <div className={`sa-picked ${flash ? "flash" : ""}`} role="status" aria-live="polite">
+              <span className="sa-av big" aria-hidden="true">
+                {(customerName || "C").slice(0, 1).toUpperCase()}
               </span>
-              <span className="sa-who-text">
-                <b>{customerName || "Add customer"}</b>
-                <span>{payCode.length === 6 ? `PAY CODE ${payCode}` : "Scan their QR or type the pay code"}</span>
+              <span className="sa-picked-text">
+                <small>✓ Customer ready</small>
+                <b>{customerName}</b>
+                <span className="sa-picked-code" aria-label={`Pay code ${payCode.split("").join(" ")}`}>
+                  {payCode.slice(0, 3)} {payCode.slice(3)}
+                </span>
               </span>
-            </button>
-            <button type="button" className="sa-scan" onClick={() => setScanning((s) => !s)} aria-expanded={scanning}>
-              <Icon name="qr" size={18} /> {scanning ? "Close" : "Scan"}
-            </button>
-          </div>
+              <button type="button" className="sa-x" aria-label="Clear this customer" onClick={() => setPayCode("")}>
+                ×
+              </button>
+            </div>
+          ) : (
+            <div className="sa-who">
+              <button type="button" className="sa-who-main" onClick={() => setPicking((p) => !p)} aria-expanded={picking}>
+                <span className="sa-av empty" aria-hidden="true">
+                  +
+                </span>
+                <span className="sa-who-text">
+                  <b>Add customer</b>
+                  <span>Scan their QR or type the pay code</span>
+                </span>
+              </button>
+              <button type="button" className="sa-scan" onClick={() => setScanning((s) => !s)} aria-expanded={scanning}>
+                <Icon name="qr" size={18} /> {scanning ? "Close" : "Scan"}
+              </button>
+            </div>
+          )}
           {scanning && (
             <div className="sa-sheet">
               <Scanner
-                onCode={(code) => {
-                  setPayCode(code);
-                  setScanning(false);
-                  setPicking(false);
-                  setError(null);
-                }}
+                onCode={choose}
               />
             </div>
           )}
@@ -355,30 +401,36 @@ export default function MerchantPage() {
                 value={payCode}
                 onChange={(e) => {
                   const v = e.target.value.replace(/\D/g, "").slice(0, 6);
-                  setPayCode(v);
-                  if (v.length === 6) setPicking(false);
+                  if (v.length === 6) choose(v);
+                  else setPayCode(v);
                 }}
               />
               {customers.length > 0 && (
-                <div className="sa-chips" aria-label="Recent customers">
-                  {customers.map((c) => (
-                    <button
-                      key={c.payCode}
-                      type="button"
-                      aria-pressed={payCode === c.payCode}
-                      onClick={() => {
-                        setPayCode(c.payCode);
-                        setPicking(false);
-                        setError(null);
-                      }}
-                    >
-                      <span className="sa-av sm" aria-hidden="true">
-                        {c.name.slice(0, 1).toUpperCase()}
+                <>
+                  <div className="sa-chips" aria-label="Recent customers">
+                    {customers.map((c) => (
+                      <span key={c.payCode} className="sa-chip">
+                        <button type="button" aria-pressed={payCode === c.payCode} onClick={() => choose(c.payCode)}>
+                          <span className="sa-av sm" aria-hidden="true">
+                            {c.name.slice(0, 1).toUpperCase()}
+                          </span>
+                          {c.name} <small>{c.payCode}</small>
+                        </button>
+                        <button type="button" className="sa-chip-x" aria-label={`Remove ${c.name} ${c.payCode} from this list`} onClick={() => hide([c.payCode])}>
+                          ×
+                        </button>
                       </span>
-                      {c.name} <small>{c.payCode}</small>
-                    </button>
-                  ))}
-                </div>
+                    ))}
+                  </div>
+                  <button type="button" className="sa-clear" onClick={() => hide((data?.recentCustomers ?? []).map((c) => c.payCode))}>
+                    Clear the list
+                  </button>
+                </>
+              )}
+              {customers.length === 0 && hidden.length > 0 && (
+                <button type="button" className="sa-clear" onClick={() => (setHidden([]), localStorage.removeItem(HIDDEN_KEY))}>
+                  Show removed customers again
+                </button>
               )}
             </div>
           )}
@@ -413,7 +465,7 @@ export default function MerchantPage() {
             </p>
           )}
           <button type="button" className="sa-cta" disabled={busy} onClick={send}>
-            {busy ? "Sending…" : `Request ${isNaira ? "₦" : "$"}${amountText}${customerName ? ` from ${customerName}` : ""}`}
+            {busy ? "Sending…" : !(Number(amount) > 0) ? "Type an amount" : `Request ${isNaira ? "₦" : "$"}${amountText}${customerName ? ` from ${customerName}` : ""}`}
           </button>
         </div>
       )}

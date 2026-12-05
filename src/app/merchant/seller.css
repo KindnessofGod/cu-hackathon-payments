@@ -67,7 +67,7 @@
 .sa .sa-keys button.soft { background: transparent; border-color: transparent; color: var(--sa-ink2); font-size: 19px; }
 
 .sa-error { margin: 10px 0 0; padding: 10px 14px; border-radius: 14px; background: var(--sa-bad-soft); color: var(--sa-bad); font-size: 14px; font-weight: 600; }
-.sa .sa-cta { position: sticky; bottom: calc(82px + env(safe-area-inset-bottom)); z-index: 5; margin-top: 10px; width: 100%; border: 0; border-radius: 20px; background: var(--sa-lime); color: var(--sa-deep); padding: 18px; font-size: 18px; font-weight: 800; cursor: pointer; box-shadow: 0 10px 24px rgba(15, 59, 48, 0.18); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sa .sa-cta { margin-top: 10px; width: 100%; border: 0; border-radius: 20px; background: var(--sa-lime); color: var(--sa-deep); padding: 18px; font-size: 18px; font-weight: 800; cursor: pointer; box-shadow: 0 10px 24px rgba(15, 59, 48, 0.18); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sa .sa-cta:disabled { opacity: 0.6; cursor: progress; }
 
 /* ---------- Waiting / Paid / Not paid ---------- */
@@ -145,3 +145,46 @@
 .sa .sa-tabs button { flex: 1; border: 0; background: none; cursor: pointer; display: grid; border-radius: 12px; justify-items: center; gap: 3px; padding: 6px 0; font-size: 11px; font-weight: 700; color: #9aa7a0; }
 .sa .sa-tabs button[aria-current="page"] { color: var(--sa-deep); }
 .sa .sa-tabs button[aria-current="page"] svg { background: var(--sa-lime); border-radius: 10px; padding: 3px; box-sizing: content-box; }
+
+/* ---------- customer picked: big and obvious (5 Dec, after testing on a Redmi 8) ---------- */
+.sa-picked {
+  margin-top: 10px; display: flex; align-items: center; gap: 12px; padding: 12px 12px 12px 14px; border-radius: 20px;
+  background: var(--sa-deep); color: #fff; box-shadow: 0 10px 24px rgba(15, 59, 48, 0.22);
+}
+.sa-picked.flash { animation: sa-picked-in 0.7s cubic-bezier(0.2, 1.3, 0.4, 1); }
+@keyframes sa-picked-in { 0% { transform: scale(0.92); box-shadow: 0 0 0 0 rgba(198, 239, 122, 0.9); } 60% { transform: scale(1.02); box-shadow: 0 0 0 10px rgba(198, 239, 122, 0); } }
+.sa-av.big { width: 52px; height: 52px; border-radius: 16px; font-size: 22px; background: var(--sa-lime); color: var(--sa-deep); }
+.sa-picked-text { flex: 1; min-width: 0; display: grid; }
+.sa-picked-text small { font-size: 12px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--sa-lime); }
+.sa-picked-text b { font-size: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sa-picked-code { font-size: 30px; font-weight: 800; letter-spacing: 0.08em; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.sa .sa-x { flex: none; width: 40px; height: 40px; border-radius: 12px; background: rgba(255, 255, 255, 0.12); color: #fff; font-size: 24px; line-height: 1; display: grid; place-items: center; cursor: pointer; }
+
+.sa-chip { display: inline-flex; align-items: center; border: 1px solid var(--sa-line); border-radius: 99px; background: var(--sa-paper); }
+.sa .sa-chips .sa-chip button { border: 0; }
+.sa .sa-chips .sa-chip-x { padding: 0 12px 0 4px; height: 36px; color: var(--sa-ink2); font-size: 20px; cursor: pointer; }
+.sa .sa-clear { margin-top: 10px; font-size: 13px; font-weight: 700; color: var(--sa-bad); text-decoration: underline; cursor: pointer; }
+
+/* ---------- short phones (Redmi 8 and similar: about 360 x 640 inside Chrome) ---------- */
+@media (max-height: 740px) {
+  .sa { padding-top: 8px; }
+  .sa-hero { padding: 10px 14px; border-radius: 20px; }
+  .sa-logo { width: 34px; height: 34px; font-size: 19px; }
+  .sa-shop h1 { font-size: 20px; }
+  .sa-today { margin-top: 6px; }
+  .sa-today strong { font-size: 20px; }
+  .sa-today small { display: none; }
+  .sa-amount { padding-top: 6px; }
+  .sa .sa-seg button { padding: 4px 11px; font-size: 12px; }
+  .sa-big { font-size: 40px; margin-top: 2px; }
+  .sa-other { font-size: 12px; }
+  .sa-who, .sa-picked { margin-top: 8px; }
+  .sa-picked { padding: 8px 10px; }
+  .sa-av.big { width: 42px; height: 42px; }
+  .sa-picked-code { font-size: 24px; }
+  .sa-keys { margin-top: 8px; gap: 6px; }
+  .sa .sa-keys button { height: 42px; font-size: 21px; border-radius: 13px; }
+  .sa .sa-cta { margin-top: 8px; padding: 14px; font-size: 16px; border-radius: 16px; }
+  .sa-tabs { padding-top: 4px; padding-bottom: calc(6px + env(safe-area-inset-bottom)); }
+  .sa.has-tabs { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
+}
