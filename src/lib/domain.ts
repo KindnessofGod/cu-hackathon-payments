@@ -836,6 +836,8 @@ async function pay(customer: Customer, r: PaymentRequest, accessToken: string): 
 // ---------- history (payments made through this app only) ----------
 
 const HISTORY_LIMIT = 20;
+/** The seller app totals today and this week from these, so it gets more. */
+const MERCHANT_HISTORY_LIMIT = 60;
 
 /**
  * The balance Pay Alone works out: the figure the customer read from their wallet, minus every payment
@@ -900,7 +902,7 @@ export async function merchantHistory(onlyCustomerId?: string) {
   const mine = pool
     .filter((r) => normalizeWalletUrl(r.merchantWalletId) === wallet)
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
-    .slice(0, HISTORY_LIMIT);
+    .slice(0, MERCHANT_HISTORY_LIMIT);
   return mine.map((r) => {
     const h = historyItem(r);
     return {
