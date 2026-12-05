@@ -885,6 +885,9 @@ export default function WalletPage() {
 
 // ---------- one-time setup ----------
 
+/** Hidden for the live demo (5 Dec 2026): the setup screen shows only the wallet-address form. Set back to true to offer the link code again. */
+const SHOW_LINK_CODE = false;
+
 function Setup({ suggested, simulated, onDone }: { suggested: string; simulated: boolean; onDone: () => void }) {
   const [walletAddress, setWalletAddress] = useState(suggested);
   const [busy, setBusy] = useState(false);
@@ -908,7 +911,7 @@ function Setup({ suggested, simulated, onDone }: { suggested: string; simulated:
       <AppBar role="Customer" />
       <main>
         <h1>Set up this device</h1>
-        <LinkForm onDone={onDone} />
+        {SHOW_LINK_CODE && <LinkForm onDone={onDone} />}
         <p className="lead">New to Pay Alone? This is done once. Enter the wallet address you pay from.</p>
         <form onSubmit={submit} className="card" style={{ maxWidth: "40rem" }}>
           <label htmlFor="wa">Your wallet address</label>
