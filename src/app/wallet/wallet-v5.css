@@ -111,3 +111,14 @@
 }
 .dash .stack-row.strong > span:first-child { white-space: nowrap; }
 @media (max-width: 899px) { .dash .stack-row.strong { font-size: 0.9rem; letter-spacing: 0; } .dash .cur-mark { font-size: 1.35rem; } }
+
+/* 5 Dec: the limit card must never read as a balance. */
+.dash .limit-frame { gap: 0.35rem; }
+.limit-tag { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.35rem 0.8rem; border-radius: 999px; background: var(--lime); color: var(--deep, #0f3b30); font-weight: 800; font-size: 0.95rem; letter-spacing: 0.02em; text-transform: uppercase; }
+.limit-note { font-size: 0.8rem; font-weight: 600; color: #f4c98a; }
+.limit-sub { margin-top: 0.35rem; font-size: 0.95rem; color: #c6d4ca; }
+.limit-split { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; width: 100%; max-width: 22rem; margin-top: 0.5rem; }
+.limit-split > span { display: grid; gap: 0.1rem; text-align: center; padding: 0.5rem; border-radius: 0.9rem; background: rgba(255, 255, 255, 0.07); }
+.limit-split small { font-size: 0.78rem; color: #c6d4ca; }
+.limit-split b { font-size: 1.05rem; color: #fff; }
+.limit-split b em { display: block; font-style: normal; font-size: 0.75rem; font-weight: 500; color: #c6d4ca; }

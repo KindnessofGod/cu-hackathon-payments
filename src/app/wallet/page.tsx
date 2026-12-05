@@ -89,6 +89,18 @@ function Money({ a, size = "md" }: { a: Amount; size?: "sm" | "md" | "lg" | "xl"
   );
 }
 
+/** Naira big, dollars small under it, as in the Money display. */
+function bothAmount(a: Amount) {
+  const n = nairaOf(a);
+  if (!n) return formatAmount(a);
+  return (
+    <>
+      ₦{n}
+      <em>${formatAmount(a).slice(a.assetCode.length + 1)}</em>
+    </>
+  );
+}
+
 /** Hand-drawn person (Open Peeps). The look is picked from the name, so it stays the same each time. */
 const LOOKS = [
   { head: "bantuKnots", face: "smileBig", skin: "ae5d29", bg: "c3e88f" },
@@ -1947,16 +1959,34 @@ function Home(props: {
             </div>
             <div className="stack-body">
               <span className="notch" aria-hidden="true" />
-              <div className="frame">
-                <span className="coin" aria-hidden="true">
-                  {symbolOf(customer.assetCode)}
+              <div className="frame limit-frame">
+                <span className="limit-tag">
+                  <Icon name="shield" size={16} /> {active ? (active.every === "day" ? "Daily spending limit" : "Weekly spending limit") : "Spending limit"}
                 </span>
-                {active ? <Money a={active.left} size="xl" /> : <span className="money xl">No limit</span>}
-                <span className="frame-label">{active ? `Left to spend this ${active.every}, of ${formatAmount(active.limit)}` : "Set a spending limit below"}</span>
-                {active && (
-                  <span className="frame-bar" aria-hidden="true">
-                    <span style={{ width: `${leftPct}%` }} />
-                  </span>
+                <span className="limit-note">Not your balance</span>
+                {active ? (
+                  <>
+                    <span className="limit-sub">Left to spend this {active.every}</span>
+                    <Money a={active.left} size="xl" />
+                    <span className="frame-bar" aria-hidden="true">
+                      <span style={{ width: `${leftPct}%` }} />
+                    </span>
+                    <span className="limit-split">
+                      <span>
+                        <small>{active.every === "day" ? "Daily" : "Weekly"} limit</small>
+                        <b>{bothAmount(active.limit)}</b>
+                      </span>
+                      <span>
+                        <small>Used so far</small>
+                        <b>{bothAmount(active.spent)}</b>
+                      </span>
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <span className="money xl">No limit</span>
+                    <span className="frame-label">Set a spending limit below</span>
+                  </>
                 )}
               </div>
               <div className="pill-row">
