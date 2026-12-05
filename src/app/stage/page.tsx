@@ -743,7 +743,7 @@ function Stage() {
                         <b>Waiting for the iPad&apos;s screen</b>
                         <span>
                           On the iPad, open Pay Alone in stage mode
-                          (payalone.vercel.app/wallet?stage=1).
+                          (payalone.tech/wallet?stage=1).
                         </span>
                       </>
                     )}
@@ -767,6 +767,7 @@ function Stage() {
               <small>{req?.outgoing ? "Receiving the money" : "The seller · her shop"}</small>
             </span>
           </div>
+          <div className="stg-rbody">
           <div className={`stg-card ${st?.tone ?? "wait"}`}>
             {req ? (
               <>
@@ -814,7 +815,7 @@ function Stage() {
                 {!hasMerchant && (
                   <div className="stg-wait small">
                     <b>Mama Chris&apos;s phone</b>
-                    <span>Appears here when she opens the seller page (payalone.vercel.app/merchant).</span>
+                    <span>Appears here when she opens the seller page (payalone.tech/merchant).</span>
                   </div>
                 )}
               </div>
@@ -834,6 +835,7 @@ function Stage() {
             Interledger Open Payments · test network · money moves in US
             dollars; naira shown at the CBN rate of 16 Nov (₦1,353.97 per $1)
           </p>
+          </div>
         </aside>
       </section>
       <style>{css}</style>
@@ -909,7 +911,16 @@ body { margin: 0; background: #eaf2e5; }
 .stg-live.on::first-letter { color: #e5322d; }
 .stg-live.test { background: #fde7c8; color: #7a4a00; }
 /* Two worlds, side by side: Gloria's in deep green, Mama Chris's in warm sand, with a hard line between. */
-.stg-grid { flex: 1; display: grid; grid-template-columns: 2fr 10px 1fr; min-height: 0; }
+.stg-grid { flex: 1; display: grid; grid-template-columns: 1.4fr 10px 1fr; min-height: 0; }
+/* The seller's phone gets the full height of her side; the payment card and voice status sit beside it. */
+.stg-rbody { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); grid-template-rows: auto auto 1fr; grid-template-areas: "phone card" "phone mode" "phone foot"; gap: .8rem 1rem; }
+.stg-rbody > .stg-card { grid-area: card; }
+.stg-rbody > .stg-marea { grid-area: phone; }
+.stg-rbody > .stg-mode { grid-area: mode; }
+.stg-rbody > .stg-foot { grid-area: foot; align-self: end; }
+.stg-rbody .stg-card-amt { font-size: clamp(1.8rem, 2.4vw, 2.8rem); }
+.stg-rbody .stg-pill { font-size: 1rem; }
+.stg-rbody .stg-pill.good { font-size: 1.25rem; }
 .stg-left, .stg-right { position: relative; display: flex; flex-direction: column; gap: .8rem; min-height: 0; padding: 1.3rem 1.6rem 1.4rem; }
 .stg-left { background: #0f3b30 radial-gradient(rgba(195,232,143,.09) 1.4px, transparent 1.6px) 0 0 / 22px 22px; color: #fff; }
 .stg-right { background: #f6e5c8 radial-gradient(rgba(150,95,20,.10) 1.4px, transparent 1.6px) 0 0 / 22px 22px; color: #3d2a0c; }
