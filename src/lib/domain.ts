@@ -15,6 +15,7 @@ import {
   verifyPasskeySignature,
   type PendingRegistration,
   type StoredPasskey,
+  passkeysForSite,
 } from "./passkey";
 import { spkiFromX963, verifyDeviceSignature, type StoredDeviceKey } from "./devicekey";
 import { open, randomToken, seal, sha256 } from "./secret";
@@ -76,8 +77,9 @@ export interface Customer {
   demo?: boolean;
 }
 
-function hasFingerprint(c: Customer): boolean {
-  return Boolean(c.passkeys?.length || c.deviceKeys?.length);
+/** A fingerprint that works here: a passkey made on this site (see passkeysForSite), or the native app's key. */
+export function hasFingerprint(c: Customer, baseUrl?: string): boolean {
+  return Boolean(passkeysForSite(c.passkeys, baseUrl).length || c.deviceKeys?.length);
 }
 
 export type RequestStatus = "waiting" | "quoted" | "consent" | "paying" | "paid" | "declined" | "expired" | "failed";
@@ -707,7 +709,7 @@ export async function approveRequest(
 ): Promise<{ request: PaymentRequest; redirectUrl?: string }> {
   const r = await getRequestFor(customer, requestId);
   if (r.status !== "quoted" || !r.quote) throw new DomainError("wrong_state", r.failure?.message ?? "That request is no longer open.");
-  if (hasFingerprint(customer)) {
+  if (hasFingerprint(customer, baseUrl)) {
     // A fingerprint is set up, so a tap alone is not enough.
     const p = (proof && typeof proof === "object" ? proof : {}) as Partial<ApprovalProof> & { signature?: unknown };
     if ((p.method !== "passkey" && p.method !== "device-key") || !challengeIsValid(subjectOf(r), r.approval, p.challenge)) {
@@ -717,7 +719,7 @@ export async function approveRequest(
       const ok = (customer.deviceKeys ?? []).some((k) => verifyDeviceSignature(k.spki, r.approval!.challenge, p.signature));
       if (!ok) throw new DomainError("not_allowed", "The fingerprint check did not match this payment. Nothing was paid.");
     } else {
-      const check = await verifyPasskeySignature({ baseUrl, approvalChallenge: r.approval!.challenge, passkeys: customer.passkeys ?? [], response: p.response });
+      const check = await verifyPasskeySignature({ baseUrl, approvalChallenge: r.approval!.challenge, passkeys: passkeysForSite(customer.passkeys, baseUrl), response: p.response });
       if (!check.ok) throw new DomainError("not_allowed", "The fingerprint check did not match this payment. Nothing was paid.");
       const used = customer.passkeys?.find((k) => k.id === check.passkeyId);
       if (used && typeof check.newCounter === "number") used.counter = check.newCounter;
@@ -957,7 +959,7 @@ export function publicRequest(r: PaymentRequest, customer: Customer) {
   };
 }
 
-export function publicCustomer(c: Customer) {
+export function publicCustomer(c: Customer, baseUrl?: string) {
   return {
     payCode: c.payCode,
     walletAddress: c.wallet.id,
@@ -966,7 +968,7 @@ export function publicCustomer(c: Customer) {
     assetScale: c.wallet.assetScale,
     cap: capSummary(c.cap),
     fingerprint: [
-      ...(c.passkeys ?? []).map((p) => ({ kind: "passkey" as const, id: p.id, transports: p.transports, createdAt: p.createdAt })),
+      ...passkeysForSite(c.passkeys, baseUrl).map((p) => ({ kind: "passkey" as const, id: p.id, transports: p.transports, createdAt: p.createdAt })),
       ...(c.deviceKeys ?? []).map((k) => ({ kind: "device" as const, id: k.id, createdAt: k.createdAt })),
     ],
   };
@@ -976,7 +978,7 @@ export function publicCustomer(c: Customer) {
 
 export async function startFingerprintSetup(customer: Customer, baseUrl: string) {
   // Once set, it stays: otherwise someone holding the unlocked device could swap it out.
-  if (hasFingerprint(customer)) throw new DomainError("wrong_state", "Your fingerprint is already set up.");
+  if (hasFingerprint(customer, baseUrl)) throw new DomainError("wrong_state", "Your fingerprint is already set up.");
   const { options, pending } = await registrationOptions({
     baseUrl,
     userId: customer.id,

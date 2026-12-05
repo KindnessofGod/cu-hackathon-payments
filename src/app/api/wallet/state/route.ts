@@ -1,5 +1,5 @@
 import { balanceEstimate, customerHistory, latestFinished, pendingRequest, publicCustomer, publicRequest } from "@/lib/domain";
-import { currentCustomer, fail, ok, voiceJar } from "@/lib/http";
+import { baseUrl, currentCustomer, fail, ok, voiceJar } from "@/lib/http";
 import { voiceStatus } from "@/lib/voice/entitlement";
 import { isSimulated } from "@/lib/op";
 import { MOCK_HOST } from "@/lib/op/mock";
@@ -16,7 +16,7 @@ export async function GET() {
     return ok({
       simulated,
       voice: await voiceStatus(customer, await voiceJar()),
-      customer: { ...publicCustomer(customer), balance: await balanceEstimate(customer) },
+      customer: { ...publicCustomer(customer, await baseUrl()), balance: await balanceEstimate(customer) },
       pending: pending && (pending.status === "quoted" || pending.status === "waiting") ? publicRequest(pending, customer) : null,
       history: await customerHistory(customer),
       last: pending && pending.status === "failed" ? publicRequest(pending, customer) : last ? publicRequest(last, customer) : null,
