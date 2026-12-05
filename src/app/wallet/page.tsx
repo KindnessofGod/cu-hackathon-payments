@@ -214,6 +214,12 @@ interface RequestView {
   needsWalletConsent: boolean;
 }
 
+/** A result worth showing on the studio screen: paid in the last 3 minutes, or a request still inside its time. */
+function isFresh(r: RequestView): boolean {
+  if (r.paid?.at) return Date.now() - Date.parse(r.paid.at) < 3 * 60_000;
+  return Date.now() < Date.parse(r.expiresAt);
+}
+
 interface HistoryItem {
   id: string;
   at: string;
@@ -807,7 +813,8 @@ export default function WalletPage() {
         limit: c.cap?.limit ?? null,
         every: c.cap?.every ?? null,
         pending: stageBrief(state.pending ?? null),
-        last: stageBrief(state.last ?? null),
+        // Only a fresh result: 3 minutes after a payment, or until the request's own time runs out. Never an old one.
+        last: stageBrief(state.last && isFresh(state.last) ? state.last : null),
         mode: liveModeRef.current,
         lines: liveLines.slice(-6),
       });
