@@ -314,6 +314,7 @@ function Stage() {
   const [started, setStarted] = useState(false);
   const [link, setLink] = useState("connecting");
   const [snap, setSnap] = useState<Snap | null>(null);
+  const seenHere = useRef(new Set<string>());
   const [mode, setMode] = useState<Mode>("");
   const [prompt, setPrompt] = useState<{ id: string; text: string } | null>(
     null,
@@ -662,7 +663,10 @@ function Stage() {
     );
 
   const live = lastSeen > 0 && now - lastSeen < 6000;
-  const req = snap?.pending ?? snap?.last ?? null;
+  // The card starts empty: a finished request shows only if this screen saw it arrive during this session.
+  if (snap?.pending?.id) seenHere.current.add(snap.pending.id);
+  const lastHere = snap?.last?.id && seenHere.current.has(snap.last.id) ? snap.last : null;
+  const req = snap?.pending ?? lastHere;
   const st = req
     ? (STATUS[req.status] ?? { text: req.status, tone: "wait" as const })
     : null;
