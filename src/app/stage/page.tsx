@@ -163,7 +163,7 @@ const STATUS: Record<
 function money(a: Amount | null | undefined): string {
   if (!a) return "";
   const n = nairaOf(a);
-  return `${formatAmount(a)}${n ? `  (≈ ₦${n})` : ""}`;
+  return n ? `₦${n}  (${formatAmount(a)})` : formatAmount(a);
 }
 
 type HeadInfo = {
@@ -774,11 +774,11 @@ function Stage() {
                   {req.outgoing ? `${name} sends` : `Asked ${name} for`}
                 </div>
                 <div className="stg-card-amt">
-                  <sup>$</sup>
-                  {formatAmount(req.amount).replace(/^[A-Z]{3}\s?/, "")}
+                  <sup>{nairaOf(req.amount) ? "₦" : "$"}</sup>
+                  {nairaOf(req.amount) ?? formatAmount(req.amount).replace(/^[A-Z]{3}\s?/, "")}
                 </div>
                 {nairaOf(req.amount) && (
-                  <div className="stg-card-ngn">≈ ₦{nairaOf(req.amount)}</div>
+                  <div className="stg-card-ngn">{formatAmount(req.amount)}</div>
                 )}
                 <div className={`stg-pill ${st?.tone}`}>
                   {req.status === "paid" ? "✓ " : ""}

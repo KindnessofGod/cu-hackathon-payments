@@ -69,22 +69,23 @@ const CURRENCY_WORDS: Record<string, [string, string, string, string]> = {
 
 /**
  * The test network has no naira, so dollar amounts also carry a naira figure for Nigerian users:
- * at the CBN official rate of 16 Nov 2026 (NGN 1,353.97 per USD), rounded to the nearest naira.
- * Display only: the money itself moves in dollars.
+ * at the CBN official rate of 16 Nov 2026 (NGN 1,353.97 per USD), rounded to the nearest 10 naira (one cent is
+ * about 13.5 naira, so a seller's "2,000 naira" comes back as 2,000, not 2,004). Display only: the money moves in dollars.
  */
 export const NGN_PER_USD_KOBO = BigInt(135397);
 export const NGN_RATE_NOTE = "at the CBN rate of 16 Nov (₦1,353.97 per $1)";
 export function nairaOf(a: Amount): string | null {
   if (a.assetCode !== "USD") return null;
   const cents = (BigInt(a.value) * BigInt(100)) / BigInt(10) ** BigInt(a.assetScale);
-  const naira = (cents * NGN_PER_USD_KOBO + BigInt(5000)) / BigInt(10000);
+  const naira = ((cents * NGN_PER_USD_KOBO + BigInt(50000)) / BigInt(100000)) * BigInt(10);
   return group(naira.toString());
 }
 
-/** For speech, in the wallet's own currency: "2,050 naira", "12 dollars and 50 cents". Never drops a non-zero fraction.
- *  (3 Dec: dollars are said as dollars, no naira conversion.) */
+/** For speech: naira first. A dollar amount is said as its naira figure only ("2,000 naira"); the screen shows the
+ *  dollars small. Other currencies in their own words. (5 Dec: back to naira for the Nigerian demo video.) */
 export function speakAmount(a: Amount): string {
-  return speakPlain(a);
+  const n = nairaOf(a);
+  return n && n !== "0" ? `${n} naira` : speakPlain(a);
 }
 
 export function speakPlain(a: Amount): string {

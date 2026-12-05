@@ -70,10 +70,21 @@ function Money({ a, size = "md" }: { a: Amount; size?: "sm" | "md" | "lg" | "xl"
   return (
     <span className={`money ${size}`}>
       <span className="sr-only">{speakAmount(a)}</span>
-      <span aria-hidden="true">
-        <sup>{symbolOf(a.assetCode)}</sup>
-        {num}
-      </span>
+      {nairaOf(a) ? (
+        <span aria-hidden="true">
+          <sup>₦</sup>
+          {nairaOf(a)}
+          <span style={{ display: "block", fontSize: "0.4em", opacity: 0.6, fontWeight: 500, letterSpacing: 0 }}>
+            {symbolOf(a.assetCode)}
+            {num}
+          </span>
+        </span>
+      ) : (
+        <span aria-hidden="true">
+          <sup>{symbolOf(a.assetCode)}</sup>
+          {num}
+        </span>
+      )}
     </span>
   );
 }
