@@ -1,227 +1,132 @@
-import Image from "next/image";
 import Link from "next/link";
 import { Icon } from "@/components/ui";
-import { HowItWorks } from "@/components/landing/HowItWorks";
 import { Reveal } from "@/components/landing/Reveal";
-import { InkStatement, FingerArt, CallPhone, LimitDial } from "@/components/landing/Art";
-import "./landing.css";
-import "./landing-sections.css";
+import { SiteNav } from "@/components/site/SiteNav";
+import { SiteFooter } from "@/components/site/SiteFooter";
+import { WhatsAppIcon } from "@/components/site/WhatsAppIcon";
+import { ChatPhone } from "@/components/site/ChatPhone";
+import { WHATSAPP } from "@/components/site/links";
+import "./site-v9.css";
 
-const CONTACT = "mailto:kindness@ikangrowthenterprise.com.ng";
-const STATUS: { k: string; h: string; items: [string, string][] }[] = [
-  {
-    k: "real",
-    h: "Works today, test network",
-    items: [
-      ["Payments, limit and refusal", "Interledger test wallet, play money."],
-      ["Fingerprint approval", "Passkey tested on one iPad. Other devices untested."],
-    ],
-  },
-  {
-    k: "sim",
-    h: "Simulated or prototype",
-    items: [
-      ["One-device judge demo", "Pretend wallet so anyone can try it with no setup."],
-      ["Phone-call PIN path", "Separate prototype, not in this website's demo."],
-      ["Live voice in English, Pidgin, Yoruba, Hausa, Igbo", "Built, still testing. Wording not yet checked by native speakers."],
-    ],
-  },
-  {
-    k: "plan",
-    h: "Next · not built yet",
-    items: [
-      ["Screen-reader testing", "Not yet done with VoiceOver or TalkBack users."],
-      ["Airtime, data and bills", "The same voice and the same approval."],
-      ["Subscriptions and shopping online", "Pay any merchant, approved only by you."],
-      ["More countries and currencies", "Nigeria first. Then the world."],
-    ],
-  },
+const TILES: { icon: "shop" | "send" | "phone" | "wave" | "bolt" | "tv" | "bag" | "chart"; title: string; say: string }[] = [
+  { icon: "shop", title: "Pay a seller", say: "Pay Mama Chidi 4,500" },
+  { icon: "send", title: "Send money", say: "Send 10,000 to Tunde" },
+  { icon: "phone", title: "Airtime", say: "₦1,000 airtime for me" },
+  { icon: "wave", title: "Data", say: "2GB for my mum" },
+  { icon: "bolt", title: "Electricity", say: "Pay my light bill" },
+  { icon: "tv", title: "TV", say: "Renew my TV subscription" },
+  { icon: "bag", title: "Shop online", say: "Pay for my order" },
+  { icon: "chart", title: "Your money, explained", say: "What did I spend this week?" },
 ];
 
 export default function Home() {
   return (
-    <div className="lp">
-      <a className="skip" href="#main">Skip to content</a>
-      <header className="lp-nav">
-        <div className="lp-nav-in">
-          <span className="brand">
-            <span className="brand-mark" aria-hidden="true"><Icon name="shield" size={20} /></span>
-            Pay Alone
-          </span>
-          <nav className="links" aria-label="Main">
-            <a href="#how">How it works</a>
-            <a href="#two-ways">Approval</a>
-            <a href="#safety">Safety</a>
-            <a href="#status">What works</a>
-          </nav>
-          <div className="nav-actions">
-            <Link href="/demo" className="button">Try the demo</Link>
-          </div>
-        </div>
-      </header>
-
-      <main id="main" style={{ maxWidth: "none", padding: 0 }}>
-        <section className="lp-hero" aria-labelledby="h">
-          <div className="lp-wrap hero-center">
-            <span className="lp-pill">Test network · play money · built on Open Payments</span>
-            <h1 id="h">
-              Pay alone.
-            </h1>
-            <p className="lead">
-              The voice payment app that gives people who are blind, elderly or can&apos;t read financial autonomy.
-            </p>
-            <div className="lp-cta">
-              <Link href="/demo" className="button">Try the demo</Link>
-              <a href="#how" className="button secondary">See how it works</a>
-            </div>
-          </div>
-          <div className="hero-shots">
-            <div className="hero-glow" aria-hidden="true" />
-            <div className="phone phone-a">
-              <Image src="/screens/customer-app-v6.webp" width={780} height={1538} priority alt="The customer app: money left to spend this week, with Say it aloud and Talk buttons." />
-            </div>
-            <div className="phone phone-b">
-              <Image src="/screens/seller-app-v6.webp" width={780} height={1538} priority alt="The seller app: enter the six-digit pay code and an amount, then request payment." />
-            </div>
-          </div>
-          <p className="lp-caption">Screens from the demo. Play money.</p>
-        </section>
-
-        <section className="lp-sec problem" aria-labelledby="problem-h">
-          <div className="lp-wrap problem-grid">
-            <div>
-              <p className="kicker">The problem</p>
-              <InkStatement id="problem-h" text="The helper was always the risk." accent={["always"]} />
-              <p className="sub">
-                Around the world, 2.2 billion people live with a vision impairment and 739 million adults lack basic literacy. Many hand over a card and say the PIN aloud so someone else can pay. Pay Alone takes the helper out of the loop.
-              </p>
-              <p className="src-note">Sources: World Health Organization, World report on vision; UNESCO, 2024.</p>
-            </div>
-            <ul className="risks" aria-label="What can go wrong with a helper">
-              <li className="r1"><span className="risk-n">A</span><b>A swapped card</b><span>Handed over at a counter or an ATM, and a different card comes back.</span></li>
-              <li className="r2"><span className="risk-n">B</span><b>An overheard PIN</b><span>Said aloud so someone else can type it. Now more than one person knows it.</span></li>
-              <li className="r3"><span className="risk-n">C</span><b>An emptied account</b><span>Drained by someone who was trusted to help.</span></li>
-            </ul>
-          </div>
-        </section>
-
-        <section className="lp-sec dark how-sec" id="how" aria-labelledby="how-h">
-          <div className="grain" aria-hidden="true" />
-          <div className="lp-wrap">
-            <div className="sec-head">
-              <p className="kicker">How it works</p>
-              <h2 id="how-h">Five moments. <em>Nobody else</em> touches your money.</h2>
-            </div>
-            <HowItWorks />
-          </div>
-        </section>
-
-        <section className="lp-sec" id="two-ways" aria-labelledby="two-h">
-          <div className="lp-wrap">
-            <div className="sec-head split-head">
-              <div>
-                <p className="kicker">Approval</p>
-                <h2 id="two-h">Two ways to say yes. <em>Both only yours.</em></h2>
+    <div className="v9">
+      <a className="v9-skip" href="#main">Skip to content</a>
+      <SiteNav active="home" />
+      <main id="main">
+        <section className="v9-hero">
+          <div className="v9-wrap v9-hero-grid">
+            <div className="v9-hero-text">
+              <h1 className="v9-h1">Just say it.<br /><em>Pay alone.</em></h1>
+              <p className="v9-lead">Pay sellers, send money, buy airtime and data, and pay bills by voice or text, in our app or on WhatsApp. You approve with your fingerprint.</p>
+              <div className="v9-actions">
+                <a className="v9-btn v9-btn-primary" href={WHATSAPP} target="_blank" rel="noopener"><WhatsAppIcon /> Start on WhatsApp</a>
+                <a className="v9-link" href="#how">See how it works</a>
               </div>
-              <p className="sub">A smartphone app for people who have one. A plain phone call for people who do not. Neither one ever asks you to say a secret aloud.</p>
+              <p className="v9-muted v9-small">Works in a minute. Nothing new to learn.</p>
             </div>
-            <div className="diptych">
-              <Reveal className="dip light">
-                <div className="dip-copy">
-                  <span className="lp-tag">01 · Smartphone app</span>
-                  <h3>Your fingerprint.</h3>
-                  <p>Hear the request, touch the sensor. Each approval is tied to one amount and works once.</p>
-                  <ul className="ticks"><li>Built and live in the web demo</li><li>Tested with Touch ID on one iPad</li></ul>
-                </div>
-                <FingerArt />
-              </Reveal>
-              <Reveal delay={120} className="dip dark">
-                <div className="dip-copy">
-                  <span className="lp-tag">02 · Any phone, by call · prototype</span>
-                  <h3>Keypad PIN. Never spoken.</h3>
-                  <p>For basic phones. You hear the amount, then type your PIN on the keypad. You never say it aloud.</p>
-                  <ul className="ticks"><li>Separate prototype, not in this website&apos;s demo</li></ul>
-                </div>
-                <CallPhone />
-              </Reveal>
-            </div>
+            <div className="v9-hero-phone"><ChatPhone /></div>
           </div>
         </section>
 
-        <section className="lp-sec paper safety" id="safety" aria-labelledby="safe-h">
-          <div className="lp-wrap">
-            <div className="sec-head center">
-              <p className="kicker">Safety</p>
-              <h2 id="safe-h">The AI never moves <em>your money.</em></h2>
-              <p className="sub">The voice reads and listens. Only you can approve a payment, and your wallet enforces your limit.</p>
-            </div>
-            <div className="bento2">
-              <Reveal className="bt limit">
-                <p className="lbl">Weekly limit · example</p>
-                <LimitDial />
-                <p className="big">₦50,000</p>
-                <p>You set it once on your own wallet&apos;s page. The wallet, not our server, refuses anything above it.</p>
-              </Reveal>
-              <Reveal delay={100} className="bt nothing">
-                <span className="nothing-ic" aria-hidden="true"><Icon name="clock" size={30} /></span>
-                <h3>Doing nothing means no.</h3>
-                <p>The whole screen is one button. If you do not approve, nothing is paid.</p>
-              </Reveal>
-              <Reveal delay={200} className="bt stop">
-                <span className="stop-btn" aria-hidden="true"><Icon name="stop" size={30} /></span>
-                <h3>Stop everything.</h3>
-                <p>One action cancels the permission you gave. On the test wallet this part is still simulated.</p>
-              </Reveal>
-            </div>
+        <section className="v9-dark v9-sec" id="how">
+          <div className="v9-wrap">
+            <Reveal>
+              <p className="v9-kicker">How it feels</p>
+              <h2 className="v9-h2">The seller asks. Your phone speaks. <em>One touch,</em> paid.</h2>
+            </Reveal>
+            <Reveal delay={80}>
+              <ol className="v9-steps">
+                <li><span className="v9-num" aria-hidden="true">1</span><h3>The seller sends a request</h3><p>No account numbers to copy and no “show me the alert”. The seller taps once.</p></li>
+                <li><span className="v9-num" aria-hidden="true">2</span><h3>Your phone tells you</h3><p>“Mama Chidi&apos;s shop is asking for ₦4,500.” Spoken aloud, so you never need to read.</p></li>
+                <li><span className="v9-num" aria-hidden="true">3</span><h3>You touch to pay</h3><p>Your fingerprint approves it. The seller sees paid in seconds.</p></li>
+              </ol>
+              <p className="v9-steps-note">Prefer to scan? Scan the seller&apos;s code and say yes.</p>
+            </Reveal>
           </div>
         </section>
 
-        <section className="lp-sec status-sec" id="status" aria-labelledby="status-h">
-          <div className="lp-wrap">
-            <div className="sec-head split-head">
-              <div>
-                <p className="kicker">Honesty</p>
-                <h2 id="status-h">What is real <em>today.</em></h2>
+        <section className="v9-sec" id="do">
+          <div className="v9-wrap">
+            <Reveal>
+              <p className="v9-kicker">What you can do</p>
+              <h2 className="v9-h2">Everything you pay for, in <em>one conversation.</em></h2>
+            </Reveal>
+            <Reveal delay={80}>
+              <ul className="v9-tiles">
+                {TILES.map((t) => (
+                  <li key={t.title} className="v9-tile">
+                    <span className="v9-ico"><Icon name={t.icon} size={22} /></span>
+                    <h3>{t.title}</h3>
+                    <p>“{t.say}”</p>
+                  </li>
+                ))}
+              </ul>
+              <p className="v9-center v9-muted">Talk in English, Yoruba, Hausa, French and more. Or just type.</p>
+            </Reveal>
+          </div>
+        </section>
+
+        <section className="v9-sec v9-sec-paper" id="safety">
+          <div className="v9-wrap">
+            <Reveal>
+              <p className="v9-kicker">Safety</p>
+              <h2 className="v9-h2">The AI never moves <em>your money.</em></h2>
+              <p className="v9-sub">It listens and explains. Only you can approve a payment.</p>
+            </Reveal>
+            <Reveal delay={80}>
+              <div className="v9-cards">
+                <article className="v9-card"><h3>Only you approve</h3><p>Your fingerprint or your PIN, checked on our server. Each approval works once, for one amount.</p></article>
+                <article className="v9-card"><h3>Limits you set</h3><p>Choose a weekly limit once. Anything above it is refused.</p></article>
+                <article className="v9-card"><h3>Never say your PIN</h3><p>If a PIN is spoken, it is blocked and deleted before any AI hears it. A scam check warns you about pressure, fake prizes and people pretending to be your bank.</p></article>
               </div>
-              <p className="sub">An early prototype built by one person, starting in Nigeria. Here is what works, and what comes next.</p>
-            </div>
-            <div className="board3">
-              {STATUS.map((col) => (
-                <Reveal key={col.h} className={`col ${col.k}`}>
-                  <h3><span className="col-dot" aria-hidden="true" />{col.h}</h3>
-                  <ul>
-                    {col.items.map(([t, n]) => (<li key={t}><b>{t}</b><span>{n}</span></li>))}
-                  </ul>
-                </Reveal>
-              ))}
-            </div>
+            </Reveal>
           </div>
         </section>
 
-        <section className="finale" id="contact" aria-labelledby="c">
-          <div className="lp-wrap">
-            <div className="finale-card">
-              <div className="finale-glow" aria-hidden="true" />
-              <p className="kicker">Nigeria first. Then the world.</p>
-              <h2 id="c">See it for <em>yourself.</em></h2>
-              <p>Try the demo in about a minute, or request judge access to unlock live voice.</p>
-              <div className="lp-cta">
-                <Link href="/demo" className="button lime">Open the demo <Icon name="back" size={20} className="flip" /></Link>
-                <Link href="/demo#voice-h" className="button secondary on-dark">Request judge access</Link>
+        <section className="v9-sec" id="community">
+          <div className="v9-wrap v9-two">
+            <Reveal>
+              <p className="v9-kicker">Who we built it for first</p>
+              <h2 className="v9-h2">Built first with blind people. <em>Made for everyone.</em></h2>
+              <p className="v9-body">We started with people who are blind, elderly or can&apos;t read, because banking apps leave them out. Every step speaks, nothing needs reading, and nobody has to hold your phone for you. If it works for them, it&apos;s the easiest way for anyone to pay.</p>
+              <p className="v9-body">We are shaping it with blind users and associations in Lagos.</p>
+            </Reveal>
+            <Reveal delay={100}>
+              <div className="v9-figs">
+                <figure><strong>2.2 billion</strong><figcaption>people live with a vision impairment</figcaption></figure>
+                <figure><strong>739 million</strong><figcaption>adults lack basic literacy</figcaption></figure>
+                <p className="v9-src">Sources: World Health Organization, World report on vision; UNESCO, 2024.</p>
+              </div>
+            </Reveal>
+          </div>
+        </section>
+
+        <section className="v9-wrap v9-final-wrap">
+          <Reveal>
+            <div className="v9-final">
+              <h2 className="v9-h2">Try it in <em>one minute.</em></h2>
+              <p className="v9-body">Say hi to Sophie on WhatsApp. She&apos;ll show you the rest.</p>
+              <div className="v9-actions v9-actions-c">
+                <a className="v9-btn v9-btn-primary" href={WHATSAPP} target="_blank" rel="noopener"><WhatsAppIcon /> Start on WhatsApp</a>
+                <Link className="v9-btn v9-btn-ghost" href="/partners">Partner with us</Link>
               </div>
             </div>
-          </div>
-          <footer className="lp-footer2">
-            <div className="lp-wrap">
-              <div className="foot-row">
-                <span>© 2026 iKan Growth Enterprise. Pay Alone.</span>
-                <nav aria-label="Footer"><Link href="/wallet">Customer app</Link><Link href="/merchant">Seller app</Link><Link href="/demo">Demo</Link><a href={CONTACT}>Contact</a></nav>
-              </div>
-              <p className="foot-note">Interledger test network, play money. The AI never approves, pays or confirms money.</p>
-            </div>
-          </footer>
+          </Reveal>
         </section>
       </main>
+      <SiteFooter />
     </div>
   );
 }
