@@ -14,7 +14,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Pay Alone",
-  description: "The voice payment app that gives people who are blind, elderly or can't read financial autonomy. Built on Open Payments.",
+  description: "Just say it. Pay alone. Pay sellers, send money, buy airtime and data, and pay bills by voice, in our app or on WhatsApp.",
   appleWebApp: { capable: true, title: "Pay Alone", statusBarStyle: "default" },
 };
 
