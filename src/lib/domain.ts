@@ -250,7 +250,13 @@ export async function createRequest(payCode: string, amountMajor: string, curren
 }
 
 /** Someone the customer can send money to: a saved person, or someone who asked them for money in the last day. */
-export type Payee = { walletId: string; name: string; why: "paid before" | "asked recently" };
+export type Payee = { walletId: string; name: string; why: "paid before" | "asked recently" | "saved" };
+
+/** People already saved in the demo wallet (test-network wallets), so the AI can send to them by name. */
+const SAVED_PEOPLE: { walletId: string; name: string }[] = [
+  { walletId: "https://ilp.interledger-test.dev/mama", name: "Mama" },
+  { walletId: "https://ilp.interledger-test.dev/tunde", name: "Tunde" },
+];
 
 const RECENT_ASK_MS = 24 * 60 * 60 * 1000;
 
@@ -267,6 +273,9 @@ export async function payeesOf(customer: Customer): Promise<Payee[]> {
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   for (const r of asked) {
     if (!out.some((p) => p.walletId === r.merchantWalletId)) out.push({ walletId: r.merchantWalletId, name: r.merchantName, why: "asked recently" });
+  }
+  if (!isMockWallet(customer.wallet.id)) {
+    for (const p of SAVED_PEOPLE) if (!out.some((o) => o.walletId === p.walletId)) out.push({ ...p, why: "saved" });
   }
   return out;
 }
