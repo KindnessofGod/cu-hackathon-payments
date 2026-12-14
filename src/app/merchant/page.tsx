@@ -136,7 +136,7 @@ export default function MerchantPage() {
         },
         (e) => setPollError(errorText(e)),
       );
-    }, 2000);
+    }, 1000);
     return () => clearInterval(t);
   }, [view]);
 
