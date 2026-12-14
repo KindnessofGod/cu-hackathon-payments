@@ -4,16 +4,6 @@
 // broadcast channel; /stage in the studio draws it. Nothing is stored. The channel name is a secret the
 // server gives only to the customer's device and to devices holding the merchant key (/api/stage), so a
 // stranger can neither watch nor inject anything into the studio screen.
-import { createClient, type RealtimeChannel, type SupabaseClient } from "@supabase/supabase-js";
-
-let client: SupabaseClient | null = null;
-function sb(): SupabaseClient | null {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-  if (!url || !key) return null;
-  client ??= createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
-  return client;
-}
 
 export type StageEvent = "snap" | "mode" | "lines" | "audio" | "flush" | "level" | "prompt" | "ding" | "dom" | "head" | "scroll" | "finger" | "mdom" | "mhead" | "mscroll";
 
@@ -33,33 +23,40 @@ export async function stageChannelName(): Promise<{ channel: string } | { error:
   }
 }
 
-let out: { key: string; chan: RealtimeChannel | null; ready: boolean; status: string } | null = null;
+let out: { key: string; channel: string | null; ready: boolean; status: string; q: { event: string; payload: unknown }[]; timer: ReturnType<typeof setInterval> | null } | null = null;
+
+const COALESCE = new Set(["level", "dom", "head", "scroll", "snap", "mode", "prompt", "mdom", "mhead", "mscroll"]);
+
+async function flush(me: NonNullable<typeof out>) {
+  if (!me.channel || !me.q.length) return;
+  const batch = me.q.splice(0, me.q.length);
+  try {
+    const r = await fetch("/api/stage/push", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ channel: me.channel, events: batch }), keepalive: false });
+    me.status = r.ok ? "SUBSCRIBED" : "CHANNEL_ERROR";
+    me.ready = r.ok;
+  } catch {
+    me.status = "CHANNEL_ERROR";
+    me.ready = false;
+  }
+}
 
 /** Opens the sending side (customer device in stage mode). */
 export function stageOpen(key = LIVE_KEY, onError?: (why: string) => void): void {
   if (out?.key === key) return;
-  const c = sb();
-  if (!c) {
-    onError?.("studio feed not configured");
-    return;
-  }
-  if (out?.chan) void c.removeChannel(out.chan);
-  const me = { key, chan: null as RealtimeChannel | null, ready: false, status: "connecting" };
-  out = me as typeof out;
+  if (out?.timer) clearInterval(out.timer);
+  const me = { key, channel: null as string | null, ready: false, status: "connecting", q: [] as { event: string; payload: unknown }[], timer: null as ReturnType<typeof setInterval> | null };
+  out = me;
   void stageChannelName().then((n) => {
-    if (out !== (me as typeof out)) return;
+    if (out !== me) return;
     if ("error" in n) {
       me.status = `no channel (${n.error})`;
       onError?.(me.status);
       return;
     }
-    const chan = c.channel(`stage-${n.channel}`, { config: { broadcast: { self: false, ack: false } } });
-    me.chan = chan;
-    chan.subscribe((s, err) => {
-      me.ready = s === "SUBSCRIBED";
-      me.status = s;
-      if (s === "CHANNEL_ERROR" || s === "TIMED_OUT") onError?.(`${s} ${err?.message ?? ""}`);
-    });
+    me.channel = n.channel;
+    me.ready = true;
+    me.status = "SUBSCRIBED";
+    me.timer = setInterval(() => void flush(me), 300);
   });
 }
 
@@ -68,29 +65,41 @@ export function stageStatus(): string {
   return out?.status ?? "";
 }
 
-/** Sends one event to the studio; does nothing when stage mode is off or not connected. */
+/** Queues one event for the studio; frequent kinds keep only the newest in a batch. */
 export function stageSend(event: StageEvent, payload: Record<string, unknown>): void {
-  if (!out?.ready || !out.chan) return;
-  void out.chan.send({ type: "broadcast", event, payload }).catch(() => {});
+  if (!out?.ready) return;
+  if (COALESCE.has(event)) out.q = out.q.filter((x) => x.event !== event);
+  if (out.q.length > 300) out.q.splice(0, 100);
+  out.q.push({ event, payload });
 }
 
-/** The studio side: listens to every event of one channel (its secret name). Returns a stop function. */
+/** The studio side: polls the relay for every event of one channel. Returns a stop function. */
 export function stageListen(
   channel: string,
   on: (event: StageEvent, payload: Record<string, unknown>) => void,
   status: (s: string) => void,
 ): () => void {
-  const c = sb();
-  if (!c) {
-    status("not configured");
-    return () => {};
-  }
-  const chan = c.channel(`stage-${channel}`, { config: { broadcast: { self: false } } });
-  for (const e of ["snap", "mode", "lines", "audio", "flush", "level", "prompt", "ding", "dom", "head", "scroll", "finger", "mdom", "mhead", "mscroll"] as StageEvent[]) {
-    chan.on("broadcast", { event: e }, (m) => on(e, (m.payload ?? {}) as Record<string, unknown>));
-  }
-  chan.subscribe((s) => status(s));
-  return () => void c.removeChannel(chan);
+  let stop = false;
+  let after = -1;
+  const loop = async () => {
+    while (!stop) {
+      try {
+        const r = await fetch(`/api/stage/pull?channel=${encodeURIComponent(channel)}&after=${after}`, { cache: "no-store" });
+        if (!r.ok) throw new Error(String(r.status));
+        const d = (await r.json()) as { last: number; events: { event: StageEvent; payload: Record<string, unknown> }[] };
+        after = d.last;
+        status("SUBSCRIBED");
+        for (const e of d.events) on(e.event, (e.payload ?? {}) as Record<string, unknown>);
+      } catch {
+        status("CHANNEL_ERROR");
+      }
+      await new Promise((res) => setTimeout(res, 300));
+    }
+  };
+  void loop();
+  return () => {
+    stop = true;
+  };
 }
 
 type Brief = { id: string; merchantName: string; outgoing?: boolean; status: string; requested: unknown; debitAmount?: unknown; receiveAmount?: unknown; paid?: { debitAmount: unknown; receiveAmount: unknown } };
