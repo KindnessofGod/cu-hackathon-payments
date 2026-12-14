@@ -65,6 +65,7 @@ export async function registrationOptions(args: {
     challenge: randomToken(32),
     attestationType: "none",
     timeout: TIMEOUT_MS,
+    preferredAuthenticatorType: "localDevice",
     excludeCredentials: args.existing.map((p) => ({ id: p.id, transports: p.transports })),
     // The device's own unlock (Touch ID on the iPad Air 3), not a separate security key.
     authenticatorSelection: { authenticatorAttachment: "platform", residentKey: "preferred", userVerification: "required" },
