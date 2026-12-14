@@ -12,7 +12,9 @@ const MODEL = "Xenova/wavlm-base-plus-sv";
 const KEY = "payalone.voiceprint.v1";
 const RATE = 16000;
 /** Similarity at or above this counts as the owner. Real voices will need tuning; stored value can be overridden. */
-export const DEFAULT_THRESHOLD = 0.86;
+export const DEFAULT_THRESHOLD = 0.7;
+/** Never keep the agent muted longer than this: if the lock is wrong, the owner is cut off for at most this long. */
+const MAX_MUTE_MS = 1500;
 
 type Embedder = (audio: Float32Array) => Promise<number[]>;
 let embedder: Promise<Embedder> | null = null;
@@ -138,7 +140,7 @@ export interface Gate {
  * Mutes the agent's microphone while a voice that is not the owner's is speaking.
  * `setMuted` is the agent session's setMicMuted. The agent mic is open unless a stranger is detected.
  */
-export function startGate(args: { stream: MediaStream; setMuted: (m: boolean) => void; threshold?: number; onChange?: (state: "owner" | "other" | "quiet", score?: number) => void }): Gate {
+export function startGate(args: { stream: MediaStream; setMuted: (m: boolean) => void; threshold?: number; onChange?: (state: "owner" | "other" | "quiet", score?: number) => void; log?: (line: string) => void; agentSpeaking?: () => boolean }): Gate {
   const print = savedVoiceprint();
   if (!print) throw new Error("no voiceprint saved");
   const thr = args.threshold ?? DEFAULT_THRESHOLD;
@@ -148,9 +150,12 @@ export function startGate(args: { stream: MediaStream; setMuted: (m: boolean) =>
   let muted = false;
   let busy = false;
   let strikes = 0;
+  let mutedAt = 0;
+  let judged = 0;
   const set = (m: boolean, score?: number) => {
     if (m === muted) return;
     muted = m;
+    mutedAt = Date.now();
     args.setMuted(m);
     args.onChange?.(m ? "other" : "owner", score);
   };
@@ -159,22 +164,29 @@ export function startGate(args: { stream: MediaStream; setMuted: (m: boolean) =>
     if (loud) lastLoud = Date.now();
     for (const v of s) buf.push(v);
     if (buf.length > WIN) buf.splice(0, buf.length - WIN);
-    // a stranger who stopped talking: open the microphone again
-    if (muted && !loud && Date.now() - lastLoud > 700) {
+    // a stranger who stopped talking, or a mute that has lasted too long (fail open): open the microphone again
+    if (muted && ((!loud && Date.now() - lastLoud > 700) || Date.now() - mutedAt > MAX_MUTE_MS)) {
       strikes = 0;
       set(false);
     }
   });
   const timer = setInterval(async () => {
-    if (busy || buf.length < WIN * 0.6 || Date.now() - lastLoud > 600) return; // only judge live speech
+    // Only judge live speech, and never while the agent is talking: its own voice comes back through the speaker.
+    if (busy || buf.length < WIN * 0.6 || Date.now() - lastLoud > 600) return;
+    if (args.agentSpeaking?.()) {
+      strikes = 0;
+      if (muted) set(false);
+      return;
+    }
     busy = true;
     try {
       const embed = await loadEmbedder();
       const score = cosine(await embed(Float32Array.from(buf)), print);
+      if (++judged % 3 === 0 || score < thr) args.log?.(`score ${score.toFixed(2)} thr ${thr} strikes ${strikes}`);
       if (score >= thr) {
         strikes = 0;
         set(false, score);
-      } else if (++strikes >= 2) set(true, score); // two low scores in a row, so one noisy window does not cut the owner off
+      } else if (++strikes >= 3) set(true, score); // three low scores in a row, so a noisy window does not cut the owner off
     } catch {
       // never block the owner because the check failed
       set(false);
