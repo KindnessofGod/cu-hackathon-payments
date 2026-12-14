@@ -396,7 +396,9 @@ function Stage() {
     const box = marea.current;
     if (!box) return;
     const w = mscreen.current?.w ?? 390;
-    const h = mscreen.current?.h ?? 844;
+    // A phone browser reports a shorter screen than the phone has (address bar, buttons): show a full-height
+    // phone (about 19.5:9) so the mirror is never a cropped, squat screen.
+    const h = Math.max(mscreen.current?.h ?? 844, Math.round(w * 2.05));
     const pad = 12;
     const scale = Math.min((box.clientWidth - pad * 2) / w, (box.clientHeight - pad * 2) / h);
     setMfit({ scale: Math.max(0.1, scale), w, h });
