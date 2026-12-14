@@ -180,6 +180,7 @@ async function open(
     },
     onDisconnect: (d: { reason: "error" | "agent" | "user"; message?: string }) => {
       if (!live.connected) return; // a failed first attempt is not the end of the conversation
+      activeLockClose?.();
       o.onEnd(d.reason, d.reason === "error" ? d.message : undefined);
     },
     onError: (message: string) => report(`error (${via})`, message),
@@ -326,6 +327,9 @@ export function nudgeAudio(): void {
   });
 }
 
+/** Closes the voice lock's microphone when a conversation ends by itself. */
+let activeLockClose: (() => void) | null = null;
+
 /** Starts the conversation: WebRTC first, then WebSocket; in the chosen language, then English. */
 export async function startLive(o: LiveOptions): Promise<LiveSession> {
   o.onMode("connecting");
@@ -338,7 +342,20 @@ export async function startLive(o: LiveOptions): Promise<LiveSession> {
   // A chime the moment Pay Alone wakes, so a blind user knows it opened before the voice connects.
   // Played while the microphone is open: Safari lets a page that is listening make sound without a tap.
   chime();
-  setTimeout(() => stream.getTracks().forEach((t) => t.stop()), 800); // permission is granted now; the SDK opens its own
+  // Voice lock (prototype, off unless the page URL has ?voicelock=1, or ?voicelock=enrol to learn the voice first).
+  const lockMode = typeof location !== "undefined" ? new URLSearchParams(location.search).get("voicelock") : null;
+  if (lockMode === "enrol") {
+    try {
+      const { enrol } = await import("./voicegate");
+      report("voicelock", "learning the voice: speak normally for about 10 seconds");
+      await enrol(stream, 10);
+      report("voicelock", "voice saved on this device");
+    } catch (e) {
+      report("voicelock enrol failed", e);
+    }
+  }
+  const lock = lockMode === "1" || lockMode === "enrol";
+  if (!lock) setTimeout(() => stream.getTracks().forEach((t) => t.stop()), 800); // permission is granted now; the SDK opens its own
 
   const live = { connected: false };
   let conv: VoiceConversation | null = null;
@@ -368,8 +385,26 @@ export async function startLive(o: LiveOptions): Promise<LiveSession> {
   if (!conv) throw lastError ?? new Error("live voice could not connect");
   live.connected = true; // from now on a disconnect ends the conversation
   const c = conv;
+  let gateStop: (() => void) | null = null;
+  if (lock) {
+    try {
+      const vg = await import("./voicegate");
+      if (vg.savedVoiceprint()) gateStop = vg.startGate({ stream, setMuted: (m) => c.setMicMuted(m), onChange: (st, sc) => report("voicelock", `${st} ${sc?.toFixed(2) ?? ""}`) }).stop;
+      else report("voicelock", "no voice saved: open the page with ?voicelock=enrol first");
+    } catch (e) {
+      report("voicelock start failed", e);
+    }
+  }
+  const closeGate = () => {
+    gateStop?.();
+    stream.getTracks().forEach((t) => t.stop());
+  };
+  activeLockClose = closeGate;
   return {
-    end: () => c.endSession(),
+    end: () => {
+      closeGate();
+      return c.endSession();
+    },
     levels: () => ({ input: c.getInputVolume(), output: c.getOutputVolume() }),
     context: (text: string) => c.sendContextualUpdate(text),
     nudge: (text: string) => c.sendUserMessage(text),
