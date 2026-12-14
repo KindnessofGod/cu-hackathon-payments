@@ -168,6 +168,7 @@ async function open(
     onModeChange: ({ mode }: { mode: "speaking" | "listening" }) => {
       o.onMode(mode);
       gate.mode = mode;
+      agentMode = mode;
       gate.apply();
     },
     onMessage: (m: { message: string; role: "user" | "agent" }) => {
@@ -328,6 +329,7 @@ export function nudgeAudio(): void {
 }
 
 /** Closes the voice lock's microphone when a conversation ends by itself. */
+let agentMode: "speaking" | "listening" = "listening";
 let activeLockClose: (() => void) | null = null;
 
 /** Starts the conversation: WebRTC first, then WebSocket; in the chosen language, then English. */
@@ -389,7 +391,7 @@ export async function startLive(o: LiveOptions): Promise<LiveSession> {
   if (lock) {
     try {
       const vg = await import("./voicegate");
-      if (vg.savedVoiceprint()) gateStop = vg.startGate({ stream, setMuted: (m) => c.setMicMuted(m), onChange: (st, sc) => report("voicelock", `${st} ${sc?.toFixed(2) ?? ""}`) }).stop;
+      if (vg.savedVoiceprint()) gateStop = vg.startGate({ stream, setMuted: (m) => c.setMicMuted(m), agentSpeaking: () => agentMode === "speaking", log: (l) => report("voicelock", l), onChange: (st, sc) => report("voicelock", `${st} ${sc?.toFixed(2) ?? ""}`) }).stop;
       else report("voicelock", "no voice saved: open the page with ?voicelock=enrol first");
     } catch (e) {
       report("voicelock start failed", e);
