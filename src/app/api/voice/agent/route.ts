@@ -63,7 +63,7 @@ export async function GET(req: Request) {
     });
     const contacts = (await payeesOf(customer)).slice(0, 15).map((p) => {
       const c = customer.contacts[p.walletId];
-      return c ? `${p.name} (paid ${c.paidCount} time${c.paidCount === 1 ? "" : "s"}, last on ${when(c.lastPaidAt)})` : `${p.name} (never paid; asked for money in the last day)`;
+      return p.why === "saved" ? `${p.name} (saved contact, never paid)` : c ? `${p.name} (paid ${c.paidCount} time${c.paidCount === 1 ? "" : "s"}, last on ${when(c.lastPaidAt)})` : `${p.name} (never paid; asked for money in the last day)`;
     });
     let grow = "not available right now";
     try {
