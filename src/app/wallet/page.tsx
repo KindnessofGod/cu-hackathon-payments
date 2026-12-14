@@ -1479,7 +1479,10 @@ function Approve({
             optionsJSON: {
               challenge: request.deviceChallenge!,
               rpId: window.location.hostname,
-              allowCredentials: passkeys.map((f) => ({ id: f.id, type: "public-key" as const, transports: f.transports as AuthenticatorTransport[] | undefined })),
+              // Only the device's own fingerprint: "internal" plus the client-device hint stops the browser
+              // offering the "use a passkey / phone or tablet / security key" chooser (seen 14 Dec).
+              allowCredentials: passkeys.map((f) => ({ id: f.id, type: "public-key" as const, transports: ["internal"] as AuthenticatorTransport[] })),
+              hints: ["client-device"],
               userVerification: "required",
               timeout: 60000,
             },
