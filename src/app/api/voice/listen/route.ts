@@ -1,5 +1,6 @@
 import { fail, ok, requireCustomer, voiceJar } from "@/lib/http";
 import { voiceGrant } from "@/lib/voice/entitlement";
+import { recordUsage } from "@/lib/usage";
 import { intentOf } from "@/lib/voice/intent";
 import { transcribe } from "@/lib/voice/providers";
 import { isLang } from "@/lib/voice/sentences";
@@ -16,6 +17,7 @@ export async function POST(req: Request) {
     const customer = await requireCustomer();
     const grant = await voiceGrant(customer, await voiceJar(), "listen");
     if ("denied" in grant) return ok({ intent: "unclear", heard: "", unavailable: true, locked: true });
+    if (grant.who !== "owner") await recordUsage(req, "listen");
     const q = new URL(req.url).searchParams;
     const lang = isLang(q.get("lang")) ? (q.get("lang") as Parameters<typeof intentOf>[1]) : "en";
     const wav = new Uint8Array(await req.arrayBuffer());

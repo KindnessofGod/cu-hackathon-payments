@@ -1,6 +1,7 @@
 import { capSummary, getRequestFor } from "@/lib/domain";
 import { fail, requireCustomer, voiceJar } from "@/lib/http";
 import { voiceGrant } from "@/lib/voice/entitlement";
+import { recordUsage } from "@/lib/usage";
 import { synthesize } from "@/lib/voice/providers";
 import { exceedsCap, remainingOfCap } from "@/lib/money";
 import { answerSentence, askingSentence, howtoSentence, isLang, leftSentence, paidWithLeftSentence, replySentence, resultSentence, type HowTo, type ReplyKind } from "@/lib/voice/sentences";
@@ -18,6 +19,7 @@ export async function GET(req: Request) {
     const customer = await requireCustomer();
     const grant = await voiceGrant(customer, await voiceJar(), "speak");
     if ("denied" in grant) return new Response(null, { status: 403 }); // the page falls back to the browser's own voice
+    if (grant.who !== "owner") await recordUsage(req, "speak");
     let text: string;
     const what = q.get("what");
     if (what === "howto") {

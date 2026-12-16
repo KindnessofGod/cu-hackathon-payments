@@ -7,6 +7,7 @@ import { InkStatement, FingerArt, CallPhone, LimitDial } from "@/components/land
 import "./landing.css";
 import "./landing-sections.css";
 
+const WHATSAPP = "https://wa.me/2349161250204?text=Hi%20Pay%20Alone";
 const CONTACT = "mailto:kindness@ikangrowthenterprise.com.ng";
 const STATUS: { k: string; h: string; items: [string, string][] }[] = [
   {
@@ -63,17 +64,18 @@ export default function Home() {
       <main id="main" style={{ maxWidth: "none", padding: 0 }}>
         <section className="lp-hero" aria-labelledby="h">
           <div className="lp-wrap hero-center">
-            <span className="lp-pill">Test network · play money · built on Open Payments</span>
+            <span className="lp-pill">Voice AI finance agent · test network, play money</span>
             <h1 id="h">
-              Pay alone.
+              Just talk. Pay Alone does the rest.
             </h1>
             <p className="lead">
-              The voice payment app that gives people who are blind, elderly or can&apos;t read financial autonomy.
+              Pay Alone is a voice AI finance agent: your own finance team that lives in your phone. Just talk to it, and it pays your bills, buys what you need, and keeps track of every naira. If you run a business, it also keeps your books, shows you your real profit, and talks to your customers until the sale is closed. Built first for people who are blind or visually impaired, it works for anyone who&apos;d rather talk than tap.
             </p>
             <div className="lp-cta">
               <Link href="/demo" className="button">Try the demo</Link>
-              <a href="#how" className="button secondary">See how it works</a>
+              <a href={WHATSAPP} className="button secondary" target="_blank" rel="noopener noreferrer">Chat on WhatsApp</a>
             </div>
+            <p className="lp-caption" style={{ marginTop: "0.9rem" }}>No sign-up, nothing to copy or paste. One tap starts the demo with live voice.</p>
           </div>
           <div className="hero-shots">
             <div className="hero-glow" aria-hidden="true" />
@@ -204,10 +206,10 @@ export default function Home() {
               <div className="finale-glow" aria-hidden="true" />
               <p className="kicker">Nigeria first. Then the world.</p>
               <h2 id="c">See it for <em>yourself.</em></h2>
-              <p>Try the demo in about a minute, or request judge access to unlock live voice.</p>
+              <p>Try the demo in about a minute. One tap gives you a customer, a seller and live voice, with nothing to copy or paste. Or message Pay Alone on WhatsApp.</p>
               <div className="lp-cta">
                 <Link href="/demo" className="button lime">Open the demo <Icon name="back" size={20} className="flip" /></Link>
-                <Link href="/demo#voice-h" className="button secondary on-dark">Request judge access</Link>
+                <a href={WHATSAPP} className="button secondary on-dark" target="_blank" rel="noopener noreferrer">Chat on WhatsApp</a>
               </div>
             </div>
           </div>
