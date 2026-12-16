@@ -1,11 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Icon } from "@/components/ui";
-import { HowItWorks } from "@/components/landing/HowItWorks";
 import { Reveal } from "@/components/landing/Reveal";
-import { InkStatement, FingerArt, CallPhone, LimitDial } from "@/components/landing/Art";
+import { LimitDial } from "@/components/landing/Art";
 import "./landing.css";
 import "./landing-sections.css";
+import "./landing-pos.css";
 
 const WHATSAPP = "https://wa.me/2349161250204?text=Hi%20Pay%20Alone";
 const CONTACT = "mailto:kindness@ikangrowthenterprise.com.ng";
@@ -32,7 +32,9 @@ const STATUS: { k: string; h: string; items: [string, string][] }[] = [
     h: "Next · not built yet",
     items: [
       ["Screen-reader testing", "Not yet done with VoiceOver or TalkBack users."],
-      ["Airtime, data and bills", "The same voice and the same approval."],
+      ["Books, profit and receipts by voice", "Every payment recorded, costs told out loud, real profit on request."],
+      ["Selling to your customers", "Replies, quotes, payment requests and receipts, logged in your books."],
+      ["Airtime, data and bills", "The same voice and the same approval. A WhatsApp prototype exists."],
       ["Subscriptions and shopping online", "Pay any merchant, approved only by you."],
       ["More countries and currencies", "Nigeria first. Then the world."],
     ],
@@ -43,6 +45,7 @@ export default function Home() {
   return (
     <div className="lp">
       <a className="skip" href="#main">Skip to content</a>
+      <div className="lp-banner">Judging for No Excuses? <Link href="/judges">Start here: talk to Pay Alone in 30 seconds →</Link></div>
       <header className="lp-nav">
         <div className="lp-nav-in">
           <span className="brand">
@@ -50,13 +53,13 @@ export default function Home() {
             Pay Alone
           </span>
           <nav className="links" aria-label="Main">
-            <a href="#how">How it works</a>
-            <a href="#two-ways">Approval</a>
+            <a href="#jobs">What it does</a>
+            <a href="#who">Who it is for</a>
             <a href="#safety">Safety</a>
             <a href="#status">What works</a>
           </nav>
           <div className="nav-actions">
-            <Link href="/demo" className="button">Try the demo</Link>
+            <Link href="/judges" className="button">Try the demo</Link>
           </div>
         </div>
       </header>
@@ -72,7 +75,7 @@ export default function Home() {
               Pay Alone is a voice AI finance agent: your own finance team that lives in your phone. Just talk to it, and it pays your bills, buys what you need, and keeps track of every naira. If you run a business, it also keeps your books, shows you your real profit, and talks to your customers until the sale is closed. Built first for people who are blind or visually impaired, it works for anyone who&apos;d rather talk than tap.
             </p>
             <div className="lp-cta">
-              <Link href="/demo" className="button">Try the demo</Link>
+              <Link href="/judges" className="button">Try the demo</Link>
               <a href={WHATSAPP} className="button secondary" target="_blank" rel="noopener noreferrer">Chat on WhatsApp</a>
             </div>
             <p className="lp-caption" style={{ marginTop: "0.9rem" }}>No sign-up, nothing to copy or paste. One tap starts the demo with live voice.</p>
@@ -89,64 +92,86 @@ export default function Home() {
           <p className="lp-caption">Screens from the demo. Play money.</p>
         </section>
 
-        <section className="lp-sec problem" aria-labelledby="problem-h">
-          <div className="lp-wrap problem-grid">
-            <div>
-              <p className="kicker">The problem</p>
-              <InkStatement id="problem-h" text="The helper was always the risk." accent={["always"]} />
-              <p className="sub">
-                Around the world, 2.2 billion people live with a vision impairment and 739 million adults lack basic literacy. Many hand over a card and say the PIN aloud so someone else can pay. Pay Alone takes the helper out of the loop.
-              </p>
-              <p className="src-note">Sources: World Health Organization, World report on vision; UNESCO, 2024.</p>
-            </div>
-            <ul className="risks" aria-label="What can go wrong with a helper">
-              <li className="r1"><span className="risk-n">A</span><b>A swapped card</b><span>Handed over at a counter or an ATM, and a different card comes back.</span></li>
-              <li className="r2"><span className="risk-n">B</span><b>An overheard PIN</b><span>Said aloud so someone else can type it. Now more than one person knows it.</span></li>
-              <li className="r3"><span className="risk-n">C</span><b>An emptied account</b><span>Drained by someone who was trusted to help.</span></li>
-            </ul>
-          </div>
-        </section>
-
-        <section className="lp-sec dark how-sec" id="how" aria-labelledby="how-h">
-          <div className="grain" aria-hidden="true" />
+        <section className="lp-sec" id="jobs" aria-labelledby="jobs-h">
           <div className="lp-wrap">
             <div className="sec-head">
-              <p className="kicker">How it works</p>
-              <h2 id="how-h">Five moments. <em>Nobody else</em> touches your money.</h2>
+              <p className="kicker">One agent, three jobs</p>
+              <h2 id="jobs-h">It buys. It tracks. <em>It sells.</em></h2>
+              <p className="sub">Money goes out, gets tracked, and comes in. Today you juggle a bank app, a notebook and WhatsApp, and you are the glue. Pay Alone does all three in one conversation, so it knows your real profit.</p>
             </div>
-            <HowItWorks />
+            <div className="jobs">
+              <Reveal className="job">
+                <span className="num">01 · Money out</span>
+                <h3>Pays and buys for you.</h3>
+                <p>Say what you need. It repeats what it heard, you approve with your fingerprint, and you get a receipt.</p>
+                <div className="chat" aria-label="Example">
+                  <span className="u">Buy ₦2,000 MTN data.</span>
+                  <span className="a">₦2,000 MTN data. Touch the sensor to approve.</span>
+                </div>
+                <span className="tag live">Try it in the demo</span>
+              </Reveal>
+              <Reveal delay={100} className="job">
+                <span className="num">02 · Money tracked</span>
+                <h3>Keeps your books.</h3>
+                <p>Every payment is recorded. Tell it a cost out loud, ask what you made, and see your real profit in plain language.</p>
+                <div className="chat" aria-label="Example">
+                  <span className="u">How much did I make this week?</span>
+                  <span className="a">Sales ₦184,000, costs ₦121,500. Real profit ₦62,500.</span>
+                </div>
+                <span className="tag build">In build · example</span>
+              </Reveal>
+              <Reveal delay={200} className="job">
+                <span className="num">03 · Money in</span>
+                <h3>Sells for you.</h3>
+                <p>It answers customers at 11 PM, sends the quote and the payment request, confirms the money landed, and logs the sale.</p>
+                <div className="chat" aria-label="Example">
+                  <span className="u">Customer: Is the ankara still available?</span>
+                  <span className="a">Yes, ₦12,000. Here is your payment request.</span>
+                </div>
+                <span className="tag build">In build · example</span>
+              </Reveal>
+            </div>
+            <p className="loop-line">Money out. Money tracked. <em>Money in.</em> One agent.</p>
           </div>
         </section>
 
-        <section className="lp-sec" id="two-ways" aria-labelledby="two-h">
+        <section className="lp-sec dark" id="who" aria-labelledby="who-h">
           <div className="lp-wrap">
-            <div className="sec-head split-head">
-              <div>
-                <p className="kicker">Approval</p>
-                <h2 id="two-h">Two ways to say yes. <em>Both only yours.</em></h2>
-              </div>
-              <p className="sub">A smartphone app for people who have one. A plain phone call for people who do not. Neither one ever asks you to say a secret aloud.</p>
+            <div className="sec-head">
+              <p className="kicker">Who it is for</p>
+              <h2 id="who-h">Built for her. <em>Works for everyone.</em></h2>
             </div>
-            <div className="diptych">
-              <Reveal className="dip light">
-                <div className="dip-copy">
-                  <span className="lp-tag">01 · Smartphone app</span>
-                  <h3>Your fingerprint.</h3>
-                  <p>Hear the request, touch the sensor. Each approval is tied to one amount and works once.</p>
-                  <ul className="ticks"><li>Built and live in the web demo</li><li>Tested with Touch ID on one iPad</li></ul>
-                </div>
-                <FingerArt />
-              </Reveal>
-              <Reveal delay={120} className="dip dark">
-                <div className="dip-copy">
-                  <span className="lp-tag">02 · Any phone, by call · prototype</span>
-                  <h3>Keypad PIN. Never spoken.</h3>
-                  <p>For basic phones. You hear the amount, then type your PIN on the keypad. You never say it aloud.</p>
-                  <ul className="ticks"><li>Separate prototype, not in this website&apos;s demo</li></ul>
-                </div>
-                <CallPhone />
-              </Reveal>
+            <div className="who">
+              <Reveal><h3>Everyday people</h3><p>Talk to it and your bills, purchases and spending are handled.</p><p className="q">Just talk.</p></Reveal>
+              <Reveal delay={100}><h3>Small business owners</h3><p>Your cashier, accountant and sales rep in one. Nigeria has over 40 million small businesses, and most never hire an accountant.</p><p className="q">Know your real profit.</p></Reveal>
+              <Reveal delay={200}><h3>Blind and visually impaired people</h3><p>Run your money yourself. You never hand your phone or PIN to anyone again. Every key decision came from sitting with blind users.</p><p className="q">Our beachhead and our proof.</p></Reveal>
             </div>
+          </div>
+        </section>
+
+        <section className="lp-sec" id="why" aria-labelledby="why-h">
+          <div className="lp-wrap">
+            <div className="sec-head">
+              <p className="kicker">Why Pay Alone</p>
+              <h2 id="why-h">The only one that does <em>all three.</em></h2>
+            </div>
+            <table className="cmp">
+              <thead><tr><th scope="col">Today</th><th scope="col">What it does</th><th scope="col">What it does not do</th></tr></thead>
+              <tbody>
+                <tr><td>Bank apps</td><td>Move money</td><td>Do not buy for you, keep your books or sell for you</td></tr>
+                <tr><td>Accounting apps</td><td>Record money</td><td>Forms and spreadsheets that few small traders use</td></tr>
+                <tr><td>Sales chatbots</td><td>Talk to customers</td><td>Do not know your costs, stock or profit</td></tr>
+                <tr className="us"><td>Pay Alone</td><td>Buys, tracks and sells, by voice</td><td>In one conversation, on top of the banks you already use</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section className="lp-sec paper" id="story" aria-labelledby="story-h">
+          <div className="lp-wrap story">
+            <p className="kicker" id="story-h">Why we built it</p>
+            <blockquote>I set out to help blind Nigerians pay without depending on anyone. Then a blind business owner told me she did not just need to pay. She needed someone to keep her accounts and handle her customers. That is when Pay Alone became a finance team in your phone.</blockquote>
+            <cite>Agbo Kindness, founder</cite>
           </div>
         </section>
 
@@ -208,7 +233,7 @@ export default function Home() {
               <h2 id="c">See it for <em>yourself.</em></h2>
               <p>Try the demo in about a minute. One tap gives you a customer, a seller and live voice, with nothing to copy or paste. Or message Pay Alone on WhatsApp.</p>
               <div className="lp-cta">
-                <Link href="/demo" className="button lime">Open the demo <Icon name="back" size={20} className="flip" /></Link>
+                <Link href="/judges" className="button lime">Open the demo <Icon name="back" size={20} className="flip" /></Link>
                 <a href={WHATSAPP} className="button secondary on-dark" target="_blank" rel="noopener noreferrer">Chat on WhatsApp</a>
               </div>
             </div>
