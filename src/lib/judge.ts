@@ -160,3 +160,32 @@ export async function spendJudgeVoice(id: string, use: JudgeUse): Promise<{ ok: 
 export async function listJudgeRequests(): Promise<JudgeRequest[]> {
   return (await getStore().list<JudgeRequest>(COLLECTION)).sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 50);
 }
+
+/**
+ * One-tap judge access, no form and no owner approval. Meant for the hackathon days: it is approved at once,
+ * with the same hard caps as a reviewed judge plus a daily ceiling on how many instant passes are handed out.
+ * Turn it off with JUDGE_INSTANT=0.
+ */
+export async function createInstantJudge(ip: string, now = Date.now()): Promise<JudgeRequest> {
+  if (process.env.JUDGE_INSTANT === "0") throw bad("Instant judge access is switched off. Please request judge access instead.");
+  const day = new Date(now).toISOString().slice(0, 10);
+  const perDay = num("JUDGE_INSTANT_PER_DAY", 25);
+  const counter = (await getStore().get<{ n: number }>(COUNTERS, `instant-${day}`)) ?? { n: 0 };
+  if (counter.n >= perDay) throw new DomainError("not_allowed", "Instant voice access has reached today's limit. The demo still works by touch; please try again tomorrow.");
+  await getStore().put(COUNTERS, `instant-${day}`, { n: counter.n + 1 });
+  const request: JudgeRequest = {
+    id: randomToken(10),
+    name: "Instant judge",
+    email: "",
+    competition: "instant",
+    createdAt: new Date(now).toISOString(),
+    status: "approved",
+    pollHash: sha256(randomToken(18)),
+    ipHash: sha256(`ip:${ip}`),
+    approvedAt: new Date(now).toISOString(),
+    expiresAt: new Date(now + judgeLimits().hours * 3600_000).toISOString(),
+    usage: { agent: 0, speak: 0, listen: 0 },
+  };
+  await getStore().put(COLLECTION, request.id, request);
+  return request;
+}

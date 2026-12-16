@@ -2,6 +2,7 @@ import { balanceEstimate, capSummary, customerHistory, getRequestFor, isOpen, pa
 import { passkeysForSite } from "@/lib/passkey";
 import { baseUrl, fail, requireCustomer, voiceJar, voiceLocked } from "@/lib/http";
 import { voiceGrant } from "@/lib/voice/entitlement";
+import { recordUsage } from "@/lib/usage";
 import { getStore } from "@/lib/store";
 import { exceedsCap, remainingOfCap, speakAmount } from "@/lib/money";
 import { growSummary, growText } from "@/lib/grow";
@@ -47,6 +48,7 @@ export async function GET(req: Request) {
     const customer = await requireCustomer();
     const grant = await voiceGrant(customer, await voiceJar(), "agent");
     if ("denied" in grant) return voiceLocked(grant.message, grant.reason);
+    if (grant.who !== "owner") await recordUsage(req, "agent");
     const id = q.get("id");
     const r = id ? await getRequestFor(customer, id) : null;
     if (r && (!isOpen(r) || !r.quote)) return Response.json({ error: { kind: "not_ready", message: "This request is not waiting for an answer." } }, { status: 409 });

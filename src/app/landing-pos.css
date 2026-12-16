@@ -1,0 +1,53 @@
+/* Positioning sections: the three jobs, who it is for, comparison, founder story, judges page. */
+.lp-banner { background: var(--ink); color: #eef3ea; text-align: center; padding: 0.6rem 1rem; font-size: 0.95rem; }
+.lp-banner a { color: var(--lime); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.jobs { display: grid; gap: 1rem; }
+@media (min-width: 60rem) { .jobs { grid-template-columns: repeat(3, 1fr); } }
+.job { padding: 1.8rem; border-radius: 1.8rem; background: #fff; border: 1px solid var(--rule); display: grid; align-content: start; gap: 0.9rem; }
+.job .num { font-family: var(--mono); font-size: 0.78rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--green); font-weight: 700; }
+.job h3 { font-size: 2.1rem; line-height: 1; letter-spacing: -0.02em; margin: 0; }
+.job > p { margin: 0; color: var(--muted); line-height: 1.55; }
+.chat { display: grid; gap: 0.5rem; margin-top: 0.4rem; }
+.chat .u, .chat .a { padding: 0.65rem 0.95rem; border-radius: 1.1rem; font-size: 0.97rem; line-height: 1.4; max-width: 92%; }
+.chat .u { justify-self: end; background: var(--ink); color: #fff; border-bottom-right-radius: 0.3rem; }
+.chat .a { justify-self: start; background: var(--sage); color: #1d3a10; border-bottom-left-radius: 0.3rem; }
+.tag { display: inline-block; justify-self: start; padding: 0.25rem 0.7rem; border-radius: 99px; font-size: 0.78rem; font-weight: 700; }
+.tag.live { background: rgba(14, 122, 85, 0.14); color: #0a5c40; }
+.tag.build { background: #f3e9c6; color: #6b5208; }
+.loop-line { text-align: center; margin: 2rem 0 0; font-family: var(--font-serif), Georgia, serif; font-size: clamp(1.4rem, 3vw, 2rem); color: var(--ink); }
+.loop-line em { color: var(--green); }
+.who { display: grid; gap: 1rem; }
+@media (min-width: 60rem) { .who { grid-template-columns: repeat(3, 1fr); } }
+.who > div { padding: 1.8rem; border-radius: 1.8rem; background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.14); }
+.who h3 { font-size: 1.7rem; margin: 0 0 0.6rem; color: #fff; }
+.who p { margin: 0; color: #cfdcd3; line-height: 1.55; }
+.who .q { margin-top: 1rem; font-style: italic; color: var(--lime); }
+.cmp { width: 100%; border-collapse: separate; border-spacing: 0 0.5rem; }
+.cmp th { text-align: left; font-size: 0.8rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); padding: 0 1rem; }
+.cmp td { padding: 1rem; background: #fff; vertical-align: top; line-height: 1.45; }
+.cmp td:first-child { border-radius: 1rem 0 0 1rem; font-weight: 700; }
+.cmp td:last-child { border-radius: 0 1rem 1rem 0; }
+.cmp tr.us td { background: var(--ink); color: #fff; }
+.cmp tr.us td:last-child { color: var(--lime); }
+.story { max-width: 46rem; margin: 0 auto; text-align: center; }
+.story blockquote { margin: 0; font-family: var(--font-serif), Georgia, serif; font-size: clamp(1.5rem, 3.2vw, 2.3rem); line-height: 1.25; letter-spacing: -0.01em; }
+.story cite { display: block; margin-top: 1.2rem; font-style: normal; color: var(--muted); font-size: 0.95rem; }
+/* judges page */
+.jg { padding-block: clamp(3rem, 7vw, 5rem); }
+.jg h1 { font-size: clamp(2.6rem, 6vw, 4.8rem); line-height: 0.98; letter-spacing: -0.03em; max-width: 16ch; }
+.jg h1 em { color: var(--green); }
+.jg .lede { font-size: 1.2rem; color: var(--muted); max-width: 40rem; line-height: 1.55; margin: 1.2rem 0 2.5rem; }
+.paths { display: grid; gap: 1rem; }
+@media (min-width: 60rem) { .paths { grid-template-columns: 1.2fr 1fr; } }
+.path { padding: 2rem; border-radius: 2rem; border: 1px solid var(--rule); background: #fff; display: grid; gap: 0.9rem; align-content: start; }
+.path.main { background: var(--ink); color: #eef3ea; }
+.path.main p, .path.main li { color: #cfdcd3; }
+.path h2 { font-size: 2.2rem !important; max-width: none !important; line-height: 1 !important; }
+.path p { margin: 0; color: var(--muted); line-height: 1.55; }
+.path ol { margin: 0; padding-left: 1.2rem; display: grid; gap: 0.5rem; line-height: 1.5; }
+.path .button { margin: 0.4rem 0 0; justify-self: start; }
+.say { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.say span { padding: 0.45rem 0.9rem; border-radius: 99px; background: var(--sage); color: #1d3a10; font-weight: 600; font-size: 0.95rem; }
+.path.main .say span { background: rgba(191, 233, 138, 0.16); color: var(--lime); }
+.note { margin-top: 2rem; padding: 1.2rem 1.4rem; border-radius: 1.2rem; background: rgba(13, 31, 25, 0.04); color: var(--muted); line-height: 1.55; }
+.path.main .tag.live { background: rgba(191, 233, 138, 0.2); color: var(--lime); }

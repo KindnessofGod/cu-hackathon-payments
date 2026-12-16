@@ -154,6 +154,8 @@ export default function DemoPage() {
     setError("");
     try {
       await api("/api/demo/start", { method: "POST", body: {} });
+      // Judges should not have to ask for voice: hand out an instant, capped pass (best effort; touch still works).
+      if (session?.voice === "locked") await api("/api/judge/instant", { method: "POST", body: {} }).catch(() => undefined);
       await refresh();
       setFrame((f) => f + 1);
       setLeadState("seller");
@@ -272,6 +274,7 @@ export default function DemoPage() {
           )}
           {voice === "locked" && (
             <>
+              <button className="lime-btn" disabled={busy} onClick={async () => { setBusy(true); try { await api("/api/judge/instant", { method: "POST", body: {} }); await refresh(); } catch (e) { setError(errorText(e).message); } finally { setBusy(false); } }}>Turn on live voice (one tap)</button>
               <div className="d5-options">
                 <div className="d5-opt on">
                   <span className="d5-opt-ic" aria-hidden="true"><Icon name="finger" size={22} /></span>
