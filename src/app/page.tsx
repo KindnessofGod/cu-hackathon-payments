@@ -1,254 +1,156 @@
-import Image from "next/image";
 import Link from "next/link";
-import { Icon } from "@/components/ui";
-import { Reveal } from "@/components/landing/Reveal";
-import { LimitDial } from "@/components/landing/Art";
-import "./landing.css";
-import "./landing-sections.css";
-import "./landing-pos.css";
+import { BraillePay, Fingerprint, PhoneTalk, Wave, Wordmark } from "@/components/brand/Brand";
+import "./brand.css";
 
 const WHATSAPP = "https://wa.me/2349161250204?text=Hi%20Pay%20Alone";
 const CONTACT = "mailto:kindness@ikangrowthenterprise.com.ng";
-const STATUS: { k: string; h: string; items: [string, string][] }[] = [
-  {
-    k: "real",
-    h: "Works today, test network",
-    items: [
-      ["Payments, limit and refusal", "Interledger test wallet, play money."],
-      ["Fingerprint approval", "Passkey tested on one iPad. Other devices untested."],
-    ],
-  },
-  {
-    k: "sim",
-    h: "Simulated or prototype",
-    items: [
-      ["One-device judge demo", "Pretend wallet so anyone can try it with no setup."],
-      ["Phone-call PIN path", "Separate prototype, not in this website's demo."],
-      ["Live voice in English, Pidgin, Yoruba, Hausa, Igbo", "Built, still testing. Wording not yet checked by native speakers."],
-    ],
-  },
-  {
-    k: "plan",
-    h: "Next · not built yet",
-    items: [
-      ["Screen-reader testing", "Not yet done with VoiceOver or TalkBack users."],
-      ["Books, profit and receipts by voice", "Every payment recorded, costs told out loud, real profit on request."],
-      ["Selling to your customers", "Replies, quotes, payment requests and receipts, logged in your books."],
-      ["Airtime, data and bills", "The same voice and the same approval. A WhatsApp prototype exists."],
-      ["Subscriptions and shopping online", "Pay any merchant, approved only by you."],
-      ["More countries and currencies", "Nigeria first. Then the world."],
-    ],
-  },
-];
 
 export default function Home() {
   return (
-    <div className="lp">
-      <a className="skip" href="#main">Skip to content</a>
-      <div className="lp-banner">Judging for No Excuses? <Link href="/judges">Start here: talk to Pay Alone in 30 seconds →</Link></div>
-      <header className="lp-nav">
-        <div className="lp-nav-in">
-          <span className="brand">
-            <span className="brand-mark" aria-hidden="true"><Icon name="shield" size={20} /></span>
-            Pay Alone
-          </span>
-          <nav className="links" aria-label="Main">
-            <a href="#jobs">What it does</a>
-            <a href="#who">Who it is for</a>
-            <a href="#safety">Safety</a>
-            <a href="#status">What works</a>
-          </nav>
-          <div className="nav-actions">
-            <Link href="/judges" className="button">Try the demo</Link>
-          </div>
-        </div>
+    <div className="br">
+      <a className="br-skip" href="#main">Skip to content</a>
+      <p className="br-judges">No Excuses judge? <Link href="/judges">Talk to Pay Alone in 30 seconds →</Link></p>
+
+      <header className="br-nav">
+        <Wordmark />
+        <nav aria-label="Main">
+          <a href="#jobs">What it does</a>
+          <a href="#safety">Safety</a>
+        </nav>
+        <Link href="/judges" className="br-btn lime sm">Try it</Link>
       </header>
 
-      <main id="main" style={{ maxWidth: "none", padding: 0 }}>
-        <section className="lp-hero" aria-labelledby="h">
-          <div className="lp-wrap hero-center">
-            <span className="lp-pill">Voice AI finance agent · test network, play money</span>
-            <h1 id="h">
-              Just talk. Pay Alone does the rest.
-            </h1>
-            <p className="lead">
-              Pay Alone is a voice AI finance agent: your own finance team that lives in your phone. Just talk to it, and it pays your bills, buys what you need, and keeps track of every naira. If you run a business, it also keeps your books, shows you your real profit, and talks to your customers until the sale is closed. Built first for people who are blind or visually impaired, it works for anyone who&apos;d rather talk than tap.
-            </p>
-            <div className="lp-cta">
-              <Link href="/judges" className="button">Try the demo</Link>
-              <a href={WHATSAPP} className="button secondary" target="_blank" rel="noopener noreferrer">Chat on WhatsApp</a>
-            </div>
-            <p className="lp-caption" style={{ marginTop: "0.9rem" }}>No sign-up, nothing to copy or paste. One tap starts the demo with live voice.</p>
-          </div>
-          <div className="hero-shots">
-            <div className="hero-glow" aria-hidden="true" />
-            <div className="phone phone-a">
-              <Image src="/screens/customer-app-v6.webp" width={780} height={1538} priority alt="The customer app: money left to spend this week, with Say it aloud and Talk buttons." />
-            </div>
-            <div className="phone phone-b">
-              <Image src="/screens/seller-app-v6.webp" width={780} height={1538} priority alt="The seller app: enter the six-digit pay code and an amount, then request payment." />
+      <main id="main">
+        {/* HERO */}
+        <section className="br-hero" aria-labelledby="h">
+          <div className="br-hero-copy">
+            <p className="br-eyebrow">Voice AI finance agent</p>
+            <h1 id="h">Just <em>talk.</em></h1>
+            <Wave className="hero" />
+            <p className="br-lead">Your own finance team, in your phone.<br />It pays, buys, keeps your books and closes sales.</p>
+            <div className="br-cta">
+              <Link href="/judges" className="br-btn lime">Talk to it now</Link>
+              <a href={WHATSAPP} className="br-btn ghost" target="_blank" rel="noopener noreferrer">WhatsApp</a>
             </div>
           </div>
-          <p className="lp-caption">Screens from the demo. Play money.</p>
+          <PhoneTalk />
         </section>
 
-        <section className="lp-sec" id="jobs" aria-labelledby="jobs-h">
-          <div className="lp-wrap">
-            <div className="sec-head">
-              <p className="kicker">One agent, three jobs</p>
-              <h2 id="jobs-h">It buys. It tracks. <em>It sells.</em></h2>
-              <p className="sub">Money goes out, gets tracked, and comes in. Today you juggle a bank app, a notebook and WhatsApp, and you are the glue. Pay Alone does all three in one conversation, so it knows your real profit.</p>
-            </div>
-            <div className="jobs">
-              <Reveal className="job">
-                <span className="num">01 · Money out</span>
-                <h3>Pays and buys for you.</h3>
-                <p>Say what you need. It repeats what it heard, you approve with your fingerprint, and you get a receipt.</p>
-                <div className="chat" aria-label="Example">
-                  <span className="u">Buy ₦2,000 MTN data.</span>
-                  <span className="a">₦2,000 MTN data. Touch the sensor to approve.</span>
-                </div>
-                <span className="tag live">Try it in the demo</span>
-              </Reveal>
-              <Reveal delay={100} className="job">
-                <span className="num">02 · Money tracked</span>
-                <h3>Keeps your books.</h3>
-                <p>Every payment is recorded. Tell it a cost out loud, ask what you made, and see your real profit in plain language.</p>
-                <div className="chat" aria-label="Example">
-                  <span className="u">How much did I make this week?</span>
-                  <span className="a">Sales ₦184,000, costs ₦121,500. Real profit ₦62,500.</span>
-                </div>
-                <span className="tag build">In build · example</span>
-              </Reveal>
-              <Reveal delay={200} className="job">
-                <span className="num">03 · Money in</span>
-                <h3>Sells for you.</h3>
-                <p>It answers customers at 11 PM, sends the quote and the payment request, confirms the money landed, and logs the sale.</p>
-                <div className="chat" aria-label="Example">
-                  <span className="u">Customer: Is the ankara still available?</span>
-                  <span className="a">Yes, ₦12,000. Here is your payment request.</span>
-                </div>
-                <span className="tag build">In build · example</span>
-              </Reveal>
-            </div>
-            <p className="loop-line">Money out. Money tracked. <em>Money in.</em> One agent.</p>
+        {/* THREE JOBS */}
+        <section className="br-jobs" id="jobs" aria-labelledby="jobs-h">
+          <h2 id="jobs-h" className="br-h2">One voice. <em>Three jobs.</em></h2>
+          <div className="br-tiles">
+            <article className="br-tile t-pay">
+              <div className="art" aria-hidden="true">
+                <div className="bub you">“Pay my DSTV.”</div>
+                <div className="rcpt"><span className="br-tick">✓</span><b>₦9,000</b><small>DSTV · Paid</small></div>
+              </div>
+              <h3>Pays.</h3>
+              <p>Bills, airtime, data. You approve.</p>
+              <span className="br-tag live">Live in the demo</span>
+            </article>
+            <article className="br-tile t-books">
+              <div className="art" aria-hidden="true">
+                <div className="bub you">“What did I make this week?”</div>
+                <svg className="chart" viewBox="0 0 200 90">
+                  {[34, 52, 40, 66, 58, 80, 72].map((h, i) => (
+                    <rect key={i} x={8 + i * 27} y={90 - h} width="18" height={h} rx="4" />
+                  ))}
+                </svg>
+                <div className="profit">Real profit <b>₦62,500</b></div>
+              </div>
+              <h3>Tracks.</h3>
+              <p>Every naira, in plain words.</p>
+              <span className="br-tag build">In build · example</span>
+            </article>
+            <article className="br-tile t-sell">
+              <div className="art" aria-hidden="true">
+                <div className="bub them">Is the ankara still available?</div>
+                <div className="bub agent">Yes! ₦12,000. Tap to pay.</div>
+                <div className="paid"><span className="br-tick">✓</span> ₦12,000 received</div>
+              </div>
+              <h3>Sells.</h3>
+              <p>Answers customers. Closes the sale.</p>
+              <span className="br-tag build">In build · example</span>
+            </article>
+          </div>
+
+          <div className="br-loop" role="img" aria-label="The money loop: money out, money tracked, money in. One agent in the middle.">
+            <svg viewBox="0 0 240 240" aria-hidden="true">
+              <circle cx="120" cy="120" r="96" className="ring" />
+              <g className="orbit"><circle cx="120" cy="24" r="7" className="runner" /></g>
+            </svg>
+            <span className="node n1">Out</span>
+            <span className="node n2">Tracked</span>
+            <span className="node n3">In</span>
+            <span className="core" aria-hidden="true"><Wave bars={[6, 12, 18, 10, 16, 8]} /></span>
           </div>
         </section>
 
-        <section className="lp-sec dark" id="who" aria-labelledby="who-h">
-          <div className="lp-wrap">
-            <div className="sec-head">
-              <p className="kicker">Who it is for</p>
-              <h2 id="who-h">Built for her. <em>Works for everyone.</em></h2>
-            </div>
-            <div className="who">
-              <Reveal><h3>Everyday people</h3><p>Talk to it and your bills, purchases and spending are handled.</p><p className="q">Just talk.</p></Reveal>
-              <Reveal delay={100}><h3>Small business owners</h3><p>Your cashier, accountant and sales rep in one. Nigeria has over 40 million small businesses, and most never hire an accountant.</p><p className="q">Know your real profit.</p></Reveal>
-              <Reveal delay={200}><h3>Blind and visually impaired people</h3><p>Run your money yourself. You never hand your phone or PIN to anyone again. Every key decision came from sitting with blind users.</p><p className="q">Our beachhead and our proof.</p></Reveal>
-            </div>
-          </div>
-        </section>
-
-        <section className="lp-sec" id="why" aria-labelledby="why-h">
-          <div className="lp-wrap">
-            <div className="sec-head">
-              <p className="kicker">Why Pay Alone</p>
-              <h2 id="why-h">The only one that does <em>all three.</em></h2>
-            </div>
-            <table className="cmp">
-              <thead><tr><th scope="col">Today</th><th scope="col">What it does</th><th scope="col">What it does not do</th></tr></thead>
-              <tbody>
-                <tr><td>Bank apps</td><td>Move money</td><td>Do not buy for you, keep your books or sell for you</td></tr>
-                <tr><td>Accounting apps</td><td>Record money</td><td>Forms and spreadsheets that few small traders use</td></tr>
-                <tr><td>Sales chatbots</td><td>Talk to customers</td><td>Do not know your costs, stock or profit</td></tr>
-                <tr className="us"><td>Pay Alone</td><td>Buys, tracks and sells, by voice</td><td>In one conversation, on top of the banks you already use</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </section>
-
-        <section className="lp-sec paper" id="story" aria-labelledby="story-h">
-          <div className="lp-wrap story">
-            <p className="kicker" id="story-h">Why we built it</p>
-            <blockquote>I set out to help blind Nigerians pay without depending on anyone. Then a blind business owner told me she did not just need to pay. She needed someone to keep her accounts and handle her customers. That is when Pay Alone became a finance team in your phone.</blockquote>
+        {/* BUILT FOR HER */}
+        <section className="br-for" aria-labelledby="for-h">
+          <BraillePay />
+          <h2 id="for-h" className="br-h2">Built first for <em>blind</em> people.</h2>
+          <p className="br-sub">Made for anyone who’d rather talk than tap.</p>
+          <ul className="br-people">
+            <li><span className="ic" aria-hidden="true">◉</span>Blind and low vision</li>
+            <li><span className="ic" aria-hidden="true">◎</span>Small business owners</li>
+            <li><span className="ic" aria-hidden="true">○</span>Everyone else</li>
+          </ul>
+          <blockquote className="br-quote">
+            “She did not just need to pay. She needed someone to keep her accounts and handle her customers.”
             <cite>Agbo Kindness, founder</cite>
+          </blockquote>
+        </section>
+
+        {/* SAFETY */}
+        <section className="br-safe" id="safety" aria-labelledby="safe-h">
+          <div className="fp-wrap" aria-hidden="true">
+            <span className="ripple" /><span className="ripple r2" />
+            <Fingerprint className="fp-big" />
+          </div>
+          <div>
+            <h2 id="safe-h" className="br-h2">The AI never moves <em>your money.</em></h2>
+            <p className="br-sub">Only you approve. Fingerprint or touch.</p>
+            <ul className="br-rules">
+              <li><b>Your limit</b>Your wallet blocks anything above it.</li>
+              <li><b>Silence = no</b>Do nothing, nothing is paid.</li>
+              <li><b>One-tap stop</b>Cancel everything at once.<small> (Simulated on the test wallet.)</small></li>
+            </ul>
           </div>
         </section>
 
-        <section className="lp-sec paper safety" id="safety" aria-labelledby="safe-h">
-          <div className="lp-wrap">
-            <div className="sec-head center">
-              <p className="kicker">Safety</p>
-              <h2 id="safe-h">The AI never moves <em>your money.</em></h2>
-              <p className="sub">The voice reads and listens. Only you can approve a payment, and your wallet enforces your limit.</p>
-            </div>
-            <div className="bento2">
-              <Reveal className="bt limit">
-                <p className="lbl">Weekly limit · example</p>
-                <LimitDial />
-                <p className="big">₦50,000</p>
-                <p>You set it once on your own wallet&apos;s page. The wallet, not our server, refuses anything above it.</p>
-              </Reveal>
-              <Reveal delay={100} className="bt nothing">
-                <span className="nothing-ic" aria-hidden="true"><Icon name="clock" size={30} /></span>
-                <h3>Doing nothing means no.</h3>
-                <p>The whole screen is one button. If you do not approve, nothing is paid.</p>
-              </Reveal>
-              <Reveal delay={200} className="bt stop">
-                <span className="stop-btn" aria-hidden="true"><Icon name="stop" size={30} /></span>
-                <h3>Stop everything.</h3>
-                <p>One action cancels the permission you gave. On the test wallet this part is still simulated.</p>
-              </Reveal>
-            </div>
-          </div>
+        {/* STATUS */}
+        <section className="br-status" aria-labelledby="st-h">
+          <h2 id="st-h" className="br-small-h">What is real today</h2>
+          <ul>
+            <li className="live">Payments and approval · test network, play money</li>
+            <li className="live">Live voice in the demo</li>
+            <li className="sim">One-device demo uses a pretend wallet</li>
+            <li className="next">Books, selling and bills by voice · in build</li>
+          </ul>
         </section>
 
-        <section className="lp-sec status-sec" id="status" aria-labelledby="status-h">
-          <div className="lp-wrap">
-            <div className="sec-head split-head">
-              <div>
-                <p className="kicker">Honesty</p>
-                <h2 id="status-h">What is real <em>today.</em></h2>
-              </div>
-              <p className="sub">An early prototype built by one person, starting in Nigeria. Here is what works, and what comes next.</p>
-            </div>
-            <div className="board3">
-              {STATUS.map((col) => (
-                <Reveal key={col.h} className={`col ${col.k}`}>
-                  <h3><span className="col-dot" aria-hidden="true" />{col.h}</h3>
-                  <ul>
-                    {col.items.map(([t, n]) => (<li key={t}><b>{t}</b><span>{n}</span></li>))}
-                  </ul>
-                </Reveal>
-              ))}
-            </div>
+        {/* FINALE */}
+        <section className="br-final" aria-labelledby="go-h">
+          <Wave className="final" />
+          <h2 id="go-h">Say something.</h2>
+          <div className="br-cta center">
+            <Link href="/judges" className="br-btn dark">Talk to Pay Alone</Link>
+            <a href={WHATSAPP} className="br-btn outline" target="_blank" rel="noopener noreferrer">Chat on WhatsApp</a>
           </div>
-        </section>
-
-        <section className="finale" id="contact" aria-labelledby="c">
-          <div className="lp-wrap">
-            <div className="finale-card">
-              <div className="finale-glow" aria-hidden="true" />
-              <p className="kicker">Nigeria first. Then the world.</p>
-              <h2 id="c">See it for <em>yourself.</em></h2>
-              <p>Try the demo in about a minute. One tap gives you a customer, a seller and live voice, with nothing to copy or paste. Or message Pay Alone on WhatsApp.</p>
-              <div className="lp-cta">
-                <Link href="/judges" className="button lime">Open the demo <Icon name="back" size={20} className="flip" /></Link>
-                <a href={WHATSAPP} className="button secondary on-dark" target="_blank" rel="noopener noreferrer">Chat on WhatsApp</a>
-              </div>
-            </div>
-          </div>
-          <footer className="lp-footer2">
-            <div className="lp-wrap">
-              <div className="foot-row">
-                <span>© 2026 iKan Growth Enterprise. Pay Alone.</span>
-                <nav aria-label="Footer"><Link href="/wallet">Customer app</Link><Link href="/merchant">Seller app</Link><Link href="/demo">Demo</Link><a href={CONTACT}>Contact</a></nav>
-              </div>
-              <p className="foot-note">Interledger test network, play money. The AI never approves, pays or confirms money.</p>
-            </div>
-          </footer>
         </section>
       </main>
+
+      <footer className="br-foot">
+        <span>© 2026 iKan Growth Enterprise · Pay Alone</span>
+        <nav aria-label="Footer">
+          <Link href="/wallet">Customer app</Link>
+          <Link href="/merchant">Seller app</Link>
+          <Link href="/demo">Demo</Link>
+          <a href={CONTACT}>Contact</a>
+        </nav>
+      </footer>
     </div>
   );
 }
