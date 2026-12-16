@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 import { Label, Logo, Status, Wave, mono } from "@/components/brand/Brand";
 import "../brand.css";
@@ -13,8 +12,7 @@ export default function Judges() {
       <a className="pa-skip" href="#main">Skip to content</a>
       <main id="main">
         <section className="pa-hero jg-hero" aria-labelledby="h">
-          <Image src="/brand/pay.webp" alt="" fill priority sizes="100vw" className="pa-hero-img" />
-          <div className="pa-hero-shade" aria-hidden="true" />
+          <span className="pa-orb jg-orb" aria-hidden="true" />
           <header className="pa-nav">
             <Link href="/" className="pa-home" aria-label="Pay Alone home"><Logo /></Link>
             <Link href="/" className="pa-btn line sm">Home</Link>

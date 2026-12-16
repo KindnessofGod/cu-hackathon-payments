@@ -225,3 +225,7 @@
   .pa *, .pa *::before, .pa *::after { animation: none !important; transition: none !important; }
 }
 .pa-phone .pa-label { font-family: var(--font-mono), ui-monospace, monospace; font-size: .62rem; line-height: 1.4; }
+.jg-hero { background: radial-gradient(600px 420px at 80% 30%, rgba(52, 194, 135, .18), transparent 70%), var(--night); }
+.jg-orb { top: 46%; left: auto; right: 12%; translate: 0 -50%; width: 180px; height: 180px; }
+.jg-orb::after { display: none; }
+@media (max-width: 40rem) { .jg-orb { width: 110px; height: 110px; top: 120px; right: 20px; translate: none; } }

@@ -59,3 +59,57 @@ export function QrArt() {
     </svg>
   );
 }
+
+/** Sophie's staff ID card: the hero picture. One label for screen readers covers the whole card. */
+export function IdCard() {
+  return (
+    <figure
+      className="idc"
+      role="img"
+      aria-label="Sophie's staff ID card from Pay Alone. Job: AI employee for money: cashier, bookkeeper and salesperson. Works 24 hours a day. Boss: you. She can only move money with your fingerprint."
+    >
+      <span className="idc-strap" aria-hidden="true" />
+      <span className="idc-clip" aria-hidden="true" />
+      <div className="idc-card" aria-hidden="true">
+        <span className="idc-slot" />
+        <div className="idc-band">
+          <span className="idc-brand"><span className="pa-logo-mark" />Pay Alone</span>
+          <span className="idc-kind">Staff ID</span>
+        </div>
+        <div className="idc-body">
+          <div className="idc-photo"><span className="idc-orb" /></div>
+          <div className="idc-meta">
+            <span className="idc-chip" />
+            <dl>
+              <dt>ID no.</dt><dd>PA-0001</dd>
+              <dt>Hours</dt><dd>24/7</dd>
+              <dt>Since</dt><dd>2026</dd>
+            </dl>
+          </div>
+        </div>
+        <p className="idc-name">Sophie</p>
+        <p className="idc-role">AI Employee · Money</p>
+        <p className="idc-jobs"><span>Cashier</span><span>Bookkeeper</span><span>Salesperson</span></p>
+        <div className="idc-sign">
+          <span>Boss</span><b>You</b>
+        </div>
+        <p className="idc-rule">Moves money only with your fingerprint</p>
+        <span className="idc-bar" />
+      </div>
+    </figure>
+  );
+}
+
+/** Braille cells: dots 1-3 down the left column, 4-6 down the right. */
+const BRAILLE_SOPHIE: number[][] = [[2, 3, 4], [1, 3, 5], [1, 2, 3, 4], [1, 2, 5], [2, 4], [1, 5]];
+export function BrailleSophie() {
+  return (
+    <div className="brl" role="img" aria-label="The name Sophie, written in braille">
+      {BRAILLE_SOPHIE.map((cell, c) => (
+        <span className="brl-cell" key={c}>
+          {[1, 4, 2, 5, 3, 6].map((d) => <i key={d} className={cell.includes(d) ? "on" : ""} />)}
+        </span>
+      ))}
+    </div>
+  );
+}
