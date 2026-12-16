@@ -1643,6 +1643,28 @@ function Approve({
           <span><b>New payment request.</b> {alertSentence(request).replace(/^New payment request\. /, "")}</span>
         </div>
       )}
+      {!request.outgoing && (
+        <div className="quiet-actions" role="group" aria-label="Approve without speaking">
+          <button
+            type="button"
+            className="quiet-approve"
+            disabled={busy || !ready}
+            onClick={() => void activate(true)}
+            aria-label={`Approve. Pay ${request.debitAmount ? formatAmount(request.debitAmount) : "the amount"} to ${titleCase(request.merchantName)}. ${needsFinger ? "Then confirm with your fingerprint. No talking needed." : "No talking needed."}`}
+          >
+            Approve quietly
+          </button>
+          <button
+            type="button"
+            className="quiet-decline"
+            disabled={busy}
+            onClick={() => void refuse()}
+            aria-label={`Decline the request from ${titleCase(request.merchantName)}`}
+          >
+            Decline
+          </button>
+        </div>
+      )}
       <button
         ref={buttonRef}
         className={`approve pay-sheet ${armed || hearing === "listening" ? "armed" : ""}`}
