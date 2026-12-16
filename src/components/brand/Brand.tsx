@@ -1,35 +1,40 @@
-// Brand pieces for the public site: wordmark, live waveform, phone conversation, small glyphs.
-// Pure SVG and CSS, no images and no client JavaScript, so the page stays light on slow networks.
-import type { CSSProperties } from "react";
+// Brand pieces for the public site, in the look of the Pay Alone pitch film:
+// forest green, cream, lime, editorial serif and mono labels. SVG and CSS only.
+import type { CSSProperties, ReactNode } from "react";
+import { JetBrains_Mono } from "next/font/google";
 
-/** Placeholder mark until the real logo file arrives: a waveform in a rounded square. */
-export function Wordmark() {
+export const mono = JetBrains_Mono({ subsets: ["latin"], weight: "500", variable: "--font-mono", display: "swap" });
+
+/** Placeholder mark until the real logo file arrives (the shield from the film). */
+export function Logo() {
   return (
-    <span className="br-word">
-      <span className="br-mark" aria-hidden="true">
-        <i /><i /><i /><i />
-      </span>
+    <span className="pa-logo">
+      <span className="pa-logo-mark" aria-hidden="true" />
       Pay Alone
     </span>
   );
 }
 
-const BARS = [3, 6, 10, 7, 13, 18, 11, 22, 15, 26, 19, 12, 24, 30, 21, 14, 27, 18, 9, 16, 23, 12, 7, 15, 10, 5, 8, 4];
+export function Label({ children, className = "" }: { children: ReactNode; className?: string }) {
+  return <p className={`pa-label ${className}`}>{children}</p>;
+}
 
-/** Decorative voice waveform. Bars breathe with staggered CSS delays. */
-export function Wave({ className = "", bars = BARS }: { className?: string; bars?: number[] }) {
+/** Honest status chip: live, demo, coming. */
+export function Status({ k, children }: { k: "live" | "demo" | "soon"; children: ReactNode }) {
+  return <span className={`pa-status ${k}`}>{children}</span>;
+}
+
+export function Wave({ bars = [6, 12, 20, 10, 16, 24, 14, 8, 18, 12, 6, 14, 20, 10, 5], className = "" }: { bars?: number[]; className?: string }) {
   return (
-    <div className={`br-wave ${className}`} aria-hidden="true">
-      {bars.map((h, i) => (
-        <span key={i} style={{ "--h": h, "--d": `${(i % 7) * 0.11}s` } as CSSProperties} />
-      ))}
-    </div>
+    <span className={`pa-wave ${className}`} aria-hidden="true">
+      {bars.map((h, i) => <i key={i} style={{ "--h": h, "--d": `${(i % 6) * 0.12}s` } as CSSProperties} />)}
+    </span>
   );
 }
 
 export function Fingerprint({ className = "" }: { className?: string }) {
   return (
-    <svg className={className} viewBox="0 0 64 64" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" aria-hidden="true">
+    <svg className={className} viewBox="0 0 64 64" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true">
       <path d="M14 26c3-8 10-13 18-13s15 5 18 13" />
       <path d="M18 44c-2-4-3-8-3-12 0-9 8-15 17-15s17 6 17 15c0 3 0 6-1 9" />
       <path d="M24 50c-2-5-3-11-3-17 0-6 5-10 11-10s11 4 11 10v4" />
@@ -40,45 +45,17 @@ export function Fingerprint({ className = "" }: { className?: string }) {
   );
 }
 
-/** A phone that plays a spoken request turning into a paid receipt. */
-export function PhoneTalk() {
+/** A stylised QR code. Decorative: a fixed pattern, not a real payable code. */
+const QR = [
+  "1111111010101111111", "1000001001101000001", "1011101011001011101", "1011101000101011101", "1011101010111011101",
+  "1000001001001000001", "1111111010101111111", "0000000011010000000", "1101011100110110101", "0110100101011001010",
+  "1011011010100110111", "0100100110011001000", "1110111001101101101", "0000000010110100101", "1111111001011011010",
+  "1000001011100101001", "1011101000101110111", "1000001010010010100", "1111111011101011011",
+];
+export function QrArt() {
   return (
-    <figure className="br-phone" aria-label="Example: you say buy two thousand naira MTN data, Pay Alone reads it back, you touch the fingerprint sensor, and a receipt appears.">
-      <div className="br-phone-in" aria-hidden="true">
-        <div className="br-notch" />
-        <p className="br-ph-top"><span className="br-dot-live" />Pay Alone is listening</p>
-        <div className="br-step s1 br-you">
-          <Wave className="mini" bars={[4, 9, 14, 8, 16, 11, 6, 12, 15, 7, 10, 5]} />
-          <span>“Buy ₦2,000 MTN data.”</span>
-        </div>
-        <div className="br-step s2 br-agent">₦2,000 MTN data for 0803 ••• 412. Approve?</div>
-        <div className="br-step s3 br-touch">
-          <Fingerprint className="br-fp" />
-          <span>Approved by you</span>
-        </div>
-        <div className="br-step s4 br-receipt">
-          <span className="br-tick">✓</span>
-          <b>₦2,000</b>
-          <span>MTN data · Paid</span>
-          <small>Saved to your books</small>
-        </div>
-      </div>
-    </figure>
-  );
-}
-
-/** Braille cells for P, A, Y. Dots 1-3 run down the left column, 4-6 down the right. */
-const BRAILLE: number[][] = [[1, 2, 3, 4], [1], [1, 3, 4, 5, 6]];
-export function BraillePay() {
-  return (
-    <div className="br-braille" role="img" aria-label="The word pay, written in braille">
-      {BRAILLE.map((cell, c) => (
-        <div className="cell" key={c}>
-          {[1, 4, 2, 5, 3, 6].map((d) => (
-            <span key={d} className={cell.includes(d) ? "on" : ""} />
-          ))}
-        </div>
-      ))}
-    </div>
+    <svg className="pa-qr" viewBox="0 0 19 19" shapeRendering="crispEdges" aria-hidden="true">
+      {QR.flatMap((row, y) => row.split("").map((c, x) => (c === "1" ? <rect key={`${x}-${y}`} x={x} y={y} width="1" height="1" /> : null)))}
+    </svg>
   );
 }
