@@ -180,3 +180,18 @@
 .hm-tile { min-height: 200px; }
 .hm-line { font-size: clamp(1.5rem, 2.4vw, 2.1rem); }
 @media (min-width: 60rem) { .idc { margin-bottom: 120px; margin-top: 0; } }
+
+/* Margins pass (16 Dec): narrower content and breathing room at the edges.
+   Content never runs wider than 72rem (1152px); coloured sections sit as
+   rounded panels inset from the screen edge instead of running edge to edge. */
+.hm { --wide: 72rem; --gut: clamp(20px, 5vw, 64px); --inset: clamp(8px, 2.2vw, 28px); }
+.hm-nav, .hm-hero, .hm-foot { max-width: calc(var(--wide) + 2 * var(--gut)); padding-left: var(--gut); padding-right: var(--gut); }
+.hm-shifts { max-width: var(--wide); }
+.hm-day, .hm-talk, .hm-safe, .hm-bank, .hm-eyes, .hm-where {
+  padding-left: max(var(--gut), calc((100% - var(--wide)) / 2));
+  padding-right: max(var(--gut), calc((100% - var(--wide)) / 2));
+}
+@media (min-width: 60rem) { .hm-talk { padding-left: max(var(--gut), calc((100% - var(--wide)) / 2)); padding-right: max(var(--gut), calc((100% - var(--wide)) / 2)); } }
+.hm-day, .hm-talk, .hm-bank, .hm-eyes { margin: var(--inset); border-radius: clamp(22px, 3vw, 40px); overflow: hidden; }
+.hm-tiles { max-width: 56rem; }
+@media (max-width: 40rem) { .hm-bank { justify-content: stretch; } .hm-bank-art { justify-content: center; gap: 12px; padding-left: 12px; } .hm-orb.big { width: 96px; height: 96px; } }
