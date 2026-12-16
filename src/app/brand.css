@@ -215,7 +215,7 @@
 .jg-steps li::before { content: counter(s); display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--forest); color: var(--lime); font-weight: 700; flex: none; }
 .jg-say { margin: 0; font-weight: 600; opacity: .85; }
 .jg-chat { display: flex; flex-direction: column; gap: 8px; width: 100%; }
-.jg-chat span { padding: 10px 14px; border-radius: 14px; max-width: 80%; }
+.jg-chat span { display: block; width: fit-content; padding: 10px 14px; border-radius: 14px; max-width: 80%; line-height: 1.35; }
 .jg-chat .me { align-self: flex-end; background: #d9fdd3; color: var(--ink); }
 .jg-chat .her { align-self: flex-start; background: #1f2c34; }
 .jg-note { max-width: 44rem; margin: 2.5rem auto 0; padding: 0 20px 96px; text-align: center; color: var(--mist); font-size: .95rem; }
