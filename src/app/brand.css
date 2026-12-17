@@ -229,3 +229,15 @@
 .jg-orb { top: 46%; left: auto; right: 12%; translate: 0 -50%; width: 180px; height: 180px; }
 .jg-orb::after { display: none; }
 @media (max-width: 40rem) { .jg-orb { width: 110px; height: 110px; top: 120px; right: 20px; translate: none; } }
+
+/* Talk choice (homepage + /judges): two demos, WhatsApp as a small extra */
+.jg-card .pa-btn span { transition: transform .15s; }
+.jg-card .pa-btn:hover span { transform: translateX(4px); }
+.tc-wa { text-align: center; margin: 1.6rem auto 0; font-size: 1rem; color: var(--muted); }
+.jg .tc-wa { color: var(--mist); }
+.tc-wa a { display: inline-flex; align-items: center; gap: 6px; margin-left: 6px; padding: 8px 16px; border-radius: 999px; background: var(--wa); color: #fff; font-weight: 700; text-decoration: none; }
+.hm .jg-paths.tc { margin-top: 2.5rem; padding: 0; }
+.hm .jg-card.voice { box-shadow: inset 0 0 0 1px rgba(15,31,24,.08); }
+.tc .jg-card.wa, .tc .jg-card.wa h2, .tc .jg-chat .her { color: #fff; }
+.tc .jg-card.wa .jg-say { color: var(--mist); }
+.tc .jg-card .pa-btn span { margin-left: 8px; }
