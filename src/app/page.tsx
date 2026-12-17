@@ -1,49 +1,70 @@
 import Link from "next/link";
-import { BrailleSophie, Fingerprint, IdCard, Logo, Wave, mono } from "@/components/brand/Brand";
+import { BrailleSophie, Fingerprint, Logo, Wave, mono } from "@/components/brand/Brand";
+import { SophieOrb } from "@/components/brand/SophieOrb";
+
+const I = ({ n, c = "" }: { n: string; c?: string }) => (
+  // eslint-disable-next-line @next/next/no-img-element
+  <img src={`/3d/${n}.png`} alt="" className={`hx-3d ${c}`} width={256} height={256} loading="lazy" decoding="async" />
+);
 import "./brand.css";
 import "./home.css";
+import "./home2.css";
 
 const WHATSAPP = "https://wa.me/2349161250204?text=Hi%20Sophie";
 const CONTACT = "mailto:kindness@ikangrowthenterprise.com.ng";
 
-type Shift = { time: string; job: string; say: string; done: string; amount?: string; note?: string; dark?: boolean; tag: string; tagKind: "live" | "pilot" | "soon" };
+type Shift = { time: string; art: string; job: string; say: string; done: string; amount?: string; note?: string; dark?: boolean; tag: string; tagKind: "live" | "pilot" | "soon" };
 const DAY: Shift[] = [
-  { time: "8:00 AM", job: "Cashier", say: "“Buy ₦2,000 MTN data.”", amount: "₦2,000", done: "bought", tag: "Try it now", tagKind: "live" },
-  { time: "2:00 PM", job: "Bookkeeper", say: "“I sold 3 bags of rice, ₦45,000.”", done: "Written down", tag: "Pilot", tagKind: "pilot" },
-  { time: "11:00 PM", job: "Salesperson", say: "Customer: “Is the ankara still available?”", note: "You’re asleep. Sophie answers.", amount: "₦12,000", done: "received", dark: true, tag: "Coming", tagKind: "soon" },
-  { time: "7:00 AM", job: "Report", say: "“How much did I make yesterday?”", amount: "₦62,500", done: "profit", tag: "Pilot", tagKind: "pilot" },
+  { time: "8:00 AM", art: "cash", job: "Cashier", say: "“Buy ₦2,000 MTN data.”", amount: "₦2,000", done: "bought", tag: "Try it now", tagKind: "live" },
+  { time: "2:00 PM", art: "book", job: "Bookkeeper", say: "“I sold 3 bags of rice, ₦45,000.”", done: "Written down", tag: "Pilot", tagKind: "pilot" },
+  { time: "11:00 PM", art: "sell", job: "Salesperson", say: "Customer: “Is the ankara still available?”", note: "You’re asleep. Sophie answers.", amount: "₦12,000", done: "received", dark: true, tag: "Coming", tagKind: "soon" },
+  { time: "7:00 AM", art: "report", job: "Report", say: "“How much did I make yesterday?”", amount: "₦62,500", done: "profit", tag: "Pilot", tagKind: "pilot" },
 ];
 
 export default function Home() {
   return (
-    <div className={`pa hm ${mono.variable}`}>
+    <div className={`pa hx hm ${mono.variable}`}>
       <a className="pa-skip" href="#main">Skip to content</a>
-      <p className="hm-judges">No Excuses judge? <Link href="/judges">Talk to Sophie in 30 seconds →</Link></p>
 
-      <header className="hm-nav">
-        <Logo />
-        <nav aria-label="Main">
-          <a href="#day">What Sophie does</a>
-          <a href="#safety">Safety</a>
-          <a href="#where">Where to find her</a>
-        </nav>
-        <Link href="/judges" className="pa-btn dark sm">Talk to Sophie</Link>
+      <header className="hx-nav">
+        <div className="hx-wrap hx-nav-in">
+          <Link href="/" className="hx-logo" aria-label="Pay Alone home"><Logo /></Link>
+          <nav aria-label="Main">
+            <a href="#day">What she does</a>
+            <a href="#safety">Safety</a>
+            <a href="#where">Where to find her</a>
+          </nav>
+          <div className="hx-nav-cta">
+            <Link href="/judges" className="hx-link">Judges</Link>
+            <Link href="/judges" className="hx-btn dark">Talk to Sophie</Link>
+          </div>
+        </div>
       </header>
 
       <main id="main">
-        {/* 1. HERO: meet your new employee */}
-        <section className="hm-hero" aria-labelledby="h">
-          <div className="hm-hero-copy">
-            <p className="pa-label green">Meet your new employee</p>
-            <h1 id="h">Your AI employee <em>for money.</em></h1>
-            <p className="hm-lead">You talk. <b>Sophie</b> pays your bills, writes down every naira and talks to your customers.</p>
-            <div className="pa-cta">
-              <Link href="/judges" className="pa-btn dark">Talk to Sophie</Link>
-              <a href={WHATSAPP} className="pa-btn dark-line" target="_blank" rel="noopener noreferrer">Chat on WhatsApp</a>
+        {/* HERO: one focal point, Sophie */}
+        <section className="hx-hero" aria-labelledby="h">
+          <div className="hx-heroin">
+            <div className="hx-aurora" aria-hidden="true" />
+            <div className="hx-wrap hx-center">
+              <p className="hx-pill"><span className="hx-dot" aria-hidden="true" />Meet Sophie, your AI employee</p>
+              <h1 id="h">Talk. Sophie handles <em>the money work.</em></h1>
+              <p className="hx-lead">She pays your bills, keeps your books and answers your customers. By voice, in your language.</p>
+              <div className="hx-ctas">
+                <Link href="/judges" className="hx-btn lime lg">Talk to Sophie</Link>
+                <a href={WHATSAPP} className="hx-btn glass lg" target="_blank" rel="noopener noreferrer">Chat on WhatsApp</a>
+              </div>
             </div>
-            <p className="hm-trust"><span aria-hidden="true">✓</span>She can’t move your money without your fingerprint.</p>
+            <div className="hx-orbit">
+              <SophieOrb />
+              <I n="mobile_phone" c="f1" />
+              <I n="ledger" c="f2" />
+              <I n="speech_balloon" c="f3" />
+              <I n="coin" c="f4" />
+              <I n="sparkles" c="f5" />
+            </div>
+            <p className="hx-fine"><Fingerprint className="hx-fp" /> Nothing moves without your fingerprint.</p>
           </div>
-          <IdCard />
         </section>
 
         {/* 2. A DAY WITH SOPHIE */}
@@ -55,13 +76,14 @@ export default function Home() {
               <li key={s.time} className={`hm-shift${s.dark ? " dark" : ""}`}>
                 <span className="hm-pin" aria-hidden="true" />
                 <div className="hm-when"><span className="pa-label">{s.time}</span><span className="hm-job">{s.job}</span></div>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img className="hm-art" src={`/3d/day-${s.art}.webp`} alt="" width={640} height={640} loading="lazy" decoding="async" />
                 <p className="hm-say">{s.say}</p>
                 {s.note && <p className="hm-note">{s.note}</p>}
                 <p className="hm-res">
                   <span className="pa-tick" aria-hidden="true">✓</span>
                   {s.amount && <b>{s.amount}</b>} {s.done}
                 </p>
-                <span className={`hm-tag ${s.tagKind}`}>{s.tag}</span>
               </li>
             ))}
           </ol>
@@ -72,7 +94,6 @@ export default function Home() {
           <div className="hm-talk-copy">
             <p className="pa-label lime">Ask her anything about your money</p>
             <h2 id="talk-h" className="hm-h2">You ask. <em>She answers out loud.</em></h2>
-            <span className="hm-tag pilot">Pilot</span>
           </div>
           <div className="hm-convo" role="group" aria-label="Example conversation with Sophie">
             <p className="hm-line old"><span className="pa-label">You</span>“Where did my money go this week?”</p>
@@ -104,7 +125,7 @@ export default function Home() {
           </div>
           <div>
             <h2 id="bank-h" className="hm-h2">Keep your bank. <em>Sophie works on top of it.</em></h2>
-            <p className="hm-sub">No new account to open. <span className="hm-tag soon">Coming</span></p>
+            <p className="hm-sub">No new account to open.</p>
           </div>
         </section>
 
@@ -132,18 +153,20 @@ export default function Home() {
               <span>Send her a message. She replies in text or a voice note.</span>
             </a>
           </div>
-          <p className="hm-honest">Early version. Payments run on a test network with play money. Pilot means a few real users are testing it now.</p>
+          <p className="hm-honest">Early version. Payments run on a test network with play money.</p>
         </section>
       </main>
 
-      <footer className="hm-foot">
-        <span>© 2026 iKan Growth Enterprise · Pay Alone</span>
-        <nav aria-label="Footer">
-          <Link href="/judges">Try the demo</Link>
-          <Link href="/wallet">Customer app</Link>
-          <Link href="/merchant">Seller app</Link>
-          <a href={CONTACT}>Contact</a>
-        </nav>
+      <footer className="hx-foot">
+        <div className="hx-wrap hx-foot-in">
+          <div><Logo /><p>© 2026 iKan Growth Enterprise</p></div>
+          <nav aria-label="Footer">
+            <Link href="/judges">Try the demo</Link>
+            <Link href="/wallet">Customer app</Link>
+            <Link href="/merchant">Seller app</Link>
+            <a href={CONTACT}>Contact</a>
+          </nav>
+        </div>
       </footer>
     </div>
   );
