@@ -143,14 +143,16 @@ export default function Home() {
             <Link href="/judges" className="hm-tile">
               <span className="hm-orb" aria-hidden="true" />
               <b>In your browser</b>
-              <span>Talk to her out loud. About a minute, play money.</span>
+              <span className="hm-desc">Talk to her out loud. About a minute, play money.</span>
+              <i className="hm-cta">Start talking <span aria-hidden="true">→</span></i>
             </Link>
             <a href={WHATSAPP} className="hm-tile wa" target="_blank" rel="noopener noreferrer">
               <span className="hm-wa" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round"><path d="M4 20l1.4-4A8 8 0 1 1 8 18.6z" /></svg>
               </span>
               <b>On WhatsApp</b>
-              <span>Send her a message. She replies in text or a voice note.</span>
+              <span className="hm-desc">Send her a message. She replies in text or a voice note.</span>
+              <i className="hm-cta wa">Open WhatsApp <span aria-hidden="true">→</span></i>
             </a>
           </div>
           <p className="hm-honest">Early version. Payments run on a test network with play money.</p>

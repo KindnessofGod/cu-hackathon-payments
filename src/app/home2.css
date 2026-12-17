@@ -171,3 +171,15 @@
 .hm-shift:hover .hm-art { transform: scale(1.04); transition: transform .4s; }
 @media (prefers-reduced-motion: reduce) { .hm-art { animation: none; } }
 @media (max-width: 700px) { .hm-art { max-width: 300px; margin: 0 auto; width: 100%; } }
+
+/* Homepage: no global demo banner (the honest line sits at the bottom of the page) */
+body:has(.hx) > .banner { display: none; }
+
+/* "Talk to Sophie today" tiles: a clear button in each */
+.hm-tile .hm-desc { color: var(--mist); }
+.hm-tile.wa .hm-desc { color: var(--muted); }
+.hm-cta { align-self: flex-start; display: inline-flex; align-items: center; gap: 10px; margin-top: 6px; padding: 14px 24px; border-radius: 999px; background: var(--lime); color: var(--ink); font-style: normal; font-weight: 700; font-size: 1.05rem; box-shadow: 0 10px 24px -12px rgba(201,242,122,.8); transition: transform .15s, box-shadow .15s; }
+.hm-cta.wa { background: #25d366; color: #fff; box-shadow: 0 10px 24px -12px rgba(37,211,102,.8); }
+.hm-tile .hm-cta span { color: inherit; transition: transform .15s; }
+.hm-tile:hover .hm-cta { transform: translateY(-1px); box-shadow: 0 14px 28px -12px rgba(15,42,32,.5); }
+.hm-tile:hover .hm-cta span { transform: translateX(4px); }
