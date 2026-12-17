@@ -159,7 +159,7 @@ export default function DemoPage() {
     return () => window.removeEventListener("message", on);
   }, [setLead]);
 
-  async function start() {
+  async function start(scroll = true) {
     setBusy(true);
     setError("");
     try {
@@ -170,8 +170,9 @@ export default function DemoPage() {
       setFrame((f) => f + 1);
       setLeadState("seller");
       setHeard({});
-      setGuide(0);
-      studio.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+      // Opened on arrival: stay at the top (the guide would scroll the page); Start demo opens the guide.
+      setGuide(scroll ? 0 : null);
+      if (scroll) studio.current?.scrollIntoView({ behavior: "smooth", block: "start" });
     } catch (e) {
       setError(errorText(e).message);
     } finally {
@@ -185,7 +186,7 @@ export default function DemoPage() {
   useEffect(() => {
     if (!chosen || part !== "pay" || !session || session.demo || autoStarted.current) return;
     autoStarted.current = true;
-    void start();
+    void start(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [chosen, part, session]);
 
@@ -208,7 +209,12 @@ export default function DemoPage() {
       <main className="demo5">
         {chosen ? (
         <nav className="d5-switch" aria-label="Which demo">
-          <span>{part === "pay" ? "Personal: pay and get paid between two phones" : "Business: Sophie keeps your books"}</span>
+          {part === "pay" ? (
+            <div className="d5-go">
+              <h1>Pay a shop <em>by voice.</em></h1>
+              <button className="lime-btn" onClick={begin} disabled={busy}>{busy ? "Setting up…" : "Start demo"}</button>
+            </div>
+          ) : <span>Business: Sophie keeps your books</span>}
           <a href={part === "pay" ? "/demo?part=business" : "/demo?part=personal"}>Switch to {part === "pay" ? "Business" : "Personal"} <span aria-hidden="true">→</span></a>
         </nav>
         ) : (
