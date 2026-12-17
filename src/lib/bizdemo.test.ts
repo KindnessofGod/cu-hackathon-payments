@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseAmountMinor, parseUtterance, yesNo, seedShop, step, naira } from "./bizdemo";
+import { currencyFor, usd, parseAmountMinor, parseUtterance, yesNo, seedShop, step, naira } from "./bizdemo";
 
 describe("amounts are integer kobo", () => {
   it("reads k, commas, naira sign and thousand", () => {
@@ -52,5 +52,21 @@ describe("step: nothing is saved until yes", () => {
     expect(r.state.stock.rice).toBe(s.stock.rice - 2);
     const p = step(r.state, "what's my profit");
     expect(p.reply).toContain(naira(profit0 + 7_800_000));
+  });
+});
+
+describe("currency follows the visitor", () => {
+  it("picks by country", () => {
+    expect(currencyFor("US")).toEqual({ code: "USD", showUsd: false });
+    expect(currencyFor("NG")).toEqual({ code: "NGN", showUsd: false });
+    expect(currencyFor("GB")).toEqual({ code: "NGN", showUsd: true });
+    expect(currencyFor(null)).toEqual({ code: "NGN", showUsd: false });
+  });
+  it("converts with integers", () => expect(usd(7_800_000)).toBe("$52"));
+  it("dollar visitors speak dollars", () => {
+    const cur = currencyFor("US");
+    const r = step(seedShop(), "I sold 2 bags of rice for 52 dollars", cur);
+    expect(r.reply).toContain("$52");
+    expect(r.state.pending?.entry.amountMinor).toBe(7_800_000);
   });
 });

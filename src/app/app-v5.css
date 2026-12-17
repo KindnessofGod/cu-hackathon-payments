@@ -192,3 +192,5 @@ button.d5-opt:hover:not(:disabled) { filter: none; border-color: var(--ink); }
 .d5-card { padding: 1.6rem 1.7rem !important; justify-items: start; }
 .biz-chips button { background: rgba(255, 255, 255, 0.1) !important; color: #f2efe6 !important; border: 1px solid rgba(255, 255, 255, 0.25) !important; width: auto; }
 .biz-form input { background: #fbfaf5; color: #10201a; }
+.biz-usd { font-size: 0.5em; color: #7a8a82; font-weight: 400; }
+@media (max-width: 30rem) { .biz-form { flex-wrap: wrap; } .biz-form input { flex-basis: 100%; order: -1; } .biz-cols { grid-template-columns: 1fr; } .biz-kpis { grid-template-columns: 1fr 1fr; } }

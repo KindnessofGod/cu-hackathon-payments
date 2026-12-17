@@ -12,14 +12,28 @@ export function naira(minor: number): string {
   return `${minor < 0 ? "-" : ""}₦${n.toLocaleString("en-NG")}`;
 }
 
-export function parseAmountMinor(text: string): number | null {
+// Pretend demo rate: 1 US dollar = 1,500 naira (a fixed demo number, not a live rate). Integer maths only.
+export const DEMO_RATE = 1500;
+export type Cur = { code: "NGN" | "USD"; showUsd: boolean };
+export const NGN: Cur = { code: "NGN", showUsd: false };
+/** Pick the currency from the visitor's country code: US dollars, Nigeria naira only, anyone else naira plus a dollar figure. */
+export function currencyFor(country: string | null | undefined): Cur {
+  const c = (country ?? "").toUpperCase();
+  if (c === "US") return { code: "USD", showUsd: false };
+  if (c === "NG" || c === "") return NGN;
+  return { code: "NGN", showUsd: true };
+}
+export const usd = (minor: number) => `$${Math.round(minor / DEMO_RATE / 100).toLocaleString("en-US")}`;
+export const fmt = (minor: number, cur: Cur) => (cur.code === "USD" ? usd(minor) : naira(minor));
+
+export function parseAmountMinor(text: string, scale = 1): number | null {
   const m = text.toLowerCase().replace(/,/g, "").match(/(?:₦|n(?=\d))?\s*(\d+(?:\.\d+)?)\s*(k|thousand|m|million)?/);
   if (!m) return null;
   const mult = m[2] === "k" || m[2] === "thousand" ? 1000 : m[2] === "m" || m[2] === "million" ? 1_000_000 : 1;
   // integer arithmetic on the digits: no floats reach the result
   const [whole, frac = ""] = m[1].split(".");
   const kobo = (BigInt(whole) * BigInt(mult) * 100n) + (BigInt((frac + "00").slice(0, 2)) * BigInt(mult)) / 100n;
-  return Number(kobo);
+  return Number(kobo) * scale;
 }
 
 export type Parsed =
@@ -28,7 +42,7 @@ export type Parsed =
   | { kind: "profit" | "owed" | "stock" | "help" | "unknown" }
   | { kind: "stock"; item?: string };
 
-export function parseUtterance(raw: string): Parsed {
+export function parseUtterance(raw: string, scale = 1): Parsed {
   const t = raw.toLowerCase().trim();
   if (/\b(what can you do|help|what do you do|how do i)\b/.test(t)) return { kind: "help" };
   if (/\bprofit\b|\bhow (much )?(did|have) i (make|made)/.test(t)) return { kind: "profit" };
@@ -39,13 +53,13 @@ export function parseUtterance(raw: string): Parsed {
   }
   const sold = t.match(/\bsold\s+(\d+)?\s*(.+?)\s+(?:for|at)\s+(.+)$/);
   if (sold) {
-    const amountMinor = parseAmountMinor(sold[3]);
+    const amountMinor = parseAmountMinor(sold[3], scale);
     if (amountMinor) return { kind: "sale", qty: sold[1] ? Number(sold[1]) : 1, item: sold[2].trim(), amountMinor };
   }
   const spent = t.match(/\b(?:spent|paid|bought)\s+(.+?)\s+(?:on|for)\s+(.+)$/) ?? t.match(/\b(?:spent|paid)\s+(.+)$/);
   if (spent) {
-    const a = parseAmountMinor(spent[1]) ?? parseAmountMinor(spent[2] ?? "");
-    const item = (parseAmountMinor(spent[1]) !== null ? spent[2] : spent[1]) ?? "expense";
+    const a = parseAmountMinor(spent[1], scale) ?? parseAmountMinor(spent[2] ?? "", scale);
+    const item = (parseAmountMinor(spent[1], scale) !== null ? spent[2] : spent[1]) ?? "expense";
     if (a) return { kind: "expense", item: item.trim(), amountMinor: a };
   }
   return { kind: "unknown" };
@@ -79,7 +93,8 @@ export function seedShop(): Shop {
 
 export const profitOf = (s: Shop) => s.entries.reduce((a, e) => a + (e.kind === "sale" ? e.amountMinor : -e.amountMinor), 0);
 
-export function step(s: Shop, said: string): { state: Shop; reply: string } {
+export function step(s: Shop, said: string, cur: Cur = NGN): { state: Shop; reply: string } {
+  const naira = (x: number) => fmt(x, cur);
   if (s.pending) {
     const yn = yesNo(said);
     if (yn === "yes") {
@@ -92,7 +107,7 @@ export function step(s: Shop, said: string): { state: Shop; reply: string } {
     if (yn === "no") return { state: { ...s, pending: null }, reply: "Okay, I did not save it. Tell me again whenever you are ready." };
     return { state: s, reply: `Say yes to save it, or no to throw it away. ${s.pending.entry.label}, ${naira(s.pending.entry.amountMinor)}.` };
   }
-  const u = parseUtterance(said);
+  const u = parseUtterance(said, cur.code === "USD" ? DEMO_RATE : 1);
   switch (u.kind) {
     case "sale": {
       const stockItem = Object.keys(STOCK_WORDS).find((k) => u.item.includes(k));
@@ -119,6 +134,6 @@ export function step(s: Shop, said: string): { state: Shop; reply: string } {
     case "help":
       return { state: s, reply: "I keep your books. Tell me a sale or a cost and I write it down after you say yes. Ask me your profit, who owes you, or what stock is left." };
     default:
-      return { state: s, reply: "I did not catch that. Try: I sold 2 bags of rice for 78 thousand. Or ask: what is my profit?" };
+      return { state: s, reply: `I did not catch that. Try: I sold 2 bags of rice for ${cur.code === "USD" ? "50 dollars" : "78 thousand"}. Or ask: what is my profit?` };
   }
 }
