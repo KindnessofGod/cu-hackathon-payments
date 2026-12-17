@@ -64,7 +64,10 @@ export class HostedSpeechOutput {
         a.pause();
         void this.fallback.speak(fallbackText).then(resolve);
       };
-      const timer = setTimeout(giveUp, 4000);
+      // The natural voice takes about 3 to 4 seconds to start (measured on payalone.tech, 17 Dec). In the guided
+      // demo, wait for it rather than drop to the robotic browser voice; elsewhere keep the short wait.
+      const inDemo = typeof window !== "undefined" && speechHost(window) !== window;
+      const timer = setTimeout(giveUp, inDemo ? 12000 : 4000);
       a.addEventListener("playing", () => {
         started = true;
         clearTimeout(timer);
