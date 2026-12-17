@@ -6,7 +6,6 @@ import { api, errorText, type ApiError } from "@/lib/client";
 import { formatAmount, nairaOf, speakAmount, type Amount } from "@/lib/money";
 import { speechHost, tellDemo } from "@/lib/speechhost";
 import { answerSentence, askingSentence } from "@/lib/voice/sentences";
-import { CHIME_MS } from "@/lib/chime";
 import { BrowserSpeechOutput, HostedSpeechOutput } from "@/lib/speech";
 import { startAuthentication, startRegistration, WebAuthnAbortService } from "@simplewebauthn/browser";
 import { inNativeApp, nativeCreateKey, nativeSign } from "@/lib/native";
@@ -1265,7 +1264,7 @@ function Approve({
       if (demoAsked.current === request.id) return;
       demoAsked.current = request.id;
       void askByVoice();
-    }, CHIME_MS);
+    }, 0); // start fetching the voice at once: the chime plays while it loads
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready, request.id]);
@@ -1597,7 +1596,7 @@ function Approve({
     setBusy(true);
     setArmed(false);
     setMessage("Paying. Please wait.");
-    if (!quiet) say("Paying. Please wait.");
+    if (!quiet && !demoAlert(request)) say("Paying. Please wait."); // demo: no robotic voice between the natural ones
     try {
       const res = await api<{ request: RequestView; redirectUrl?: string }>(`/api/wallet/requests/${request.id}/approve`, { method: "POST", body: { proof } });
       if (res.redirectUrl) {
