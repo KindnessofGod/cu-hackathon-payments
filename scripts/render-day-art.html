@@ -1,67 +1,175 @@
-<!doctype html><html><body style="margin:0;background:transparent">
+<!doctype html><html><head><meta charset="utf-8"></head><body style="margin:0;background:transparent">
+<!-- Renders the four "A day with Sophie" card scenes to PNG (then saved as public/3d/day-*.webp).
+     Serve the repo root, open scripts/render-day-art.html?s=cash|book|sell|report, read the canvas. -->
 <script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
 <script type="module">
 import * as T from 'three';
 import { RoundedBoxGeometry as RB } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-const W=800,H=560;
-const r=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});
-r.setSize(W,H); r.setPixelRatio(1); r.toneMapping=T.ACESFilmicToneMapping; r.toneMappingExposure=1.05;
-r.shadowMap.enabled=true; r.shadowMap.type=T.PCFSoftShadowMap;
+
+const S = new URLSearchParams(location.search).get('s');
+const NIGHT = S === 'sell';
+const W = 1160, H = 940;
+const r = new T.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+r.setSize(W, H); r.setPixelRatio(1);
+r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = NIGHT ? 1.0 : 1.08;
+r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap;
 document.body.appendChild(r.domElement);
-const pm=new T.PMREMGenerator(r); const env=pm.fromScene(new RoomEnvironment(),0.04).texture;
-const scene=new T.Scene(); scene.environment=env; scene.environmentIntensity=0.55;
-const cam=new T.PerspectiveCamera(30,W/H,0.1,100); cam.position.set(0,3.6,11); cam.lookAt(0.1,1.3,0);
-const key=new T.DirectionalLight(0xffffff,2.2); key.position.set(4,8,5); key.castShadow=true; key.shadow.mapSize.set(2048,2048);
-key.shadow.camera.left=-6;key.shadow.camera.right=6;key.shadow.camera.top=6;key.shadow.camera.bottom=-6; key.shadow.radius=8; scene.add(key);
-scene.add(new T.HemisphereLight(0xffffff,0x88aa66,0.6));
-const ground=new T.Mesh(new T.PlaneGeometry(30,30),new T.ShadowMaterial({opacity:0.18})); ground.rotation.x=-Math.PI/2; ground.receiveShadow=true; scene.add(ground);
-const add=(g,m,p=[0,0,0],rot=[0,0,0],s=1)=>{const o=new T.Mesh(g,m);o.position.set(...p);o.rotation.set(...rot);o.scale.setScalar(s);o.castShadow=true;o.receiveShadow=true;scene.add(o);return o;};
-const phys=(c,o={})=>new T.MeshPhysicalMaterial({color:c,roughness:0.35,clearcoat:0.6,clearcoatRoughness:0.2,...o});
-// Sophie orb: glassy green
-const orbMat=new T.MeshPhysicalMaterial({color:0x1f9a58,roughness:0.12,clearcoat:1,clearcoatRoughness:0.05,sheen:1,sheenRoughness:0.3,sheenColor:new T.Color(0xc9f27a),emissive:0x0f7a40,emissiveIntensity:0.55,iridescence:0.4});
-const orb=(p,s=1)=>{const o=add(new T.SphereGeometry(0.62,96,96),orbMat,p,[0,0,0],s);const glow=new T.PointLight(0xc9f27a,6,4);glow.position.set(...p);scene.add(glow);return o;};
-const coinMat=phys(0xf2c14e,{metalness:0.85,roughness:0.25});
-const coin=(p,rot=[Math.PI/2,0,0])=>{const c=add(new T.CylinderGeometry(0.42,0.42,0.1,64),coinMat,p,rot);const n=add(new T.TorusGeometry(0.33,0.035,16,64),coinMat,[0,0.055,0]);n.rotation.x=Math.PI/2;c.add(n);n.position.set(0,0.055,0);return c;};
-const lime=0xc9f27a, forest=0x0f2a20, cream=0xf3ead2;
-const S=new URLSearchParams(location.search).get('s');
-if(S==='cash'){
-  const ph=add(new RB(1.5,2.9,0.18,6,0.16),phys(forest,{roughness:0.25}),[-0.4,1.55,0],[-0.12,0.35,0.06]);
-  const scr=add(new RB(1.3,2.6,0.02,4,0.12),new T.MeshStandardMaterial({color:0x163a2c,emissive:0x1f5a3c,emissiveIntensity:0.6}),[0,0,0.1]); ph.add(scr); scr.position.set(0,0,0.1);
-  for(let i=0;i<4;i++){const b=add(new RB(0.18,0.25+i*0.22,0.06,3,0.04),new T.MeshStandardMaterial({color:lime,emissive:lime,emissiveIntensity:0.8}),[0,0,0]);ph.add(b);b.position.set(-0.4+i*0.27,-0.2+(0.25+i*0.22)/2,0.13);}
-  for(let i=0;i<3;i++){const a=add(new T.TorusGeometry(0.45+i*0.32,0.05,16,64,Math.PI/2),new T.MeshStandardMaterial({color:lime,emissive:lime,emissiveIntensity:0.9}),[-0.4,3.15,0.2],[-0.12,0.35,Math.PI/4]);a.castShadow=false;}
-  orb([1.45,0.75,0.6]); coin([1.6,0.06,-0.6],[0,0,0]); coin([0.9,0.25,1.4],[0.3,0,0.9]);
+
+const env = new T.PMREMGenerator(r).fromScene(new RoomEnvironment(), 0.04).texture;
+const scene = new T.Scene(); scene.environment = env; scene.environmentIntensity = NIGHT ? 0.35 : 0.6;
+const cam = new T.PerspectiveCamera(28, W / H, 0.1, 100); cam.position.set(0, 4.6, 13.6); cam.lookAt(0, 1.55, 0);
+
+const key = new T.DirectionalLight(NIGHT ? 0xb8c8ff : 0xfff4e0, NIGHT ? 1.2 : 2.4);
+key.position.set(4, 9, 6); key.castShadow = true; key.shadow.mapSize.set(2048, 2048);
+Object.assign(key.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6 }); key.shadow.radius = 10; key.shadow.bias = -0.0004;
+scene.add(key);
+const rim = new T.DirectionalLight(0xc9f27a, NIGHT ? 1.6 : 0.9); rim.position.set(-5, 4, -6); scene.add(rim);
+scene.add(new T.HemisphereLight(0xffffff, NIGHT ? 0x0f2a20 : 0xb7d98a, NIGHT ? 0.35 : 0.55));
+
+const lime = 0xc9f27a, forest = 0x0f2a20, green = 0x1a7a50;
+const add = (g, m, p = [0, 0, 0], rot = [0, 0, 0], s = 1, parent = scene) => {
+  const o = new T.Mesh(g, m); o.position.set(...p); o.rotation.set(...rot);
+  typeof s === 'number' ? o.scale.setScalar(s) : o.scale.set(...s);
+  o.castShadow = true; o.receiveShadow = true; parent.add(o); return o;
+};
+const phys = (c, o = {}) => new T.MeshPhysicalMaterial({ color: c, roughness: 0.35, clearcoat: 0.7, clearcoatRoughness: 0.15, ...o });
+const glowMat = (c, i = 1.2) => new T.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: i, roughness: 0.4 });
+const canvasTex = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return t; };
+
+// Pedestal: a soft round stage the scene sits on.
+const ped = add(new T.CylinderGeometry(3.0, 3.1, 0.22, 128), phys(NIGHT ? 0x163a2c : 0xe4f3cc, { roughness: 0.6, clearcoat: 0.3 }), [0, -0.11, 0]);
+add(new T.TorusGeometry(3.02, 0.035, 16, 160), glowMat(lime, NIGHT ? 1.4 : 0.6), [0, 0.0, 0], [Math.PI / 2, 0, 0]).castShadow = false;
+const shadowCatch = new T.Mesh(new T.CircleGeometry(3.0, 96), new T.ShadowMaterial({ opacity: NIGHT ? 0.35 : 0.16 }));
+shadowCatch.rotation.x = -Math.PI / 2; shadowCatch.position.y = 0.002; shadowCatch.receiveShadow = true; scene.add(shadowCatch);
+
+// Sophie: the same glowing green orb as the hero, with a fresnel halo.
+const orbMat = new T.ShaderMaterial({
+  uniforms: {},
+  vertexShader: `varying vec3 vN; varying vec3 vV; varying vec3 vW;
+    void main(){ vec4 w = modelMatrix*vec4(position,1.); vW=w.xyz; vN=normalize(mat3(modelMatrix)*normal); vV=normalize(cameraPosition-w.xyz); gl_Position=projectionMatrix*viewMatrix*w; }`,
+  fragmentShader: `varying vec3 vN; varying vec3 vV; varying vec3 vW;
+    void main(){ vec3 n=normalize(vN); float f=pow(1.-max(dot(n,vV),0.),2.2);
+      vec3 deep=vec3(.03,.28,.15), mid=vec3(.12,.62,.34), mint=vec3(.55,.92,.62), limec=vec3(.79,.95,.48);
+      float up=n.y*.5+.5; vec3 c=mix(deep,mid,smoothstep(.0,.8,up)); c=mix(c,mint,smoothstep(.65,1.,up)*.6);
+      vec3 L=normalize(vec3(-.4,.8,.6)); vec3 h=normalize(L+vV); float sp=pow(max(dot(n,h),0.),90.)*1.4 + pow(max(dot(n,h),0.),12.)*.18;
+      c += limec*f*1.25 + vec3(1.)*sp;
+      gl_FragColor=vec4(c,1.);
+      #include <colorspace_fragment>
+    }`,
+});
+orbMat.toneMapped = false;
+const haloMat = new T.ShaderMaterial({
+  transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.BackSide,
+  vertexShader: `varying float vF; void main(){ vec4 w=modelMatrix*vec4(position,1.); vec3 n=normalize(mat3(modelMatrix)*normal); vec3 v=normalize(cameraPosition-w.xyz); vF=pow(max(dot(-n,v),0.),3.); gl_Position=projectionMatrix*viewMatrix*w; }`,
+  fragmentShader: `varying float vF; void main(){ gl_FragColor=vec4(vec3(.79,.95,.48)*vF*${NIGHT ? '0.7' : '0.3'}, vF); }`,
+});
+const orb = (p, s = 1) => {
+  const g = new T.Group(); g.position.set(...p); g.scale.setScalar(s); scene.add(g);
+  const o = add(new T.SphereGeometry(0.62, 128, 128), orbMat, [0, 0, 0], [0, 0, 0], 1, g); o.receiveShadow = false;
+  add(new T.SphereGeometry(0.95, 64, 64), haloMat, [0, 0, 0], [0, 0, 0], 1, g).castShadow = false;
+  const l = new T.PointLight(lime, NIGHT ? 4 : 4, 3.5, 2); g.add(l);
+  return g;
+};
+
+// Sparkles: four-point stars.
+const starShape = new T.Shape(); { const k = 0.22; starShape.moveTo(0, 1); starShape.quadraticCurveTo(k, k, 1, 0); starShape.quadraticCurveTo(k, -k, 0, -1); starShape.quadraticCurveTo(-k, -k, -1, 0); starShape.quadraticCurveTo(-k, k, 0, 1); }
+const starGeo = new T.ExtrudeGeometry(starShape, { depth: 0.12, bevelEnabled: true, bevelSize: 0.06, bevelThickness: 0.06, bevelSegments: 4 });
+starGeo.center();
+const spark = (p, s = 0.18, c = NIGHT ? lime : 0x3fbf6a) => { const m = add(starGeo, glowMat(c, NIGHT ? 1.6 : 0.9), p, [0, -0.3, 0], s); m.castShadow = false; return m; };
+
+// Coins with a raised Naira mark.
+const nairaTex = canvasTex(256, 256, (x, w) => { x.fillStyle = '#e8b84a'; x.fillRect(0, 0, w, w); x.fillStyle = '#b8862a'; x.font = 'bold 150px Georgia, serif'; x.strokeStyle = '#c9963a'; x.lineWidth = 8; x.beginPath(); x.arc(128, 128, 104, 0, 7); x.stroke(); x.translate(128, 128); x.rotate(-Math.PI / 2); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('₦', 0, 8); });
+const coinFace = phys(0xffffff, { map: nairaTex, metalness: 0.75, roughness: 0.28 });
+const coinEdge = phys(0xe0ae3e, { metalness: 0.9, roughness: 0.22 });
+const coin = (p, rot = [0, 0, 0]) => add(new T.CylinderGeometry(0.42, 0.42, 0.11, 72), [coinEdge, coinFace, coinFace], p, rot);
+
+if (S === 'cash') {
+  // Phone with a glowing data screen, signal waves above, coins paid out.
+  const ph = add(new RB(1.55, 3.0, 0.2, 8, 0.2), phys(0x0b1d16, { roughness: 0.2, clearcoat: 1 }), [-0.55, 1.62, 0.1], [-0.1, 0.38, 0.05]);
+  const screenTex = canvasTex(260, 520, (x, w, h) => {
+    const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#1f5a3c'); g.addColorStop(1, '#0f2a20'); x.fillStyle = g; x.fillRect(0, 0, w, h);
+    x.fillStyle = '#c9f27a'; [60, 100, 150, 210].forEach((bh, i) => { const bx = 42 + i * 48; x.beginPath(); x.roundRect(bx, 300 - bh, 32, bh, 8); x.fill(); });
+    x.fillStyle = '#ffffff'; x.font = '600 44px Arial'; x.textAlign = 'center'; x.fillText('₦2,000', w / 2, 380);
+    x.fillStyle = '#c9f27a'; x.font = '500 26px Arial'; x.fillText('MTN data ✓', w / 2, 422);
+  });
+  add(new T.PlaneGeometry(1.36, 2.78), new T.MeshStandardMaterial({ map: screenTex, emissive: 0xffffff, emissiveMap: screenTex, emissiveIntensity: 0.9 }), [0, 0, 0.105], [0, 0, 0], 1, ph).castShadow = false;
+  for (let i = 0; i < 3; i++) add(new T.TorusGeometry(0.32 + i * 0.27, 0.055, 20, 80, Math.PI / 2), glowMat(lime, 1.3 - i * 0.25), [-0.85, 3.45, 0.4], [-0.1, 0.38, Math.PI / 4]).castShadow = false;
+  orb([1.35, 1.25, 0.8], 0.95);
+  coin([1.45, 0.06, -0.55]); coin([1.5, 0.17, -0.55], [0, 0.5, 0]); coin([0.55, 0.38, 1.6], [1.15, 0.2, 0.5]);
+  spark([0.5, 2.9, 0.4], 0.2); spark([2.2, 2.1, 0.2], 0.14); spark([-2.0, 1.2, 0.6], 0.12);
 }
-if(S==='book'){
-  const sack=(p,ry)=>{const g=new RB(1.1,1.25,0.8,8,0.35);const m=add(g,phys(0xd9c08f,{roughness:0.9,clearcoat:0,sheen:0.6,sheenColor:new T.Color(0xfff2d0)}),p,[0,ry,0]);
-    const band=add(new RB(1.12,0.18,0.82,4,0.08),phys(0x1a7a50,{roughness:0.6}),[0,0,0]);m.add(band);band.position.set(0,0.15,0);return m;};
-  sack([-1.5,0.63,-0.3],0.3); sack([-0.45,0.63,-0.7],-0.2); sack([-1.0,1.88,-0.5],0.05);
-  const bk=add(new RB(2.0,0.12,1.4,4,0.05),phys(forest),[1.2,0.06,0.6],[0,-0.35,0]);
-  const pg=add(new RB(1.9,0.06,1.3,4,0.03),phys(0xfbfaf5,{roughness:0.9,clearcoat:0}),[0,0,0]);bk.add(pg);pg.position.set(0,0.09,0);
-  for(let i=0;i<4;i++){const l=add(new T.BoxGeometry(i==3?0.6:1.2,0.005,0.05),new T.MeshStandardMaterial({color:i==3?0x1a7a50:0x9fb3a8}),[0,0,0]);bk.add(l);l.position.set(-0.2+(i==3?-0.3:0),0.125,-0.4+i*0.25);}
-  orb([1.3,1.55,0.3],0.85); coin([2.3,0.06,-0.4],[0,0,0]);
+
+if (S === 'book') {
+  // Three rice sacks, an open ledger with a pen, Sophie writing.
+  const burlap = canvasTex(256, 256, (x, w) => {
+    x.fillStyle = '#d8bd86'; x.fillRect(0, 0, w, w);
+    for (let i = 0; i < w; i += 4) { x.fillStyle = i % 8 ? 'rgba(120,90,40,.10)' : 'rgba(255,255,255,.12)'; x.fillRect(i, 0, 2, w); x.fillRect(0, i, w, 2); }
+      });
+  const sackMat = phys(0xffffff, { map: burlap, roughness: 0.92, clearcoat: 0, sheen: 0.6, sheenColor: new T.Color(0xfff2d0) });
+  const labelTex = canvasTex(256, 128, (x, w, h) => { x.fillStyle = '#1a7a50'; x.beginPath(); x.roundRect(0, 0, w, h, 22); x.fill(); x.fillStyle = '#f5fbe6'; x.font = 'bold 64px Arial'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('RICE', w / 2, h / 2 + 4); });
+  const labelMat = new T.MeshStandardMaterial({ map: labelTex, transparent: true, roughness: 0.6 });
+  const sack = (p, ry, rz = 0) => {
+    const g = new T.Group(); g.position.set(...p); g.rotation.set(0, ry, rz); scene.add(g);
+    add(new RB(1.2, 1.35, 0.85, 8, 0.36), sackMat, [0, 0.675, 0], [0, 0, 0], 1, g);
+    add(new RB(0.5, 0.25, 0.35, 4, 0.1), sackMat, [0, 1.42, 0], [0, 0, 0], 1, g);
+    add(new T.TorusGeometry(0.2, 0.05, 12, 32), phys(0x1a7a50, { roughness: 0.6 }), [0, 1.36, 0], [Math.PI / 2, 0, 0], [1.4, 1, 1], g);
+    add(new T.PlaneGeometry(0.78, 0.39), labelMat, [0, 0.7, 0.43], [0, 0, 0], 1, g).castShadow = false;
+    return g;
+  };
+  sack([-1.75, 0, -0.55], 0.35); sack([-0.5, 0, -0.75], -0.2); sack([-1.15, 1.45, -0.62], 0.08, 0.04);
+  const pageTex = canvasTex(512, 360, (x, w, h) => {
+    x.fillStyle = '#fbfaf5'; x.fillRect(0, 0, w, h); x.strokeStyle = '#d7e2da'; x.lineWidth = 3;
+    for (let y = 60; y < h; y += 46) { x.beginPath(); x.moveTo(24, y); x.lineTo(w - 24, y); x.stroke(); }
+    x.fillStyle = '#10201a'; x.font = '28px Georgia'; x.fillText('Rice × 3', 40, 104); x.textAlign = 'right'; x.fillText('₦45,000', w - 40, 104);
+    x.fillStyle = '#1a7a50'; x.font = 'bold 28px Georgia'; x.textAlign = 'left'; x.fillText('Today', 40, 196); x.textAlign = 'right'; x.fillText('₦45,000', w - 40, 196);
+  });
+  const bk = new T.Group(); bk.position.set(1.25, 0, 0.75); bk.rotation.y = -0.3; scene.add(bk);
+  add(new RB(2.3, 0.14, 1.6, 4, 0.06), phys(forest), [0, 0.07, 0], [0, 0, 0], 1, bk);
+  add(new T.PlaneGeometry(2.15, 1.48), new T.MeshStandardMaterial({ map: pageTex, roughness: 0.9 }), [0, 0.146, 0], [-Math.PI / 2, 0, 0], 1, bk);
+  const pen = add(new T.CylinderGeometry(0.05, 0.05, 1.3, 24), phys(lime), [0.35, 0.22, 0.25], [0, 0, Math.PI / 2], 1, bk); pen.rotation.y = 0.6;
+  orb([1.55, 1.75, 0.2], 0.85);
+  spark([0.6, 2.6, 0.5], 0.18); spark([2.5, 1.2, 0.4], 0.13); spark([-2.6, 2.0, 0.2], 0.12);
 }
-if(S==='sell'){
-  scene.environment=env; key.intensity=1.0; key.color.set(0xbcd0ff);
-  // crescent moon
-  const moonC=document.createElement('canvas');
-  const mo=add(new T.SphereGeometry(0.7,64,64),new T.MeshStandardMaterial({color:0xfff6d8,emissive:0xfff2c0,emissiveIntensity:0.9}),[2.2,3.3,-2.2]);
-  const cut=add(new T.SphereGeometry(0.62,64,64),new T.MeshBasicMaterial({color:0x0f2a20,toneMapped:false}),[2.55,3.5,-1.7]);cut.castShadow=false;
-  for(let i=0;i<14;i++){const st=add(new T.SphereGeometry(0.03+Math.random()*0.03,8,8),new T.MeshBasicMaterial({color:0xfff6d8}),[-3.5+Math.random()*7,2.4+Math.random()*2.2,-3]);st.castShadow=false;}
-  // ankara fabric folds with pattern
-  const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');
-  const pal=[['#e4572e','#f3a712','#29335c'],['#1a7a50','#c9f27a','#f3a712'],['#7b2cbf','#f72585','#ffd60a']];
-  const tex=(k)=>{x.fillStyle=pal[k][2];x.fillRect(0,0,256,256);for(let i=0;i<8;i++)for(let j=0;j<8;j++){x.fillStyle=pal[k][(i+j)%2];x.beginPath();x.arc(i*32+16,j*32+16,11,0,7);x.fill();x.fillStyle=pal[k][2];x.beginPath();x.arc(i*32+16,j*32+16,4,0,7);x.fill();}const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(1.5,1.5);return t.clone();};
-  const texs=[0,1,2].map(k=>{tex(k);const t=new T.CanvasTexture(c.cloneNode());t.image.getContext('2d').drawImage(c,0,0);t.colorSpace=T.SRGBColorSpace;t.needsUpdate=true;return t;});
-  [0,1,2].forEach(k=>add(new RB(2.0,0.32,1.3,6,0.14),new T.MeshStandardMaterial({map:texs[k],roughness:0.75}),[-0.8,0.16+k*0.33,0],[0,0.2-k*0.12,0]));
-  orb([1.0,0.9,0.7]); coin([1.9,0.06,1.0],[0,0,0]); coin([2.0,0.16,1.0],[0,0.4,0]); coin([1.3,1.9,0.9],[1.2,0,0.4]);
-  
+
+if (S === 'sell') {
+  // Night: crescent moon and stars, folded ankara fabric, Sophie selling, money landing.
+  const moon = add(new T.SphereGeometry(0.62, 64, 64), new T.MeshStandardMaterial({ color: 0xfff6d8, emissive: 0xfff0c0, emissiveIntensity: 1.1 }), [2.0, 3.55, -1.6]); moon.castShadow = false;
+  const cut = add(new T.SphereGeometry(0.58, 64, 64), new T.MeshBasicMaterial({ color: forest, toneMapped: false }), [2.32, 3.72, -1.25]); cut.castShadow = false;
+  for (let i = 0; i < 18; i++) { const st = add(new T.SphereGeometry(0.025 + Math.random() * 0.03, 8, 8), new T.MeshBasicMaterial({ color: 0xfff6d8 }), [-3.6 + Math.random() * 7.2, 2.6 + Math.random() * 2.2, -3]); st.castShadow = false; }
+  const pal = [['#e4572e', '#f3a712', '#29335c'], ['#1a7a50', '#c9f27a', '#f3a712'], ['#c2185b', '#ffd60a', '#3a0ca3']];
+  pal.forEach((p, k) => {
+    const t = canvasTex(512, 512, (x, w) => {
+      x.fillStyle = p[2]; x.fillRect(0, 0, w, w);
+      for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) {
+        const cx = i * 64 + 32, cy = j * 64 + 32; x.fillStyle = p[(i + j) % 2];
+        x.beginPath(); for (let a = 0; a < 8; a++) { const ang = a * Math.PI / 4; const rr = a % 2 ? 14 : 28; x.lineTo(cx + Math.cos(ang) * rr, cy + Math.sin(ang) * rr); } x.fill();
+        x.fillStyle = p[2]; x.beginPath(); x.arc(cx, cy, 7, 0, 7); x.fill();
+      }
+    });
+    t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(0.8, 0.8);
+    add(new RB(2.2, 0.36, 1.45, 8, 0.17), new T.MeshPhysicalMaterial({ map: t, roughness: 0.75, sheen: 0.8, sheenColor: new T.Color(0xffffff), sheenRoughness: 0.5 }), [-0.95, 0.18 + k * 0.37, 0.1], [0, 0.25 - k * 0.14, 0]);
+  });
+  orb([1.15, 1.15, 0.8], 1.0);
+  coin([1.95, 0.06, -0.5]); coin([1.98, 0.17, -0.5], [0, 0.6, 0]); coin([1.93, 0.28, -0.5], [0, 1.1, 0]);
+  coin([0.85, 2.55, 0.9], [1.25, 0, 0.35]); coin([1.6, 3.15, 0.5], [1.0, 0.4, -0.3]);
+  spark([0.1, 2.0, 1.0], 0.16); spark([-2.4, 1.7, 0.6], 0.12);
 }
-if(S==='report'){
-  const hs=[0.9,1.3,1.1,2.4];
-  hs.forEach((h,i)=>add(new RB(0.6,h,0.6,4,0.1),phys(i==3?0x1a7a50:0xd4e9c9),[-1.6+i*0.85,h/2,0]));
-  orb([0.95,3.0,0],0.62);
-  [0,1,2,3].forEach(k=>coin([1.9,0.06+k*0.11,0.9],[0,k*0.3,0]));
+
+if (S === 'report') {
+  // Morning report: bars, yesterday tallest with Sophie on top, coin stack.
+  const hs = [0.95, 1.35, 1.15, 2.55];
+  const lightBar = phys(0xd8ecc8, { roughness: 0.3 });
+  const bigBar = new T.MeshPhysicalMaterial({ color: green, roughness: 0.15, clearcoat: 1, emissive: 0x0f5a34, emissiveIntensity: 0.25 });
+  hs.forEach((h, i) => add(new RB(0.72, h, 0.72, 6, 0.14), i === 3 ? bigBar : lightBar, [-1.75 + i * 0.98, h / 2, 0]));
+  orb([1.19, 3.25, 0], 0.68);
+  [0, 1, 2, 3, 4].forEach(k => coin([2.35, 0.06 + k * 0.115, 1.0], [0, k * 0.35, 0]));
+  coin([1.75, 0.06, 1.55], [0, 0.2, 0]);
+  const arr = new T.CatmullRomCurve3([new T.Vector3(-2.1, 1.35, 0.7), new T.Vector3(-1.0, 1.85, 0.7), new T.Vector3(0.0, 1.75, 0.7), new T.Vector3(0.75, 2.85, 0.7)]);
+  add(new T.TubeGeometry(arr, 64, 0.05, 12), glowMat(0x3fbf6a, 0.6)).castShadow = false;
+  const head = add(new T.ConeGeometry(0.14, 0.32, 24), glowMat(0x3fbf6a, 0.6), [0.82, 2.98, 0.7], [0, 0, -0.55]); head.castShadow = false;
+  spark([2.3, 2.6, 0.3], 0.18); spark([-2.4, 2.6, 0.2], 0.13);
 }
-r.render(scene,cam); window.done=true;
+
+r.render(scene, cam); window.done = true;
 </script></body></html>

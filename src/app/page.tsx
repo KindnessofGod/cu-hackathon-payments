@@ -77,7 +77,7 @@ export default function Home() {
                 <span className="hm-pin" aria-hidden="true" />
                 <div className="hm-when"><span className="pa-label">{s.time}</span><span className="hm-job">{s.job}</span></div>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img className="hm-art" src={`/3d/day-${s.art}.webp`} alt="" width={580} height={470} loading="lazy" decoding="async" />
+                <img className="hm-art" src={`/3d/day-${s.art}.webp`} alt="" width={640} height={640} loading="lazy" decoding="async" />
                 <p className="hm-say">{s.say}</p>
                 {s.note && <p className="hm-note">{s.note}</p>}
                 <p className="hm-res">
