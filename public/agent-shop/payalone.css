@@ -63,3 +63,17 @@ body { margin: 0; background: linear-gradient(180deg, #e8f1e3 0%, #f4f8f1 45%, #
 .paid-box.ok { background: #0e7a55; color: #fff; box-shadow: 0 0 0 4px #c6ef7a; }
 .paid-box.no { background: #fdecea; color: #7a1a12; border: 1px solid #e6b3ad; }
 .paid-tick { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: #c6ef7a; color: #0e3b2c; font-size: 1.5rem; font-weight: 800; }
+
+/* Full-screen "Payment received" (same look as the seller app). */
+.rcv { position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; background: #f6f3ec; color: #0d1f19; padding: 24px 20px calc(20px + env(safe-area-inset-bottom)); }
+.rcv[hidden] { display: none; }
+body.rcv-open { overflow: hidden; }
+.rcv-body { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.rcv-ring { width: 150px; height: 150px; border-radius: 50%; display: grid; place-items: center; background: #12895f; color: #fff; font-size: 72px; font-weight: 800; box-shadow: 0 0 0 16px rgba(18, 137, 95, .15), 0 0 0 34px rgba(18, 137, 95, .07); animation: rcv-pop .45s cubic-bezier(.2, 1.4, .4, 1); }
+@keyframes rcv-pop { from { transform: scale(.6); opacity: 0; } }
+.rcv-state { margin: 30px 0 0; font-size: 15px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; color: #12895f; }
+.rcv-amt { margin: 6px 0 0; font-size: clamp(48px, 14vw, 64px); font-weight: 800; letter-spacing: -1.5px; font-variant-numeric: tabular-nums; }
+.rcv-sub { margin: 6px 0 0; color: #4a5a53; font-size: 16px; }
+.rcv-note { margin: 20px 0 0; font-size: 14px; color: #4a5a53; background: #eef7dd; padding: 10px 14px; border-radius: 14px; }
+.rcv-btn { width: 100%; border: 0; border-radius: 18px; padding: 18px; font-size: 18px; font-weight: 800; background: #0d1f19; color: #fff; cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { .rcv-ring { animation: none; } }
