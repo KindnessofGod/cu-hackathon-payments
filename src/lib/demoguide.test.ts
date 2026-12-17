@@ -14,6 +14,11 @@ describe("demo guide", () => {
     expect(GUIDE[3].say("")).toContain("press Send payment request");
     for (const s of GUIDE) expect(s.say("1")).not.toMatch(/make payment|Ready to pay|press Enter/i);
   });
+  it("says the customer is visually impaired and how a shop finds them: QR code or pay code", () => {
+    expect(GUIDE[0].say("")).toMatch(/visually impaired/);
+    expect(GUIDE[2].say("1")).toMatch(/scans? the customer's QR code/);
+    expect(GUIDE[2].say("1")).toMatch(/types? in their pay code/);
+  });
   it("does not talk over the customer's own voice when the request arrives", () => {
     expect(GUIDE[4].speak).toBe(false);
   });

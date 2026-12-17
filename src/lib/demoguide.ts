@@ -11,7 +11,7 @@ export const GUIDE: GuideStep[] = [
   {
     side: null,
     title: "Welcome to the shop counter",
-    say: () => "On the left is Mama Chidi's shop and its AI cashier. On the right is the customer's Pay Alone. The customer is blind. They only listen, and approve it themselves.",
+    say: () => "On the left is Mama Chidi's shop and its AI cashier. On the right is the customer's Pay Alone. The customer is visually impaired. They only listen, and approve the payment themselves.",
     next: "Show me",
     speak: true,
     autoNext: true,
@@ -27,7 +27,7 @@ export const GUIDE: GuideStep[] = [
   {
     side: "seller",
     title: "Ask for the pay code",
-    say: (code) => `The customer's pay code is the big number on their Pay Alone: ${theCode(code)}. Type it in Customer's pay code, then press Send payment request.`,
+    say: (code) => `To find the customer, the shop owner either scans the customer's QR code or types in their pay code. Here, type it: ${theCode(code)}. Put it in Customer's pay code, then press Send payment request.`,
     next: "Next",
     speak: true,
     show: "#cust", // the element in the shop to scroll into view

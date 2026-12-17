@@ -203,3 +203,4 @@ button.d5-opt:hover:not(:disabled) { filter: none; border-color: var(--ink); }
 .d5-go h1 { font-family: var(--font-serif), Georgia, serif; font-weight: 400; font-size: clamp(2.2rem, 5vw, 3.6rem); line-height: 1; letter-spacing: -0.03em; margin: 0; color: #0d1f17; }
 .d5-go h1 em { color: #0f6b45; }
 .d5-switch:has(.d5-go) { padding-bottom: 1.4rem; }
+.d5-who { margin: 0.5rem 0 0; font-size: 1.05rem; color: #3d4a43; }
