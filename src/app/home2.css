@@ -5,7 +5,7 @@
 .hx-wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 clamp(20px, 4vw, 40px); }
 .hx-center { text-align: center; display: flex; flex-direction: column; align-items: center; }
 .hx-c { text-align: center; margin-left: auto; margin-right: auto; }
-.hx h1, .hx h2, .hx h3 { font-family: var(--font-sans), system-ui, sans-serif; font-weight: 600; letter-spacing: -.035em; }
+.hx-heroin h1, .hx-nav { font-family: var(--font-sans), system-ui, sans-serif; font-weight: 600; letter-spacing: -.035em; }
 
 /* nav */
 .hx-nav { position: sticky; top: 0; z-index: 20; background: rgba(251, 250, 246, .8); backdrop-filter: saturate(1.4) blur(12px); border-bottom: 1px solid var(--line); }
