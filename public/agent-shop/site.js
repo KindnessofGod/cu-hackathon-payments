@@ -83,8 +83,25 @@ document.getElementById("cust")?.addEventListener("submit", (e) => {
   chat.value = `Charge the customer with pay code ${r.customer.replace(" ", "")} for the basket.`;
   chat.dispatchEvent(new Event("input", { bubbles: true }));
   send.click();
-  note(`Sending a payment request to pay code ${r.customer}. A Pay Alone window will ask you to confirm.`);
+  note(`Sending a payment request to pay code ${r.customer}. Next, press Open Pay Alone Assistant to confirm.`);
   tell("sending");
+  revealConfirm();
 });
+// The cashier's reply holds an "Open Pay Alone Assistant" button further down the page. Bring it into
+// view and give it focus, so the seller sees the next step instead of thinking nothing happened.
+function revealConfirm() {
+  const started = Date.now();
+  const seen = new Set(document.querySelectorAll("#ns-msgs button"));
+  const timer = setInterval(() => {
+    const btn = [...document.querySelectorAll("#ns-msgs button")].find((b) => !seen.has(b) && /open pay alone/i.test(b.textContent || ""));
+    if (btn) {
+      clearInterval(timer);
+      btn.scrollIntoView({ behavior: "smooth", block: "center" });
+      btn.focus({ preventScroll: true });
+      btn.classList.add("pa-next");
+      say("Press Open Pay Alone Assistant to confirm the request.");
+    } else if (Date.now() - started > 45000) clearInterval(timer);
+  }, 400);
+}
 document.addEventListener("keydown", (e) => { if (e.key === "Enter" && document.activeElement === document.body) say("You can add items with the buttons, or ask the assistant. Press Tab to reach them."); });
 await Mount.start();
