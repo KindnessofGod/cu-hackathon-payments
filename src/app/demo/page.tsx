@@ -211,7 +211,10 @@ export default function DemoPage() {
         <nav className="d5-switch" aria-label="Which demo">
           {part === "pay" ? (
             <div className="d5-go">
-              <h1>Pay a shop <em>by voice.</em></h1>
+              <div>
+                <h1>Pay a shop <em>by voice.</em></h1>
+                <p className="d5-who">The customer here is visually impaired. They listen, and approve alone.</p>
+              </div>
               <button className="lime-btn" onClick={begin} disabled={busy}>{busy ? "Setting up…" : "Start demo"}</button>
             </div>
           ) : <span>Business: Sophie keeps your books</span>}
@@ -288,7 +291,7 @@ export default function DemoPage() {
               )}
               <div className="demo-stage" data-tab={tab} data-lead={lead}>
                 <div style={{ viewTransitionName: "pa-seller" } as React.CSSProperties} className={`demo-col seller-col${step?.side === "seller" ? " guide-focus" : step?.side ? " guide-dim" : ""}`}><span className="demo-label seller"><Icon name="shop" size={18} /> Seller</span><iframe key={`s${frame}${seller}`} className="demo-pane seller" title={seller === "agent" ? "Shop assistant (AI agent)" : "Seller app"} src={seller === "agent" ? "/agent-shop/index.html" : "/merchant"} allow="camera; autoplay" /></div>
-                <div style={{ viewTransitionName: "pa-customer" } as React.CSSProperties} className={`demo-col customer-col${step?.side === "customer" ? " guide-focus" : step?.side ? " guide-dim" : ""}`}><span className="demo-label customer"><Icon name="person" size={18} /> Customer</span><iframe key={`c${frame}`} className="demo-pane customer" title="Customer app" src="/wallet" allow="microphone; autoplay; publickey-credentials-get; publickey-credentials-create" /></div>
+                <div style={{ viewTransitionName: "pa-customer" } as React.CSSProperties} className={`demo-col customer-col${step?.side === "customer" ? " guide-focus" : step?.side ? " guide-dim" : ""}`}><span className="demo-label customer"><Icon name="person" size={18} /> Customer · visually impaired</span><iframe key={`c${frame}`} className="demo-pane customer" title="Customer app" src="/wallet" allow="microphone; autoplay; publickey-credentials-get; publickey-credentials-create" /></div>
               </div>
             </>
           )}
