@@ -147,7 +147,10 @@ export default function DemoPage() {
         if (idle.current) clearTimeout(idle.current);
         idle.current = setTimeout(() => setGuide((g) => (g === 1 ? 2 : g)), 6000);
       }
-      if (e.data.step === "arrived") setLead("customer");
+      if (e.data.step === "arrived") {
+        playChime(); // the request lands: a sound at once, then the customer's Pay Alone speaks
+        setLead("customer");
+      }
       if (typeof e.data.said === "string") {
         const said = e.data.said.slice(0, 400);
         if (e.data.step === "arrived" || e.data.step === "paid") setHeard((h) => ({ ...h, [e.data.step]: said }));

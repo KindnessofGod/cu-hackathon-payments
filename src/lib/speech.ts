@@ -50,7 +50,10 @@ export class HostedSpeechOutput {
   /** Resolves when the sentence has finished playing (or could not be played). */
   play(params: Record<string, string>, fallbackText: string): Promise<void> {
     this.stop();
-    const a = new Audio(`/api/voice/speak?${new URLSearchParams(params).toString()}`);
+    // Inside the guided demo, play from the page that holds the phones: that page already has the visitor's
+    // tap, so the browser lets the sound start at once instead of blocking it in this frame.
+    const host = (typeof window !== "undefined" ? speechHost(window) : undefined) as (Window & typeof globalThis) | undefined;
+    const a = new (host?.Audio ?? Audio)(`/api/voice/speak?${new URLSearchParams(params).toString()}`);
     this.audio = a;
     let started = false;
     let gaveUp = false;
