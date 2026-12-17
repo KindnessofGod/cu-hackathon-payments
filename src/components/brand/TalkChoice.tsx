@@ -10,7 +10,8 @@ export function TalkChoice() {
       <div className="jg-paths tc">
         <section className="jg-card voice" aria-labelledby="tc-personal">
           <Label className="green">Personal · about 1 minute</Label>
-          <h2 id="tc-personal">Pay and get paid</h2>
+          <h2 id="tc-personal">Talk to Sophie: <em>Personal</em></h2>
+          <p className="jg-say">Pay and get paid between two phones.</p>
           <Wave className="dark" />
           <ol className="jg-steps">
             <li>A shop asks you for money</li>
@@ -22,7 +23,7 @@ export function TalkChoice() {
 
         <section className="jg-card wa" aria-labelledby="tc-business">
           <Label className="lime">Business · about 1 minute</Label>
-          <h2 id="tc-business">Run your books</h2>
+          <h2 id="tc-business">Talk to Sophie: <em>Business</em></h2>
           <div className="jg-chat" aria-hidden="true">
             <span className="me">I sold 2 bags of rice for 78k</span>
             <span className="her">Written down. Ask me your profit anytime.</span>

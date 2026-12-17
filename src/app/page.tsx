@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { BrailleSophie, Fingerprint, Logo, Wave, mono } from "@/components/brand/Brand";
 import { SophieOrb } from "@/components/brand/SophieOrb";
-import { TalkChoice } from "@/components/brand/TalkChoice";
 
 const I = ({ n, c = "" }: { n: string; c?: string }) => (
   // eslint-disable-next-line @next/next/no-img-element
@@ -37,7 +36,7 @@ export default function Home() {
           </nav>
           <div className="hx-nav-cta">
             <Link href="/judges" className="hx-link">Judges</Link>
-            <a href="#where" className="hx-btn dark">Talk to Sophie</a>
+            <Link href="/judges" className="hx-btn dark">Talk to Sophie</Link>
           </div>
         </div>
       </header>
@@ -52,7 +51,7 @@ export default function Home() {
               <h1 id="h">Talk. Sophie handles <em>the money work.</em></h1>
               <p className="hx-lead">She pays your bills, keeps your books and answers your customers. By voice, in your language.</p>
               <div className="hx-ctas">
-                <a href="#where" className="hx-btn lime lg">Talk to Sophie</a>
+                <Link href="/judges" className="hx-btn lime lg">Talk to Sophie</Link>
                 <a href={WHATSAPP} className="hx-btn glass lg" target="_blank" rel="noopener noreferrer">Chat on WhatsApp</a>
               </div>
             </div>
@@ -140,8 +139,22 @@ export default function Home() {
         {/* 7. WHERE + FINAL */}
         <section className="hm-where" id="where" aria-labelledby="where-h">
           <h2 id="where-h" className="hm-h2 center">Talk to Sophie <em>today.</em></h2>
-          <p className="hm-sub center">Pick a demo. Play money, no sign-up.</p>
-          <TalkChoice />
+          <div className="hm-tiles">
+            <Link href="/judges" className="hm-tile">
+              <span className="hm-orb" aria-hidden="true" />
+              <b>In your browser</b>
+              <span className="hm-desc">Talk to her out loud. About a minute, play money.</span>
+              <i className="hm-cta">Start talking <span aria-hidden="true">→</span></i>
+            </Link>
+            <a href={WHATSAPP} className="hm-tile wa" target="_blank" rel="noopener noreferrer">
+              <span className="hm-wa" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round"><path d="M4 20l1.4-4A8 8 0 1 1 8 18.6z" /></svg>
+              </span>
+              <b>On WhatsApp</b>
+              <span className="hm-desc">Send her a message. She replies in text or a voice note.</span>
+              <i className="hm-cta wa">Open WhatsApp <span aria-hidden="true">→</span></i>
+            </a>
+          </div>
           <p className="hm-honest">Early version. Payments run on a test network with play money.</p>
         </section>
       </main>
