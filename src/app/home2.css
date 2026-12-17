@@ -161,3 +161,13 @@
   }
 }
 @keyframes hx-rise { from { opacity: 0; transform: translateY(28px) scale(.98); } to { opacity: 1; transform: none; } }
+
+/* Day cards: a 3D scene per moment */
+.hm-art { display: block; width: calc(100% + 20px); height: auto; margin: -6px -10px -4px; animation: hm-float 6s ease-in-out infinite; }
+.hm-shift:nth-child(2) .hm-art { animation-delay: -1.5s; }
+.hm-shift:nth-child(3) .hm-art { animation-delay: -3s; }
+.hm-shift:nth-child(4) .hm-art { animation-delay: -4.5s; }
+@keyframes hm-float { 50% { transform: translateY(-6px); } }
+.hm-shift:hover .hm-art { transform: scale(1.04); transition: transform .4s; }
+@media (prefers-reduced-motion: reduce) { .hm-art { animation: none; } }
+@media (max-width: 700px) { .hm-art { max-width: 300px; margin: 0 auto; width: 100%; } }

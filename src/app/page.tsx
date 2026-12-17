@@ -13,12 +13,12 @@ import "./home2.css";
 const WHATSAPP = "https://wa.me/2349161250204?text=Hi%20Sophie";
 const CONTACT = "mailto:kindness@ikangrowthenterprise.com.ng";
 
-type Shift = { time: string; job: string; say: string; done: string; amount?: string; note?: string; dark?: boolean; tag: string; tagKind: "live" | "pilot" | "soon" };
+type Shift = { time: string; art: string; job: string; say: string; done: string; amount?: string; note?: string; dark?: boolean; tag: string; tagKind: "live" | "pilot" | "soon" };
 const DAY: Shift[] = [
-  { time: "8:00 AM", job: "Cashier", say: "“Buy ₦2,000 MTN data.”", amount: "₦2,000", done: "bought", tag: "Try it now", tagKind: "live" },
-  { time: "2:00 PM", job: "Bookkeeper", say: "“I sold 3 bags of rice, ₦45,000.”", done: "Written down", tag: "Pilot", tagKind: "pilot" },
-  { time: "11:00 PM", job: "Salesperson", say: "Customer: “Is the ankara still available?”", note: "You’re asleep. Sophie answers.", amount: "₦12,000", done: "received", dark: true, tag: "Coming", tagKind: "soon" },
-  { time: "7:00 AM", job: "Report", say: "“How much did I make yesterday?”", amount: "₦62,500", done: "profit", tag: "Pilot", tagKind: "pilot" },
+  { time: "8:00 AM", art: "cash", job: "Cashier", say: "“Buy ₦2,000 MTN data.”", amount: "₦2,000", done: "bought", tag: "Try it now", tagKind: "live" },
+  { time: "2:00 PM", art: "book", job: "Bookkeeper", say: "“I sold 3 bags of rice, ₦45,000.”", done: "Written down", tag: "Pilot", tagKind: "pilot" },
+  { time: "11:00 PM", art: "sell", job: "Salesperson", say: "Customer: “Is the ankara still available?”", note: "You’re asleep. Sophie answers.", amount: "₦12,000", done: "received", dark: true, tag: "Coming", tagKind: "soon" },
+  { time: "7:00 AM", art: "report", job: "Report", say: "“How much did I make yesterday?”", amount: "₦62,500", done: "profit", tag: "Pilot", tagKind: "pilot" },
 ];
 
 export default function Home() {
@@ -76,6 +76,8 @@ export default function Home() {
               <li key={s.time} className={`hm-shift${s.dark ? " dark" : ""}`}>
                 <span className="hm-pin" aria-hidden="true" />
                 <div className="hm-when"><span className="pa-label">{s.time}</span><span className="hm-job">{s.job}</span></div>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img className="hm-art" src={`/3d/day-${s.art}.webp`} alt="" width={580} height={470} loading="lazy" decoding="async" />
                 <p className="hm-say">{s.say}</p>
                 {s.note && <p className="hm-note">{s.note}</p>}
                 <p className="hm-res">
