@@ -5,6 +5,7 @@ import { AppBar, Icon } from "@/components/ui";
 import { api, errorText, type ApiError } from "@/lib/client";
 import { formatAmount, nairaOf, speakAmount, type Amount } from "@/lib/money";
 import { speechHost, tellDemo } from "@/lib/speechhost";
+import { askingSentence, howtoSentence } from "@/lib/voice/sentences";
 import { BrowserSpeechOutput, HostedSpeechOutput } from "@/lib/speech";
 import { startAuthentication, startRegistration, WebAuthnAbortService } from "@simplewebauthn/browser";
 import { inNativeApp, nativeCreateKey, nativeSign } from "@/lib/native";
@@ -281,9 +282,10 @@ interface VoicePrefs {
 }
 
 function readPrefs(): VoicePrefs {
-  // Inside the guided demo (payalone.tech/demo) the app says exactly what is on screen, in the device's own
-  // voice: no live agent improvising, no listening. What you hear is what you see.
-  if (typeof window !== "undefined" && speechHost(window) !== window) return { on: true, natural: false, listen: false, auto: false, lang: "en" };
+  // Inside the guided demo (payalone.tech/demo) the app says exactly what is on screen: no live agent
+  // improvising, no listening. Its own natural voice (our fixed sentences), so the customer's Pay Alone
+  // sounds different from the shop's cashier. What you hear is what you see.
+  if (typeof window !== "undefined" && speechHost(window) !== window) return { on: true, natural: true, listen: false, auto: false, lang: "en" };
   try {
     const l = window.localStorage.getItem("lang") as Lang | null;
     return {
@@ -318,6 +320,12 @@ function requestSentence(r: RequestView): string {
 }
 
 /** The new-request alert: shown on screen and spoken word for word, so what you hear is what you see. */
+/** Guided demo only: the customer's own Pay Alone voice says these exact words (our fixed server sentences). */
+function demoAlert(r: RequestView): string | null {
+  if (typeof window === "undefined" || speechHost(window) === window || r.outgoing || !r.receiveAmount || !r.debitAmount) return null;
+  return `${askingSentence("en", { name: titleCase(r.merchantName), known: Boolean(r.knownPayee), receive: r.receiveAmount, debit: r.debitAmount })} ${howtoSentence("en", "button")}`;
+}
+
 function alertSentence(r: RequestView): string {
   return `New payment request. ${requestSentence({ ...r, merchantName: titleCase(r.merchantName) })} Tap anywhere to hear this request.`; // the same words as the button's own instruction
 }
@@ -756,6 +764,15 @@ export default function WalletPage() {
   useEffect(() => {
     if (pending && pending.debitAmount && spokenFor.current !== pending.id) {
       spokenFor.current = pending.id;
+      // Guided demo: the customer's own Pay Alone voice reads the request (the server's fixed sentence) and says
+      // how to approve. The guide shows these exact words. No PIN: one deliberate press, by the customer.
+      const demoWords = prefs.natural ? demoAlert(pending) : null;
+      if (demoWords && pending.receiveAmount && pending.debitAmount) {
+        const ask = askingSentence("en", { name: pending.merchantName, known: Boolean(pending.knownPayee), receive: pending.receiveAmount, debit: pending.debitAmount });
+        tellDemo(window, "arrived", demoWords);
+        void hosted.play({ what: "asking", id: pending.id, lang: "en" }, ask).then(() => hosted.play({ what: "howto", how: "button", lang: "en" }, howtoSentence("en", "button")));
+        return;
+      }
       tellDemo(window, "arrived", alertSentence(pending));
       if (pending.id === sentByVoice.current) return; // the customer asked for it by voice; the agent is already talking about it
       if (liveActive.current && liveFor.current === pending.id) return; // the agent is already talking about it
@@ -1641,7 +1658,7 @@ function Approve({
       {!request.outgoing && (
         <div className="req-alert" role="alert">
           <span className="req-dot" aria-hidden="true" />
-          <span><b>New payment request.</b> {alertSentence(request).replace(/^New payment request\. /, "")}</span>
+          <span><b>New payment request.</b> {demoAlert(request) ?? alertSentence(request).replace(/^New payment request\. /, "")}</span>
         </div>
       )}
       <button

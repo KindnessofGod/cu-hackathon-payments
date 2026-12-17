@@ -24,7 +24,7 @@ export async function GET(req: Request) {
     const what = q.get("what");
     if (what === "howto") {
       const how = q.get("how") as HowTo;
-      if (how !== "finger" && how !== "tapFinger" && how !== "tap") return new Response(null, { status: 400 });
+      if (how !== "finger" && how !== "tapFinger" && how !== "tap" && how !== "button") return new Response(null, { status: 400 });
       text = howtoSentence(lang, how);
     } else if (what === "left") {
       const cap = capSummary(customer.cap);
