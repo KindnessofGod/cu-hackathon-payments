@@ -151,3 +151,44 @@ button.d5-opt:hover:not(:disabled) { filter: none; border-color: var(--ink); }
 .demo5 .demo-pane { border: 0.6rem solid #000; border-radius: 2.6rem; box-shadow: 0 60px 90px -40px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(255, 255, 255, 0.12); height: 80vh; }
 @media (max-width: 860px) { .d5-live { display: none; } }
 @media (prefers-reduced-motion: reduce) { .d5-ghosts i { transform: none !important; } }
+
+/* ---------- /demo: judges choose one of two parts ---------- */
+.d5-pick { display: grid; gap: 1.2rem; padding: 2.2rem 0 1rem; }
+@media (min-width: 52rem) { .d5-pick { grid-template-columns: 1fr 1fr; } }
+.d5-pick h1 { grid-column: 1 / -1; font-family: var(--font-serif), Georgia, serif; font-weight: 400; font-size: clamp(2.6rem, 6vw, 4.6rem); line-height: 0.95; letter-spacing: -0.04em; margin: 0.6rem 0 0.4rem; }
+.d5-pick h1 em { color: #0e7a55; }
+.d5-card { display: grid; gap: 0.5rem; text-align: left; padding: 1.6rem 1.7rem; border-radius: 1.6rem; border: 2px solid rgba(15, 42, 32, 0.14); background: #fbfaf5; color: #10201a; cursor: pointer; font: inherit; transition: transform 0.2s, border-color 0.2s; }
+.d5-card:hover { transform: translateY(-3px); }
+.d5-card[aria-pressed="true"] { border-color: #1a7a50; background: #0f2a20; color: #f2efe6; }
+.d5-card .n { font-family: var(--font-mono), monospace; font-size: 0.8rem; opacity: 0.7; }
+.d5-card b { font-family: var(--font-serif), Georgia, serif; font-weight: 400; font-size: clamp(1.6rem, 3vw, 2.2rem); letter-spacing: -0.02em; }
+.d5-card span.s { font-size: 1.05rem; opacity: 0.8; }
+
+.biz { display: grid; gap: 1.4rem; padding: 1rem 0 2rem; }
+@media (min-width: 62rem) { .biz { grid-template-columns: 1.1fr 1fr; align-items: stretch; } }
+.biz-sophie { position: relative; display: grid; gap: 0.9rem; align-content: start; padding: 1.4rem; border-radius: 1.8rem; background: radial-gradient(120% 90% at 50% 0%, #163a2c, #07130e); color: #f2efe6; min-height: 32rem; }
+.biz-orb { width: min(16rem, 60%); aspect-ratio: 1; margin: 0 auto; filter: saturate(0.9); transition: transform 0.4s, filter 0.4s; }
+.biz-orb.live { transform: scale(1.08); filter: saturate(1.4) drop-shadow(0 0 40px #c9f27a66); }
+.biz-orb > div { width: 100%; height: 100%; }
+.biz-start { justify-self: center; font-size: 1.2rem; padding: 1rem 2.2rem; }
+.biz-log { display: grid; gap: 0.5rem; max-height: 16rem; overflow: auto; }
+.biz-line { margin: 0; padding: 0.7rem 1rem; border-radius: 1.1rem; max-width: 92%; line-height: 1.45; }
+.biz-line.sophie { background: rgba(255, 255, 255, 0.09); }
+.biz-line.you { background: #c9f27a; color: #10201a; justify-self: end; }
+.biz-pending { margin: 0; font-size: 0.95rem; color: #c9f27a; }
+.biz-chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.biz-form { display: flex; gap: 0.5rem; }
+.biz-form input { flex: 1; min-width: 0; }
+.biz-mic.on { background: #c9f27a; color: #10201a; }
+.biz-books { display: grid; gap: 1rem; align-content: start; padding: 1.6rem; border-radius: 1.8rem; background: #fbfaf5; color: #10201a; border: 1px solid rgba(15, 42, 32, 0.12); }
+.biz-big span, .biz-kpis span { display: block; font-size: 0.85rem; color: #4a5d54; }
+.biz-big b { font-family: var(--font-serif), Georgia, serif; font-weight: 400; font-size: clamp(2.6rem, 6vw, 4rem); letter-spacing: -0.03em; color: #0e7a55; }
+.biz-kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.8rem; }
+.biz-kpis b { font-size: 1.25rem; }
+.biz-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.biz-books ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.35rem; }
+.biz-books li { display: flex; justify-content: space-between; gap: 0.6rem; font-size: 0.95rem; border-bottom: 1px solid rgba(15, 42, 32, 0.08); padding-bottom: 0.3rem; }
+.biz-books li.expense b { color: #b3261e; }
+.d5-card { padding: 1.6rem 1.7rem !important; justify-items: start; }
+.biz-chips button { background: rgba(255, 255, 255, 0.1) !important; color: #f2efe6 !important; border: 1px solid rgba(255, 255, 255, 0.25) !important; width: auto; }
+.biz-form input { background: #fbfaf5; color: #10201a; }

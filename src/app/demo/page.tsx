@@ -3,6 +3,7 @@
 // no setup wall. Voice has three states: locked, your own ElevenLabs key, or approved judge access.
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AppBar, Icon } from "@/components/ui";
+import BusinessDemo from "@/components/BusinessDemo";
 import { api, errorText } from "@/lib/client";
 import { GUIDE, guideAfter, guideText, type GuideEvent, type Heard } from "@/lib/demoguide";
 import { CHIME_MS, playChime } from "@/lib/chime";
@@ -32,6 +33,9 @@ function saveJudge(v: { id: string; token: string } | null) {
 
 export default function DemoPage() {
   const [session, setSession] = useState<Session | null>(null);
+  // Judges pick one of two parts: send money between two phones, or run a business with Sophie.
+  const [part, setPart] = useState<"pay" | "biz">("pay");
+  useEffect(() => { if (new URLSearchParams(window.location.search).get("part") === "business") setPart("biz"); }, []);
   const [frame, setFrame] = useState(0); // changing this reloads both panes
   const [tab, setTab] = useState<"customer" | "seller">("seller");
   // The step-by-step guide shown after Start the demo (null = closed).
@@ -187,6 +191,17 @@ export default function DemoPage() {
     <>
       <AppBar />
       <main className="demo5">
+        <section className="d5-pick" aria-label="Choose what to try">
+          <h1>Try Pay Alone. <em>Two ways.</em></h1>
+          <button className="d5-card" aria-pressed={part === "pay"} onClick={() => setPart("pay")}>
+            <span className="n">01</span><b>Send money between two phones</b><span className="s">A shop asks. A customer hears it and approves it alone.</span>
+          </button>
+          <button className="d5-card" aria-pressed={part === "biz"} onClick={() => setPart("biz")}>
+            <span className="n">02</span><b>Run a business with Sophie</b><span className="s">Say a sale, hear your profit, see who owes you.</span>
+          </button>
+        </section>
+        {part === "biz" && <BusinessDemo />}
+        {part === "pay" && <>
         <header className="d5-hero">
           <div>
             <p className="kick">Simulated wallet · play money</p>
@@ -300,6 +315,7 @@ export default function DemoPage() {
             <button className="secondary" onClick={async () => { await api("/api/voice/byok", { method: "DELETE" }).catch(() => undefined); void refresh(); }}>Remove my key from this browser</button>
           )}
         </section>
+        </>}
       </main>
     </>
   );
