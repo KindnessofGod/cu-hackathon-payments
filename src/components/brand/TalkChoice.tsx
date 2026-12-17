@@ -18,7 +18,7 @@ export function TalkChoice() {
             <li>Sophie reads it out loud</li>
             <li>You say <b>“Pay”</b> or <b>“Refuse”</b></li>
           </ol>
-          <Link href="/demo" className="pa-btn dark">Try Personal <span aria-hidden="true">→</span></Link>
+          <Link href="/demo?part=personal" className="pa-btn dark">Try Personal <span aria-hidden="true">→</span></Link>
         </section>
 
         <section className="jg-card wa" aria-labelledby="tc-business">

@@ -194,3 +194,6 @@ button.d5-opt:hover:not(:disabled) { filter: none; border-color: var(--ink); }
 .biz-form input { background: #fbfaf5; color: #10201a; }
 .biz-usd { font-size: 0.5em; color: #7a8a82; font-weight: 400; }
 @media (max-width: 30rem) { .biz-form { flex-wrap: wrap; } .biz-form input { flex-basis: 100%; order: -1; } .biz-cols { grid-template-columns: 1fr; } .biz-kpis { grid-template-columns: 1fr 1fr; } }
+/* Arrived with a choice: one quiet line saying which demo this is, and a way to the other one. */
+.d5-switch { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.8rem; padding: 1.6rem 0 0.6rem; font-size: 1rem; color: #3d4a43; }
+.d5-switch a { color: #0f6b45; font-weight: 600; text-decoration: none; border-bottom: 1px solid currentColor; }
