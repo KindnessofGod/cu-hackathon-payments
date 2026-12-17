@@ -31,10 +31,13 @@ export function TalkChoice() {
           <Link href="/demo?part=business" className="pa-btn lime">Try Business <span aria-hidden="true">→</span></Link>
         </section>
       </div>
-      <p className="tc-wa">
-        Prefer WhatsApp?{" "}
-        <a href={WHATSAPP} target="_blank" rel="noopener noreferrer">Message Sophie <span aria-hidden="true">→</span></a>
-      </p>
+      <div className="tc-wa">
+        <span>Prefer WhatsApp?</span>
+        <a href={WHATSAPP} className="tc-wa-btn" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true"><path d="M4 20l1.4-4A8 8 0 1 1 8 18.6z" /></svg>
+          Chat with Sophie on WhatsApp <span aria-hidden="true">→</span>
+        </a>
+      </div>
     </>
   );
 }
