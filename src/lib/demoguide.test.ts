@@ -19,6 +19,10 @@ describe("demo guide", () => {
     expect(GUIDE[2].say("1")).toMatch(/scans? the customer's QR code/);
     expect(GUIDE[2].say("1")).toMatch(/types? in their pay code/);
   });
+  it("the customer's own Pay Alone voice asks them to press Approve payment: no PIN in the demo", () => {
+    expect(GUIDE[4].say("")).toContain("Approve payment");
+    expect(GUIDE[4].say("")).not.toMatch(/PIN/);
+  });
   it("does not talk over the customer's own voice when the request arrives", () => {
     expect(GUIDE[4].speak).toBe(false);
   });
