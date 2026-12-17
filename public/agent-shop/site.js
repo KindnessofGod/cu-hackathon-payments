@@ -76,32 +76,27 @@ document.getElementById("cust")?.addEventListener("submit", (e) => {
   render();
   if (!r.ok) { say("That is not a pay code. It has six digits, on the customer's Pay Alone card."); return; }
   if (App.page.getState().cart.length === 0) { say("Add an item first, then press Send payment request."); return; }
-  // One tap: the cashier agent asks Pay Alone's agent for the money, as if the seller had typed it.
-  const chat = document.getElementById("ns-input");
-  const send = document.getElementById("ns-send");
-  if (!chat || !send) { say("The cashier is still starting. Try again in a moment."); return; }
-  chat.value = `Charge the customer with pay code ${r.customer.replace(" ", "")} for the basket.`;
-  chat.dispatchEvent(new Event("input", { bubbles: true }));
-  send.click();
-  note(`Sending a payment request to pay code ${r.customer}. Next, press Open Pay Alone Assistant to confirm.`);
-  tell("sending");
-  revealConfirm();
+  // One tap: the request goes straight to the customer's Pay Alone. No chat step, no extra window.
+  void sendRequest();
 });
-// The cashier's reply holds an "Open Pay Alone Assistant" button further down the page. Bring it into
-// view and give it focus, so the seller sees the next step instead of thinking nothing happened.
-function revealConfirm() {
-  const started = Date.now();
-  const seen = new Set(document.querySelectorAll("#ns-msgs button"));
-  const timer = setInterval(() => {
-    const btn = [...document.querySelectorAll("#ns-msgs button")].find((b) => !seen.has(b) && /open pay alone/i.test(b.textContent || ""));
-    if (btn) {
-      clearInterval(timer);
-      btn.scrollIntoView({ behavior: "smooth", block: "center" });
-      btn.focus({ preventScroll: true });
-      btn.classList.add("pa-next");
-      say("Press Open Pay Alone Assistant to confirm the request.");
-    } else if (Date.now() - started > 45000) clearInterval(timer);
-  }, 400);
+async function sendRequest() {
+  const ask = App.page.paymentAsk();
+  if (!ask.ok) { say("Add an item and type the customer's pay code first."); return; }
+  const btn = document.querySelector("#cust button[type=submit], #cust button");
+  if (btn) btn.disabled = true;
+  note(`Sending the payment request to pay code ${App.page.getState().customer ?? ""}…`);
+  tell("sending");
+  try {
+    const { amountMinor, reference, payCode } = ask.ask;
+    const res = await fetch("/api/demo/shop-ask", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify({ amountMinor, reference, payCode: String(payCode).replace(/\s/g, "") }) });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) { say(data?.error?.message ?? "Pay Alone could not send the request. Try again."); return; }
+    note("Sent. The customer's Pay Alone is asking them to approve it now.");
+  } catch {
+    say("No connection. Check the internet and press Send payment request again.");
+  } finally {
+    if (btn) btn.disabled = false;
+  }
 }
 document.addEventListener("keydown", (e) => { if (e.key === "Enter" && document.activeElement === document.body) say("You can add items with the buttons, or ask the assistant. Press Tab to reach them."); });
 await Mount.start();
