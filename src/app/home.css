@@ -195,3 +195,30 @@
 .hm-day, .hm-talk, .hm-bank, .hm-eyes { margin: var(--inset); border-radius: clamp(22px, 3vw, 40px); overflow: hidden; }
 .hm-tiles { max-width: 56rem; }
 @media (max-width: 40rem) { .hm-bank { justify-content: stretch; } .hm-bank-art { justify-content: center; gap: 12px; padding-left: 12px; } .hm-orb.big { width: 96px; height: 96px; } }
+
+/* 17 Dec: one focal point in the hero (the headline); Sophie is a calm animated figure. */
+.hm-hero h1 { font-size: clamp(3rem, 6.2vw, 5.6rem); }
+@media (min-width: 60rem) { .hm-hero { min-height: 640px; grid-template-columns: 1.15fr .85fr; } }
+.sf { width: min(100%, 400px); margin: 0 auto; aspect-ratio: 360 / 440; border-radius: 36px; overflow: hidden; background: #dfe9d6; }
+.sf svg { display: block; width: 100%; height: 100%; }
+.sf-breathe { animation: sf-breathe 4.5s ease-in-out infinite; transform-origin: 180px 440px; }
+.sf-wave { transform-origin: 276px 392px; animation: sf-wave 6s ease-in-out infinite; }
+.sf-eyes { transform-origin: 180px 226px; animation: sf-blink 5s infinite; }
+@keyframes sf-breathe { 50% { transform: translateY(-5px); } }
+@keyframes sf-wave { 0%, 55%, 100% { transform: rotate(0); } 62%, 78% { transform: rotate(-14deg); } 70%, 86% { transform: rotate(10deg); } 92% { transform: rotate(0); } }
+@keyframes sf-blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(.1); } }
+
+.hm-does { list-style: none; padding: 0; margin: 3rem auto 0; max-width: var(--wide); display: grid; gap: 16px; }
+@media (min-width: 52rem) { .hm-does { grid-template-columns: repeat(3, 1fr); } }
+.hm-does li { background: var(--paper); border-radius: 28px; padding: 22px 22px 28px; text-align: center; box-shadow: 0 20px 40px -26px rgba(15, 42, 32, .5); }
+.hm-does h3 { font-size: clamp(1.7rem, 2.6vw, 2.1rem); line-height: 1.05; margin-top: 12px; }
+.hm-does p { margin: 8px auto 0; color: var(--muted); max-width: 22rem; }
+.wd-art { display: block; width: 100%; height: auto; border-radius: 18px; background: #eef3e6; }
+.wd-float { animation: wd-float 5s ease-in-out infinite; }
+.wd-float.b { animation-delay: -2.5s; }
+.wd-pop { transform-origin: 150px 84px; animation: wd-pop 4s ease-in-out infinite; }
+.wd-bars rect { transform-box: fill-box; transform-origin: bottom; animation: wd-grow 4s ease-in-out infinite; }
+@keyframes wd-float { 50% { transform: translateY(-5px); } }
+@keyframes wd-pop { 50% { transform: scale(1.08); } }
+@keyframes wd-grow { 50% { transform: scaleY(1.2); } }
+@media (prefers-reduced-motion: reduce) { .sf *, .wd-art * { animation: none !important; } }
