@@ -97,11 +97,9 @@ async function watchPaid(id) {
     if (!box) return;
     if (status === "received") {
       const a = v.received?.value ? v.received : v.requested;
-      const amount = a?.value ? `$${(Number(a.value) / 10 ** (a.assetScale ?? 2)).toFixed(2)}` : "";
-      box.className = "paid-box ok";
-      box.innerHTML = `<span class="paid-tick" aria-hidden="true">✓</span><span><b>Money received${amount ? `: ${amount}` : ""}.</b> The customer approved it on their Pay Alone. Play money, test network.</span>`;
-      say(`Money received${amount ? `, ${amount}` : ""}. The customer paid.`);
+      celebrate(a);
       tell("paid-seller");
+      return;
     } else {
       box.className = "paid-box no";
       box.innerHTML = `<span><b>Not paid.</b> ${v?.reason ?? "The customer did not pay this request."}</span>`;
@@ -111,6 +109,48 @@ async function watchPaid(id) {
     box.scrollIntoView({ behavior: "smooth", block: "center" });
     return;
   }
+}
+// Naira figure for a dollar amount on the test network, same rule as the seller app (CBN rate, 16 Nov,
+// rounded to the nearest 50 naira). Display only: the play money moves in dollars.
+function nairaOf(a) {
+  if (!a || a.assetCode !== "USD") return null;
+  const cents = (BigInt(a.value) * 100n) / 10n ** BigInt(a.assetScale ?? 2);
+  const n = ((cents * 135397n + 250000n) / 500000n) * 50n;
+  return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+}
+// Full screen "Payment received", like the seller app: green tick, the amount in naira, then New sale.
+function celebrate(a) {
+  const n = nairaOf(a);
+  const usd = a?.value ? `$${(Number(a.value) / 10 ** (a.assetScale ?? 2)).toFixed(2)}` : "";
+  const amount = n ? `₦${n}` : usd;
+  const time = new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  let el = document.getElementById("received");
+  if (!el) {
+    el = document.createElement("section");
+    el.id = "received";
+    el.className = "rcv";
+    el.setAttribute("role", "dialog");
+    el.setAttribute("aria-modal", "true");
+    el.setAttribute("aria-labelledby", "rcv-h");
+    document.body.appendChild(el);
+  }
+  el.innerHTML = `<div class="rcv-body"><div class="rcv-ring" aria-hidden="true">✓</div>
+    <p id="rcv-h" class="rcv-state">Payment received</p>
+    <p class="rcv-amt">${amount}</p>
+    <p class="rcv-sub">from the customer · ${time}${n && usd ? ` · ${usd} play money` : ""}</p>
+    <p class="rcv-note">Amount read from the shop's own wallet, not from the customer's phone.</p></div>
+    <button class="rcv-btn" type="button">New sale</button>`;
+  el.hidden = false;
+  document.body.classList.add("rcv-open");
+  el.querySelector(".rcv-btn").addEventListener("click", () => {
+    el.hidden = true;
+    document.body.classList.remove("rcv-open");
+    App.page.cart?.clear?.();
+    render();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }, { once: true });
+  el.querySelector(".rcv-btn").focus();
+  say(`Payment received. ${n ? `${n} naira` : usd}.`);
 }
 async function sendRequest() {
   const ask = App.page.paymentAsk();

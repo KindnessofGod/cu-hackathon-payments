@@ -600,6 +600,8 @@ input:focus, select:focus { border-color: var(--ink); box-shadow: 0 0 0 4px rgba
 .d5-start-top { margin-top: 1.4rem; font-size: 1.25rem; padding: 1rem 2.4rem; }
 ::view-transition-group(pa-seller), ::view-transition-group(pa-customer) { animation-duration: .7s; animation-timing-function: cubic-bezier(.2,.9,.3,1); }
 
-/* Approve is always on screen (17 Dec): the pay bar stays pinned to the bottom of the request sheet. */
-.takeover .approve.pay-sheet .pay-bar { position: sticky; bottom: 0.4rem; z-index: 2; flex: 0 0 auto; background: var(--brand); box-shadow: 0 10px 30px rgba(15, 59, 48, .35); }
-.pay-bar-title { display: block; font-size: 1.15rem; font-weight: 700; }
+/* Approve and Refuse buttons (17 Dec): a real button to approve, beside Refuse, always on screen. */
+.takeover .decide { flex: 0 0 auto; display: flex; gap: 0.7rem; padding: 0.8rem 1rem calc(0.8rem + env(safe-area-inset-bottom)); background: var(--paper); border-top: 1px solid var(--line); }
+.takeover .decide .approve-now { flex: 1 1 auto; display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem; min-height: 4rem; border: 0; border-radius: 999px; background: var(--brand); color: #fff; font-size: 1.3rem; font-weight: 700; box-shadow: 0 10px 24px rgba(15, 59, 48, .3); cursor: pointer; }
+.takeover .decide .approve-now:disabled { opacity: .6; }
+.takeover .decide .refuse { flex: 0 0 auto; min-height: 4rem; padding: 0 1.4rem; border-radius: 999px; border: 1.5px solid var(--line); border-top: 1.5px solid var(--line); }

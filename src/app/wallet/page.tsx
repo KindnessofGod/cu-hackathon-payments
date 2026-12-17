@@ -1432,7 +1432,7 @@ function Approve({
   }
 
   /** spoken: the customer already heard the request and said "pay". */
-  async function activate(spoken = false): Promise<string> {
+  async function activate(spoken = false, direct = false): Promise<string> {
     const quiet = liveOn.current; // the live agent does the talking
     if (busy || !ready) {
       if (!quiet) say(sentence);
@@ -1446,10 +1446,10 @@ function Approve({
       void live.approveAgain();
       return "";
     }
-    if (!spoken && quiet && !armedRef.current) return "";
+    if (!spoken && !direct && quiet && !armedRef.current) return "";
     // First tap with voice answers on: start talking. A tap while armed goes straight on.
     // If the voice is not available on this device (no microphone, voice service down), taps pay instead.
-    if (!spoken && !armed && voiceAnswers && !voiceDown.current) {
+    if (!spoken && !direct && !armed && voiceAnswers && !voiceDown.current) {
       if (prefs.natural && !liveBlocked ? await talk_() : await askByVoice().then(() => true, () => false)) return "";
       voiceDown.current = true;
       const text = needsFinger
@@ -1545,8 +1545,9 @@ function Approve({
         }
         return "waiting";
       }
-    } else if (!armed) {
+    } else if (!armed && !direct) {
       // No fingerprint: a voice "pay" or a first tap only arms; a physical tap pays.
+      // The Approve button (direct) is itself that deliberate press, so it pays at once.
       setArmed(true);
       if (spoken) {
         setMessage("Tap the screen to pay. To refuse, do nothing.");
@@ -1677,7 +1678,7 @@ function Approve({
           <span className="pay-knob">
             <Icon name={icon} size={26} />
           </span>
-          <span className="pay-bar-text"><b className="pay-bar-title">{armed ? (needsFinger ? "Pay with your fingerprint" : "Tap again to pay") : "Approve payment"}</b>{instruction}</span>
+          <span className="pay-bar-text">{instruction}</span>
         </span>
       </button>
       <div className="sr-only" role="status" aria-live="assertive">
@@ -1707,9 +1708,15 @@ function Approve({
           ))}
         </ol>
       </aside>
-      <button className="refuse" onClick={() => void refuse()} disabled={busy}>
-        Refuse this request
-      </button>
+      <div className="decide">
+        <button className="approve-now" onClick={() => void activate(false, true)} disabled={busy || !ready}>
+          <Icon name={needsFinger ? "finger" : "check"} size={26} />
+          {busy ? "Paying…" : needsFinger ? "Approve with fingerprint" : "Approve payment"}
+        </button>
+        <button className="refuse" onClick={() => void refuse()} disabled={busy}>
+          Refuse
+        </button>
+      </div>
     </div>
   );
 }
