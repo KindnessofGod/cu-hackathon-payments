@@ -35,7 +35,13 @@ export default function DemoPage() {
   const [session, setSession] = useState<Session | null>(null);
   // Judges pick one of two parts: send money between two phones, or run a business with Sophie.
   const [part, setPart] = useState<"pay" | "biz">("pay");
-  useEffect(() => { if (new URLSearchParams(window.location.search).get("part") === "business") setPart("biz"); }, []);
+  // Arriving from the Talk to Sophie page with a choice: skip the chooser and the explainer, go straight in.
+  const [chosen, setChosen] = useState(false);
+  useEffect(() => {
+    const p = new URLSearchParams(window.location.search).get("part");
+    if (p === "business") setPart("biz");
+    if (p === "business" || p === "personal") setChosen(true);
+  }, []);
   const [frame, setFrame] = useState(0); // changing this reloads both panes
   const [tab, setTab] = useState<"customer" | "seller">("seller");
   // The step-by-step guide shown after Start the demo (null = closed).
@@ -174,6 +180,15 @@ export default function DemoPage() {
   }
   // Start demo: the welcome sound plays at once (straight from the tap), the page glides to the two phones,
   // then the guide speaks when the sound has faded.
+  // Picked Personal on the Talk to Sophie page: open the two phones straight away, no Start button first.
+  const autoStarted = useRef(false);
+  useEffect(() => {
+    if (!chosen || part !== "pay" || !session || session.demo || autoStarted.current) return;
+    autoStarted.current = true;
+    void start();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [chosen, part, session]);
+
   function begin() {
     playChime();
     try { unlockSpeech(speechSynthesis); } catch { /* no speech */ }
@@ -191,6 +206,12 @@ export default function DemoPage() {
     <>
       <AppBar />
       <main className="demo5">
+        {chosen ? (
+        <nav className="d5-switch" aria-label="Which demo">
+          <span>{part === "pay" ? "Personal: pay and get paid between two phones" : "Business: Sophie keeps your books"}</span>
+          <a href={part === "pay" ? "/demo?part=business" : "/demo?part=personal"}>Switch to {part === "pay" ? "Business" : "Personal"} <span aria-hidden="true">→</span></a>
+        </nav>
+        ) : (
         <section className="d5-pick" aria-label="Choose what to try">
           <h1>Try Pay Alone. <em>Two ways.</em></h1>
           <button className="d5-card" aria-pressed={part === "pay"} onClick={() => setPart("pay")}>
@@ -200,9 +221,10 @@ export default function DemoPage() {
             <span className="n">02</span><b>Run a business with Sophie</b><span className="s">Say a sale, hear your profit, see who owes you.</span>
           </button>
         </section>
+        )}
         {part === "biz" && <BusinessDemo />}
         {part === "pay" && <>
-        <header className="d5-hero">
+        {!chosen && <header className="d5-hero">
           <div>
             <p className="kick">Simulated wallet · play money</p>
             <h1>Try it <em>on one device.</em></h1>
@@ -218,7 +240,7 @@ export default function DemoPage() {
             <li><span aria-hidden="true">02</span><b>Customer</b> Hear who is asking and how much. Approve it.</li>
             <li><span aria-hidden="true">03</span><b>Customer</b> Hear the receipt. The shop is paid in play money.</li>
           </ol>
-        </header>
+        </header>}
 
         {error && <p role="alert" className="status bad"><span>{error}</span></p>}
 

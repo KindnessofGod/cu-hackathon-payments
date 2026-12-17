@@ -18,7 +18,7 @@ export default function Judges() {
           </header>
           <div className="pa-hero-copy">
             <Label className="lime">For No Excuses judges</Label>
-            <h1 id="h">Talk to it.<br /><em>Yourself.</em></h1>
+            <h1 id="h">Talk to her.<br /><em>Yourself.</em></h1>
             <p className="pa-lead">Pick Personal or Business. No sign-up, play money.</p>
           </div>
         </section>

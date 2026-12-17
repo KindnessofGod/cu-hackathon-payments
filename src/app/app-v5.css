@@ -194,3 +194,8 @@ button.d5-opt:hover:not(:disabled) { filter: none; border-color: var(--ink); }
 .biz-form input { background: #fbfaf5; color: #10201a; }
 .biz-usd { font-size: 0.5em; color: #7a8a82; font-weight: 400; }
 @media (max-width: 30rem) { .biz-form { flex-wrap: wrap; } .biz-form input { flex-basis: 100%; order: -1; } .biz-cols { grid-template-columns: 1fr; } .biz-kpis { grid-template-columns: 1fr 1fr; } }
+/* Arrived with a choice: one quiet line saying which demo this is, and a way to the other one. */
+.d5-switch { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.8rem; padding: 1.6rem 0 0.6rem; font-size: 1rem; color: #3d4a43; }
+.d5-switch a { color: #0f6b45; font-weight: 600; text-decoration: none; border-bottom: 1px solid currentColor; }
+/* The simulated/demo label: a small quiet line at the very bottom, not a bar on top. */
+.banner.banner-foot { position: static; min-height: 0; display: block; background: transparent; border: 0; color: #6b7a70; font-size: 0.78rem; font-weight: 500; padding: 1.2rem 1rem 1.6rem; margin: 0; text-align: center; }

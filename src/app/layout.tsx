@@ -25,18 +25,19 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang="en" className={`${sans.variable} ${serif.variable}`}>
       <body className={isSimulated() ? "simulated" : undefined}>
-        {isSimulated() && (
-          <div className="banner" role="note">
-            SIMULATED: pretend wallet. No Open Payments calls are being made.
-          </div>
-        )}
-        {demo && (
-          <div className="banner" role="note">
-            SIMULATED DEMO: pretend wallet, play money. No real money moves.
-          </div>
-        )}
         <ReadAloud />
         {children}
+        {/* Honest label, kept small and at the bottom so it never sits on top of the page. */}
+        {isSimulated() && (
+          <p className="banner banner-foot" role="note">
+            Simulated: pretend wallet. No Open Payments calls are being made.
+          </p>
+        )}
+        {demo && (
+          <p className="banner banner-foot" role="note">
+            Demo: pretend wallet, play money. No real money moves.
+          </p>
+        )}
         <Analytics />
       </body>
     </html>
