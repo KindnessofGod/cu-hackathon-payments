@@ -21,6 +21,7 @@ describe("demo guide", () => {
   });
   it("the customer's own Pay Alone voice asks them to press Approve payment: no PIN in the demo", () => {
     expect(GUIDE[4].say("")).toContain("Approve payment");
+    expect(GUIDE[4].say("")).toMatch(/say pay/i); // or answer by voice
     expect(GUIDE[4].say("")).not.toMatch(/PIN/);
   });
   it("does not talk over the customer's own voice when the request arrives", () => {

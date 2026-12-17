@@ -5,7 +5,8 @@ import { AppBar, Icon } from "@/components/ui";
 import { api, errorText, type ApiError } from "@/lib/client";
 import { formatAmount, nairaOf, speakAmount, type Amount } from "@/lib/money";
 import { speechHost, tellDemo } from "@/lib/speechhost";
-import { askingSentence, howtoSentence } from "@/lib/voice/sentences";
+import { answerSentence, askingSentence } from "@/lib/voice/sentences";
+import { CHIME_MS } from "@/lib/chime";
 import { BrowserSpeechOutput, HostedSpeechOutput } from "@/lib/speech";
 import { startAuthentication, startRegistration, WebAuthnAbortService } from "@simplewebauthn/browser";
 import { inNativeApp, nativeCreateKey, nativeSign } from "@/lib/native";
@@ -323,7 +324,7 @@ function requestSentence(r: RequestView): string {
 /** Guided demo only: the customer's own Pay Alone voice says these exact words (our fixed server sentences). */
 function demoAlert(r: RequestView): string | null {
   if (typeof window === "undefined" || speechHost(window) === window || r.outgoing || !r.receiveAmount || !r.debitAmount) return null;
-  return `${askingSentence("en", { name: titleCase(r.merchantName), known: Boolean(r.knownPayee), receive: r.receiveAmount, debit: r.debitAmount })} ${howtoSentence("en", "button")}`;
+  return `${askingSentence("en", { name: titleCase(r.merchantName), known: Boolean(r.knownPayee), receive: r.receiveAmount, debit: r.debitAmount })} ${answerSentence("en")}`;
 }
 
 function alertSentence(r: RequestView): string {
@@ -767,10 +768,8 @@ export default function WalletPage() {
       // Guided demo: the customer's own Pay Alone voice reads the request (the server's fixed sentence) and says
       // how to approve. The guide shows these exact words. No PIN: one deliberate press, by the customer.
       const demoWords = prefs.natural ? demoAlert(pending) : null;
-      if (demoWords && pending.receiveAmount && pending.debitAmount) {
-        const ask = askingSentence("en", { name: pending.merchantName, known: Boolean(pending.knownPayee), receive: pending.receiveAmount, debit: pending.debitAmount });
-        tellDemo(window, "arrived", demoWords);
-        void hosted.play({ what: "asking", id: pending.id, lang: "en" }, ask).then(() => hosted.play({ what: "howto", how: "button", lang: "en" }, howtoSentence("en", "button")));
+      if (demoWords) {
+        tellDemo(window, "arrived", demoWords); // the approval screen itself speaks and listens (see Approve)
         return;
       }
       tellDemo(window, "arrived", alertSentence(pending));
@@ -1256,6 +1255,20 @@ function Approve({
   armedRef.current = armed;
   const ready = Boolean(request.challenge && request.debitAmount);
   const sentence = useMemo(() => requestSentence(request), [request]);
+  // Guided demo: as soon as the request is ready, after the arrival chime, Pay Alone reads it in its own voice
+  // and listens for "pay" or "no". The buttons work at the same time.
+  const demoAsked = useRef("");
+  const askStop = useRef(false);
+  useEffect(() => {
+    if (!ready || !prefs.natural || !demoAlert(request) || demoAsked.current === request.id) return;
+    const t = setTimeout(() => {
+      if (demoAsked.current === request.id) return;
+      demoAsked.current = request.id;
+      void askByVoice();
+    }, CHIME_MS);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready, request.id]);
   // Demo with no voice unlocked: no voice attempt, one tap pays. With the visitor's own key: the spoken read-back
   // and spoken answer (no live conversation, which needs judge access).
   const voiceAnswers = prefs.on && prefs.listen && canListen() && voiceMode !== "locked";
@@ -1407,7 +1420,9 @@ function Approve({
       let said: { intent: Intent; heard: string };
       try {
         said = await hear();
+        if (askStop.current) return; // a button was pressed meanwhile
       } catch {
+        if (askStop.current) return;
         setHearing("");
         const text = needsFinger
           ? "I could not use the microphone. Tap the screen, then rest your finger on the Home button to pay."
@@ -1420,7 +1435,9 @@ function Approve({
       setHearing("speaking");
       if (said.intent === "pay") {
         setHearing("");
-        await activate(true);
+        // Guided demo (play money): the customer's own spoken "pay" completes it. The real app still asks for
+        // the fingerprint or a tap after a spoken yes.
+        await activate(true, Boolean(demoAlert(request)));
         return;
       }
       if (said.intent === "refuse") {
@@ -1455,7 +1472,8 @@ function Approve({
       if (!quiet) say(sentence);
       return "not paid: the request is not ready yet. Ask the customer to wait a moment.";
     }
-    if (hearing) return "not paid: busy.";
+    if (hearing && !(direct && demoAlert(request))) return "not paid: busy.";
+    if (hearing) askStop.current = true; // guided demo: the Approve button wins over the listening voice
     // A tap during a live conversation only matters once the agent has asked for the fingerprint.
     // After a fingerprint that did not go through, a tap tries again, through the voice's own path.
     if (!spoken && quiet && !armedRef.current && retryByTap.current) {
@@ -1603,6 +1621,7 @@ function Approve({
   refuseRef.current = refuse;
 
   async function refuse() {
+    askStop.current = true;
     setBusy(true);
     try {
       const res = await api<{ request: RequestView }>(`/api/wallet/requests/${request.id}/decline`, { method: "POST" });
