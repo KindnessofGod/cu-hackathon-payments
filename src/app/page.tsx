@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { BrailleSophie, Fingerprint, Logo, Wave, mono } from "@/components/brand/Brand";
-import { BooksArt, ChatArt, PayArt, SophieFigure } from "@/components/brand/SophieArt";
+import { BooksArt, ChatArt, PayArt } from "@/components/brand/SophieArt";
+import { SophieLiquid } from "@/components/brand/SophieLiquid";
 import "./brand.css";
 import "./home.css";
 
@@ -36,7 +37,7 @@ export default function Home() {
             </div>
             <p className="hm-trust"><span aria-hidden="true">✓</span>She can’t move your money without your fingerprint.</p>
           </div>
-          <SophieFigure />
+          <SophieLiquid />
         </section>
 
         {/* 2. WHAT SHE DOES */}

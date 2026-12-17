@@ -222,3 +222,9 @@
 @keyframes wd-pop { 50% { transform: scale(1.08); } }
 @keyframes wd-grow { 50% { transform: scaleY(1.2); } }
 @media (prefers-reduced-motion: reduce) { .sf *, .wd-art * { animation: none !important; } }
+.sf { background: #e6eedf; }
+.sf-wave { transform-origin: 268px 360px; }
+.sf-pulse { transform-origin: 180px 150px; animation: sf-pulse 4.5s ease-in-out infinite; }
+@keyframes sf-pulse { 50% { transform: scale(1.06); opacity: .8; } }
+.sf.sl { background: radial-gradient(60% 50% at 50% 45%, rgba(63, 203, 141, .18), transparent 70%), #e9efe2; }
+.sf.sl canvas { display: block; width: 100% !important; height: 100% !important; }

@@ -1,48 +1,6 @@
 /* Sophie as a human-shaped figure (animated: breathes, blinks, waves) and the
    three "What she does" illustrations. Pure SVG, no images. Decorative. */
 
-export function SophieFigure() {
-  return (
-    <div className="sf" aria-hidden="true">
-      <svg viewBox="0 0 360 440" role="presentation" focusable="false">
-        <g className="sf-breathe">
-          {/* waving arm (behind torso edge) */}
-          <g className="sf-wave">
-            <line x1="276" y1="392" x2="304" y2="296" stroke="#0f2a20" strokeWidth="38" strokeLinecap="round" />
-            <circle cx="306" cy="272" r="21" fill="#8a5a3c" />
-          </g>
-          {/* hair behind head */}
-          <ellipse cx="180" cy="196" rx="76" ry="84" fill="#1b1410" />
-          {/* torso */}
-          <path d="M52 440 C52 366 100 332 180 328 C260 332 308 366 308 440 Z" fill="#0f2a20" />
-          <path d="M146 332 L180 372 L214 332 Z" fill="#c9f27a" />
-          {/* neck */}
-          <rect x="162" y="282" width="36" height="58" rx="14" fill="#774a30" />
-          {/* head */}
-          <ellipse cx="180" cy="222" rx="58" ry="68" fill="#8a5a3c" />
-          {/* fringe */}
-          <path d="M120 214 C118 150 160 128 192 130 C232 132 246 172 240 214 C226 178 206 166 180 166 C152 166 130 184 120 214 Z" fill="#1b1410" />
-          {/* ears and earrings */}
-          <circle cx="122" cy="236" r="4" fill="#c9f27a" />
-          <circle cx="238" cy="236" r="4" fill="#c9f27a" />
-          {/* face */}
-          <g className="sf-eyes">
-            <ellipse cx="160" cy="226" rx="5.5" ry="7" fill="#1b1410" />
-            <ellipse cx="200" cy="226" rx="5.5" ry="7" fill="#1b1410" />
-          </g>
-          <path d="M148 210 Q160 203 172 209 M188 209 Q200 203 212 210" stroke="#1b1410" strokeWidth="3.5" strokeLinecap="round" fill="none" />
-          <path d="M162 256 Q180 272 198 256" stroke="#5b2f1d" strokeWidth="4.5" strokeLinecap="round" fill="none" />
-          {/* lanyard and badge */}
-          <path d="M150 332 L180 400 L210 332" stroke="#c9f27a" strokeWidth="5" fill="none" strokeLinejoin="round" />
-          <rect x="152" y="392" width="56" height="46" rx="8" fill="#fbfaf5" />
-          <circle cx="180" cy="410" r="9" fill="#1a7a50" />
-          <rect x="164" y="425" width="32" height="4" rx="2" fill="#0f2a20" opacity=".5" />
-        </g>
-      </svg>
-    </div>
-  );
-}
-
 function Frame({ children }: { children: React.ReactNode }) {
   return (
     <svg viewBox="0 0 300 200" className="wd-art" role="presentation" focusable="false" aria-hidden="true">
