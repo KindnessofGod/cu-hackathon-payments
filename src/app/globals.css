@@ -599,3 +599,8 @@ input:focus, select:focus { border-color: var(--ink); box-shadow: 0 0 0 4px rgba
 .demo-stage[data-lead="customer"] .customer-col { order: -1; }
 .d5-start-top { margin-top: 1.4rem; font-size: 1.25rem; padding: 1rem 2.4rem; }
 ::view-transition-group(pa-seller), ::view-transition-group(pa-customer) { animation-duration: .7s; animation-timing-function: cubic-bezier(.2,.9,.3,1); }
+
+.quiet-actions { display: flex; gap: .75rem; margin: .75rem 0; }
+.quiet-actions button { flex: 1; min-height: 56px; font-size: 1.1rem; font-weight: 700; border-radius: 14px; border: 2px solid currentColor; background: transparent; color: inherit; }
+.quiet-actions .quiet-approve { background: #16a34a; border-color: #16a34a; color: #fff; }
+.quiet-actions button:focus-visible { outline: 3px solid #facc15; outline-offset: 2px; }
