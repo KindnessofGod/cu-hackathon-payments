@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { BrailleSophie, Fingerprint, Logo, Wave, mono } from "@/components/brand/Brand";
 import { SophieOrb } from "@/components/brand/SophieOrb";
+import { DayScene } from "@/components/brand/DayScene";
 
 const I = ({ n, c = "" }: { n: string; c?: string }) => (
   // eslint-disable-next-line @next/next/no-img-element
@@ -12,14 +13,6 @@ import "./home2.css";
 
 const WHATSAPP = "https://wa.me/2349161250204?text=Hi%20Sophie";
 const CONTACT = "mailto:kindness@ikangrowthenterprise.com.ng";
-
-type Shift = { time: string; job: string; say: string; done: string; amount?: string; note?: string; dark?: boolean; tag: string; tagKind: "live" | "pilot" | "soon" };
-const DAY: Shift[] = [
-  { time: "8:00 AM", job: "Cashier", say: "“Buy ₦2,000 MTN data.”", amount: "₦2,000", done: "bought", tag: "Try it now", tagKind: "live" },
-  { time: "2:00 PM", job: "Bookkeeper", say: "“I sold 3 bags of rice, ₦45,000.”", done: "Written down", tag: "Pilot", tagKind: "pilot" },
-  { time: "11:00 PM", job: "Salesperson", say: "Customer: “Is the ankara still available?”", note: "You’re asleep. Sophie answers.", amount: "₦12,000", done: "received", dark: true, tag: "Coming", tagKind: "soon" },
-  { time: "7:00 AM", job: "Report", say: "“How much did I make yesterday?”", amount: "₦62,500", done: "profit", tag: "Pilot", tagKind: "pilot" },
-];
 
 export default function Home() {
   return (
@@ -71,20 +64,7 @@ export default function Home() {
         <section className="hm-day" id="day" aria-labelledby="day-h">
           <p className="pa-label green center">A day with Sophie</p>
           <h2 id="day-h" className="hm-h2 center">She works <em>while you live.</em></h2>
-          <ol className="hm-shifts">
-            {DAY.map((s) => (
-              <li key={s.time} className={`hm-shift${s.dark ? " dark" : ""}`}>
-                <span className="hm-pin" aria-hidden="true" />
-                <div className="hm-when"><span className="pa-label">{s.time}</span><span className="hm-job">{s.job}</span></div>
-                <p className="hm-say">{s.say}</p>
-                {s.note && <p className="hm-note">{s.note}</p>}
-                <p className="hm-res">
-                  <span className="pa-tick" aria-hidden="true">✓</span>
-                  {s.amount && <b>{s.amount}</b>} {s.done}
-                </p>
-              </li>
-            ))}
-          </ol>
+          <DayScene />
         </section>
 
         {/* 3. ASK HER ANYTHING: the conversation */}
