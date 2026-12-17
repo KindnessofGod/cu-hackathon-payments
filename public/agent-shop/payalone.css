@@ -56,3 +56,10 @@ body { margin: 0; background: linear-gradient(180deg, #e8f1e3 0%, #f4f8f1 45%, #
 #ns-msgs button.pa-next { box-shadow: 0 0 0 4px #c6ef7a, 0 0 24px 4px rgba(198, 239, 122, .6); animation: pa-next-pulse 1.4s ease-in-out 3; }
 @keyframes pa-next-pulse { 50% { box-shadow: 0 0 0 8px #c6ef7a, 0 0 32px 8px rgba(198, 239, 122, .4); } }
 @media (prefers-reduced-motion: reduce) { #ns-msgs button.pa-next { animation: none; } }
+
+/* Seller sees the result of the request: green when the money arrives. */
+.paid-box { display: flex; gap: 14px; align-items: center; margin-top: 16px; padding: 18px 20px; border-radius: 20px; font-size: 1.1rem; line-height: 1.4; }
+.paid-box[hidden] { display: none; }
+.paid-box.ok { background: #0e7a55; color: #fff; box-shadow: 0 0 0 4px #c6ef7a; }
+.paid-box.no { background: #fdecea; color: #7a1a12; border: 1px solid #e6b3ad; }
+.paid-tick { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: #c6ef7a; color: #0e3b2c; font-size: 1.5rem; font-weight: 800; }

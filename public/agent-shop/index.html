@@ -35,6 +35,7 @@
         <input id="paycode" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="6 digits, on their Pay Alone card">
         <button type="submit">Send payment request</button>
         <p id="custline" role="status" aria-live="polite">Type the customer's pay code, then press Send payment request.</p>
+        <div id="paid" class="paid-box" role="status" aria-live="assertive" hidden></div>
       </form>
     </header>
     <main class="pa-card" id="assistant" aria-labelledby="assistant-heading">
