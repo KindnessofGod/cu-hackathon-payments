@@ -1677,7 +1677,7 @@ function Approve({
           <span className="pay-knob">
             <Icon name={icon} size={26} />
           </span>
-          <span className="pay-bar-text">{instruction}</span>
+          <span className="pay-bar-text"><b className="pay-bar-title">{armed ? (needsFinger ? "Pay with your fingerprint" : "Tap again to pay") : "Approve payment"}</b>{instruction}</span>
         </span>
       </button>
       <div className="sr-only" role="status" aria-live="assertive">

@@ -79,6 +79,39 @@ document.getElementById("cust")?.addEventListener("submit", (e) => {
   // One tap: the request goes straight to the customer's Pay Alone. No chat step, no extra window.
   void sendRequest();
 });
+// After the request is sent, keep checking it. When the customer pays, the shop sees it at once in green.
+async function watchPaid(id) {
+  const box = document.getElementById("paid");
+  if (box) { box.hidden = true; box.className = "paid-box"; }
+  const until = Date.now() + 5 * 60 * 1000;
+  while (Date.now() < until) {
+    await new Promise((r) => setTimeout(r, 1500));
+    let v;
+    try {
+      const res = await fetch(`/api/merchant/requests/${encodeURIComponent(id)}`, { credentials: "same-origin", cache: "no-store" });
+      if (!res.ok) continue;
+      v = await res.json();
+    } catch { continue; }
+    const status = v?.status;
+    if (status === "waiting") continue;
+    if (!box) return;
+    if (status === "received") {
+      const a = v.received?.value ? v.received : v.requested;
+      const amount = a?.value ? `$${(Number(a.value) / 10 ** (a.assetScale ?? 2)).toFixed(2)}` : "";
+      box.className = "paid-box ok";
+      box.innerHTML = `<span class="paid-tick" aria-hidden="true">✓</span><span><b>Money received${amount ? `: ${amount}` : ""}.</b> The customer approved it on their Pay Alone. Play money, test network.</span>`;
+      say(`Money received${amount ? `, ${amount}` : ""}. The customer paid.`);
+      tell("paid-seller");
+    } else {
+      box.className = "paid-box no";
+      box.innerHTML = `<span><b>Not paid.</b> ${v?.reason ?? "The customer did not pay this request."}</span>`;
+      say("Not paid. " + (v?.reason ?? ""));
+    }
+    box.hidden = false;
+    box.scrollIntoView({ behavior: "smooth", block: "center" });
+    return;
+  }
+}
 async function sendRequest() {
   const ask = App.page.paymentAsk();
   if (!ask.ok) { say("Add an item and type the customer's pay code first."); return; }
@@ -92,6 +125,7 @@ async function sendRequest() {
     const data = await res.json().catch(() => ({}));
     if (!res.ok) { say(data?.error?.message ?? "Pay Alone could not send the request. Try again."); return; }
     note("Sent. The customer's Pay Alone is asking them to approve it now.");
+    if (data.id) void watchPaid(data.id);
   } catch {
     say("No connection. Check the internet and press Send payment request again.");
   } finally {
