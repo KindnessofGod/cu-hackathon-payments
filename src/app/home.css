@@ -195,3 +195,14 @@
 .hm-day, .hm-talk, .hm-bank, .hm-eyes { margin: var(--inset); border-radius: clamp(22px, 3vw, 40px); overflow: hidden; }
 .hm-tiles { max-width: 56rem; }
 @media (max-width: 40rem) { .hm-bank { justify-content: stretch; } .hm-bank-art { justify-content: center; gap: 12px; padding-left: 12px; } .hm-orb.big { width: 96px; height: 96px; } }
+
+.hm-abil { background: var(--paper); padding: clamp(4rem, 9vw, 7rem) 24px; }
+.hm-abil .hm-sub { max-width: 40rem; margin-left: auto; margin-right: auto; }
+.hm-abil-grid { list-style: none; margin: 3rem auto 0; padding: 0; max-width: 72rem; display: grid; gap: 16px; }
+@media (min-width: 40rem) { .hm-abil-grid { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 64rem) { .hm-abil-grid { grid-template-columns: repeat(4, 1fr); } }
+.hm-abil-card { background: #fff; border-radius: 20px; padding: 24px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 10px 24px rgba(16, 32, 26, .08); }
+.hm-abil-card h3 { font-size: 1.25rem; line-height: 1.15; margin: 0; }
+.hm-abil-card p { margin: 0; color: var(--muted); flex: 1; }
+.hm-abil-card .hm-tag { align-self: flex-start; }
+.hm-abil .hm-honest { text-align: center; margin-top: 2rem; }

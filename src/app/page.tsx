@@ -21,6 +21,18 @@ const DAY: Shift[] = [
   { time: "7:00 AM", art: "report", job: "Report", say: "“How much did I make yesterday?”", amount: "₦62,500", done: "profit", tag: "Pilot", tagKind: "pilot" },
 ];
 
+type Ability = { title: string; body: string; tag: string; tagKind: "live" | "pilot" | "soon" };
+const ABILITIES: Ability[] = [
+  { title: "Collects your receipts", body: "Forward a bank or payment receipt to Sophie on WhatsApp, as a photo or a PDF. She reads it, writes it into your accounting, and it shows up on the website by itself.", tag: "Pilot", tagKind: "pilot" },
+  { title: "Issues receipts to your customers", body: "Say “make a receipt for Mama Chidi”. Sophie sends a receipt with your business name on it, as a PDF on WhatsApp or a page you can print.", tag: "Pilot", tagKind: "pilot" },
+  { title: "Talks, by voice note", body: "Send a voice note, get a voice note back. No typing, no forms. Made first for people who are blind.", tag: "Pilot", tagKind: "pilot" },
+  { title: "Speaks your language", body: "Sophie is multilingual. English, Yoruba and Hausa today, with more languages being added.", tag: "Pilot", tagKind: "pilot" },
+  { title: "Talks to your leads and closes deals", body: "A customer asks about your product at midnight. Sophie answers, agrees the price and takes the order for you.", tag: "Coming", tagKind: "soon" },
+  { title: "Business intelligence", body: "Profit, what you spend, who owes you, what is selling. Ask her in plain words and she tells you.", tag: "Pilot", tagKind: "pilot" },
+  { title: "Accounts ready for lenders and investors", body: "Clean accounts built from your real receipts and sales, in a pack you can hand to a bank or an investor.", tag: "Coming", tagKind: "soon" },
+  { title: "One account, everywhere", body: "WhatsApp and the website share one account for you. A mobile app is coming. What you send in one place appears in the others.", tag: "Pilot", tagKind: "pilot" },
+];
+
 export default function Home() {
   return (
     <div className={`pa hx hm ${mono.variable}`}>
@@ -31,6 +43,7 @@ export default function Home() {
           <Link href="/" className="hx-logo" aria-label="Pay Alone home"><Logo /></Link>
           <nav aria-label="Main">
             <a href="#day">What she does</a>
+            <a href="#abilities">Everything she does</a>
             <a href="#safety">Safety</a>
             <a href="#where">Where to find her</a>
           </nav>
@@ -87,6 +100,23 @@ export default function Home() {
               </li>
             ))}
           </ol>
+        </section>
+
+        {/* 2b. WHAT SOPHIE CAN DO */}
+        <section className="hm-abil" id="abilities" aria-labelledby="abil-h">
+          <p className="pa-label green center">Everything Sophie does</p>
+          <h2 id="abil-h" className="hm-h2 center">Not just <em>“I bought something.”</em></h2>
+          <p className="hm-sub center">Most accounting software is expensive and hard to use without sight. Sophie works from a WhatsApp message, a voice note or a forwarded receipt.</p>
+          <ul className="hm-abil-grid">
+            {ABILITIES.map((a) => (
+              <li key={a.title} className="hm-abil-card">
+                <h3>{a.title}</h3>
+                <p>{a.body}</p>
+                <span className={`hm-tag ${a.tagKind}`}>{a.tag}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="hm-honest">Pilot means it works today for early testers, with play money for payments. Coming means we are building it and it is not live yet.</p>
         </section>
 
         {/* 3. ASK HER ANYTHING: the conversation */}
