@@ -69,7 +69,7 @@ export const legal: Record<"privacy" | "terms" | "refunds" | "cookies" | "access
             "Payment and accounting records: at least five years, because financial records must be kept.",
             "Account details: while your account is open, then for as long as the law requires.",
             "Technical logs: up to 90 days unless needed for a fraud or security case.",
-            "Demo data uses pretend money and is deleted on request or when the demo is reset."
+            "Demo data is example data and is deleted on request or when the demo is reset."
           ]
         ]
       },
@@ -123,7 +123,7 @@ export const legal: Record<"privacy" | "terms" | "refunds" | "cookies" | "access
       {
         "h": "2. Pre-launch and demos",
         "b": [
-          "Pay Alone is pre-launch. Anything marked demo uses pretend money, and no real money moves. Demo balances, receipts and results are examples, not real transactions. Features may change or stop."
+          "Pay Alone has not launched yet. Pages marked demo are examples only. Demo balances, receipts and results are not real transactions. Features may change or stop."
         ]
       },
       {
@@ -157,7 +157,7 @@ export const legal: Record<"privacy" | "terms" | "refunds" | "cookies" | "access
       {
         "h": "7. Fees",
         "b": [
-          "Any fee is shown before you approve. Demo areas are free."
+          "Any fee is shown before you approve. Demo pages are free."
         ]
       },
       {
@@ -215,7 +215,7 @@ export const legal: Record<"privacy" | "terms" | "refunds" | "cookies" | "access
       {
         "h": "Demo areas",
         "b": [
-          "Demo areas use pretend money. There is nothing to refund."
+          "Demo pages are examples only, so there is nothing to refund."
         ]
       },
       {
@@ -385,7 +385,7 @@ export const legal: Record<"privacy" | "terms" | "refunds" | "cookies" | "access
       {
         "h": "Demo data",
         "b": [
-          "Pretend-money demo data is deleted on request or when the demo is reset."
+          "Demo data is deleted on request or when the demo is reset."
         ]
       },
       {
