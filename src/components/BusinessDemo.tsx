@@ -9,7 +9,7 @@ import { saySteady, unlockSpeech } from "@/lib/saysteady";
 
 type Line = { who: "sophie" | "you"; text: string };
 const TRY = (c: Cur) => [c.code === "USD" ? "I sold 2 bags of rice for 52 dollars" : "I sold 2 bags of rice for 78k", "What's my profit?", "Who owes me money?", "How much rice do I have left?", c.code === "USD" ? "I spent 3 dollars on transport" : "I spent 5k on transport"];
-const hello = (c: Cur) => `Hi, I am Sophie. I keep your books. I have already filled in a pretend shop for you. I have just heard a sale: 2 bags of rice for ${fmt(7_800_000, c)}. Say yes and I write it down. Then ask me your profit, who owes you, or what stock is left. You can talk to me, type, or tap a phrase.`;
+const hello = (c: Cur) => `Hi, I am Sophie. I do your accounting. I have already filled in a pretend shop for you. I have just heard a sale: 2 bags of rice for ${fmt(7_800_000, c)}. Say yes and I write it down. Then ask me your profit, who owes you, or what stock is left. You can talk to me, type, or tap a phrase.`;
 
 type Rec = { start(): void; stop(): void; onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null; onend: (() => void) | null; onerror: (() => void) | null; lang: string; interimResults: boolean; continuous: boolean; processLocally?: boolean };
 
@@ -119,7 +119,7 @@ export default function BusinessDemo() {
         )}
       </div>
 
-      <div className="biz-books" aria-label="Pretend books">
+      <div className="biz-books" aria-label="Pretend accounting">
         <p className="kick">Pretend shop · pretend numbers{cur.code === "USD" ? ` · shown in dollars at ${DEMO_RATE.toLocaleString("en-US")} naira to the dollar` : ""}</p>
         <div className="biz-big"><span>Profit this week</span><b>{naira(profitOf(shop))}{mark(profitOf(shop))}</b></div>
         <div className="biz-kpis">

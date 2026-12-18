@@ -220,7 +220,7 @@ export default function DemoPage() {
               </div>
               <button className="lime-btn" onClick={begin} disabled={busy}>{busy ? "Setting up…" : "Start demo"}</button>
             </div>
-          ) : <span>Business: Sophie keeps your books</span>}
+          ) : <span>Business: Sophie does your accounting</span>}
           <a href={part === "pay" ? "/demo?part=business" : "/demo?part=personal"}>Switch to {part === "pay" ? "Business" : "Personal"} <span aria-hidden="true">→</span></a>
         </nav>
         ) : (

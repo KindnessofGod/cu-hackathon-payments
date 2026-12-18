@@ -16,7 +16,7 @@ const CONTACT = "mailto:kindness@ikangrowthenterprise.com.ng";
 type Shift = { time: string; art: string; job: string; say: string; done: string; amount?: string; note?: string; dark?: boolean; tag: string; tagKind: "live" | "pilot" | "soon" };
 const DAY: Shift[] = [
   { time: "8:00 AM", art: "cash", job: "Cashier", say: "“Buy ₦2,000 MTN data.”", amount: "₦2,000", done: "bought", tag: "Try it now", tagKind: "live" },
-  { time: "2:00 PM", art: "book", job: "Bookkeeper", say: "“I sold 3 bags of rice, ₦45,000.”", done: "Written down", tag: "Pilot", tagKind: "pilot" },
+  { time: "2:00 PM", art: "book", job: "Accountant", say: "“I sold 3 bags of rice, ₦45,000.”", done: "Written down", tag: "Pilot", tagKind: "pilot" },
   { time: "11:00 PM", art: "sell", job: "Salesperson", say: "Customer: “Is the ankara still available?”", note: "You’re asleep. Sophie answers.", amount: "₦12,000", done: "received", dark: true, tag: "Coming", tagKind: "soon" },
   { time: "7:00 AM", art: "report", job: "Report", say: "“How much did I make yesterday?”", amount: "₦62,500", done: "profit", tag: "Pilot", tagKind: "pilot" },
 ];
@@ -49,7 +49,7 @@ export default function Home() {
             <div className="hx-wrap hx-center">
               <p className="hx-pill"><span className="hx-dot" aria-hidden="true" />Meet Sophie, your AI employee</p>
               <h1 id="h">Talk. Sophie handles <em>the money work.</em></h1>
-              <p className="hx-lead">She pays your bills, keeps your books and answers your customers. By voice, in your language.</p>
+              <p className="hx-lead">She pays your bills, does your accounting and answers your customers. By voice, in your language.</p>
               <div className="hx-ctas">
                 <Link href="/judges" className="hx-btn lime lg">Talk to Sophie</Link>
                 <a href={WHATSAPP} className="hx-btn glass lg" target="_blank" rel="noopener noreferrer">Chat on WhatsApp</a>
