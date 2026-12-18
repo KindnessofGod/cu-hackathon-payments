@@ -66,7 +66,7 @@ export function IdCard() {
     <figure
       className="idc"
       role="img"
-      aria-label="Sophie's staff ID card from Pay Alone. Job: AI employee for money: cashier, bookkeeper and salesperson. Works 24 hours a day. Boss: you. She can only move money with your fingerprint."
+      aria-label="Sophie's staff ID card from Pay Alone. Job: AI employee for money: cashier, accountant and salesperson. Works 24 hours a day. Boss: you. She can only move money with your fingerprint."
     >
       <span className="idc-strap" aria-hidden="true" />
       <span className="idc-clip" aria-hidden="true" />
@@ -89,7 +89,7 @@ export function IdCard() {
         </div>
         <p className="idc-name">Sophie</p>
         <p className="idc-role">AI Employee · Money</p>
-        <p className="idc-jobs"><span>Cashier</span><span>Bookkeeper</span><span>Salesperson</span></p>
+        <p className="idc-jobs"><span>Cashier</span><span>Accountant</span><span>Salesperson</span></p>
         <div className="idc-sign">
           <span>Boss</span><b>You</b>
         </div>

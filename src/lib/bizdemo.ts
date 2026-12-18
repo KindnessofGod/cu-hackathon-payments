@@ -1,4 +1,4 @@
-// "Run your business" demo: Sophie's bookkeeping, PRETEND data only, all in the browser.
+// "Run your business" demo: Sophie's accounting, PRETEND data only, all in the browser.
 // No network, no real books. Reads and writes nothing outside this page's memory.
 // Money is integer kobo. Nothing is saved until the owner says yes.
 
@@ -132,7 +132,7 @@ export function step(s: Shop, said: string, cur: Cur = NGN): { state: Shop; repl
       return { state: s, reply: `You have ${Object.entries(s.stock).map(([k, v]) => `${v} bags of ${k}`).join(", ")}.` };
     }
     case "help":
-      return { state: s, reply: "I keep your books. Tell me a sale or a cost and I write it down after you say yes. Ask me your profit, who owes you, or what stock is left." };
+      return { state: s, reply: "I do your accounting. Tell me a sale or a cost and I write it down after you say yes. Ask me your profit, who owes you, or what stock is left." };
     default:
       return { state: s, reply: `I did not catch that. Try: I sold 2 bags of rice for ${cur.code === "USD" ? "50 dollars" : "78 thousand"}. Or ask: what is my profit?` };
   }
