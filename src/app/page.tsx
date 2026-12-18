@@ -21,16 +21,16 @@ const DAY: Shift[] = [
   { time: "7:00 AM", art: "report", job: "Report", say: "“How much did I make yesterday?”", amount: "₦62,500", done: "profit", tag: "Pilot", tagKind: "pilot" },
 ];
 
-type Ability = { title: string; body: string; tag: string; tagKind: "live" | "pilot" | "soon" };
+type Ability = { title: string; line: string; img: string; tag: string; tagKind: "live" | "pilot" | "soon" };
 const ABILITIES: Ability[] = [
-  { title: "Collects your receipts", body: "Forward a bank or payment receipt to Sophie on WhatsApp, as a photo or a PDF. She reads it, writes it into your accounting, and it shows up on the website by itself.", tag: "Pilot", tagKind: "pilot" },
-  { title: "Issues receipts to your customers", body: "Say “make a receipt for Mama Chidi”. Sophie sends a receipt with your business name on it, as a PDF on WhatsApp or a page you can print.", tag: "Pilot", tagKind: "pilot" },
-  { title: "Talks, by voice note", body: "Send a voice note, get a voice note back. No typing, no forms. Made first for people who are blind.", tag: "Pilot", tagKind: "pilot" },
-  { title: "Speaks your language", body: "Sophie is multilingual. English, Yoruba and Hausa today, with more languages being added.", tag: "Pilot", tagKind: "pilot" },
-  { title: "Talks to your leads and closes deals", body: "A customer asks about your product at midnight. Sophie answers, agrees the price and takes the order for you.", tag: "Coming", tagKind: "soon" },
-  { title: "Business intelligence", body: "Profit, what you spend, who owes you, what is selling. Ask her in plain words and she tells you.", tag: "Pilot", tagKind: "pilot" },
-  { title: "Accounts ready for lenders and investors", body: "Clean accounts built from your real receipts and sales, in a pack you can hand to a bank or an investor.", tag: "Coming", tagKind: "soon" },
-  { title: "One account, everywhere", body: "WhatsApp and the website share one account for you. A mobile app is coming. What you send in one place appears in the others.", tag: "Pilot", tagKind: "pilot" },
+  { title: "Collects receipts", line: "Forward it. It’s in your accounts.", img: "/3d/ledger.png", tag: "Pilot", tagKind: "pilot" },
+  { title: "Issues receipts", line: "Say the name. Receipt sent.", img: "/3d/coin.png", tag: "Pilot", tagKind: "pilot" },
+  { title: "Voice notes", line: "You talk. She talks back.", img: "/3d/speech_balloon.png", tag: "Pilot", tagKind: "pilot" },
+  { title: "Your language", line: "English, Yoruba, Hausa.", img: "/3d/sparkles.png", tag: "Pilot", tagKind: "pilot" },
+  { title: "Closes deals", line: "Answers your leads at midnight.", img: "/3d/day-sell.webp", tag: "Coming", tagKind: "soon" },
+  { title: "Business insight", line: "Ask: how did I do?", img: "/3d/day-report.webp", tag: "Pilot", tagKind: "pilot" },
+  { title: "Lender-ready", line: "Accounts a bank can read.", img: "/3d/day-book.webp", tag: "Coming", tagKind: "soon" },
+  { title: "One account", line: "WhatsApp and website. One you.", img: "/3d/mobile_phone.png", tag: "Pilot", tagKind: "pilot" },
 ];
 
 export default function Home() {
@@ -104,19 +104,26 @@ export default function Home() {
 
         {/* 2b. WHAT SOPHIE CAN DO */}
         <section className="hm-abil" id="abilities" aria-labelledby="abil-h">
-          <p className="pa-label green center">Everything Sophie does</p>
-          <h2 id="abil-h" className="hm-h2 center">Not just <em>“I bought something.”</em></h2>
-          <p className="hm-sub center">Most accounting software is expensive and hard to use without sight. Sophie works from a WhatsApp message, a voice note or a forwarded receipt.</p>
+          <h2 id="abil-h" className="hm-h2 center">Forward a receipt. <em>It’s on your website.</em></h2>
+          <div className="hm-flow" role="img" aria-label="A receipt photo is forwarded to Sophie on WhatsApp, and appears in your accounting on the website.">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <figure><img src="/3d/mobile_phone.png" alt="" width={320} height={320} loading="lazy" /><figcaption>Forward to Sophie</figcaption></figure>
+            <span className="hm-flow-arrow" aria-hidden="true">→</span>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <figure><img src="/3d/ledger.png" alt="" width={320} height={320} loading="lazy" /><figcaption>Appears in your accounts</figcaption></figure>
+          </div>
           <ul className="hm-abil-grid">
             {ABILITIES.map((a) => (
               <li key={a.title} className="hm-abil-card">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={a.img} alt="" width={240} height={240} loading="lazy" decoding="async" />
                 <h3>{a.title}</h3>
-                <p>{a.body}</p>
+                <p>{a.line}</p>
                 <span className={`hm-tag ${a.tagKind}`}>{a.tag}</span>
               </li>
             ))}
           </ul>
-          <p className="hm-honest">Pilot means it works today for early testers, with play money for payments. Coming means we are building it and it is not live yet.</p>
+          <p className="hm-honest">Pilot: works today for early testers. Coming: not live yet.</p>
         </section>
 
         {/* 3. ASK HER ANYTHING: the conversation */}
