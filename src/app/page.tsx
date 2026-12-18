@@ -21,18 +21,6 @@ const DAY: Shift[] = [
   { time: "7:00 AM", art: "report", job: "Report", say: "“How much did I make yesterday?”", amount: "₦62,500", done: "profit", tag: "Pilot", tagKind: "pilot" },
 ];
 
-type Ability = { title: string; line: string; img: string; tag: string; tagKind: "live" | "pilot" | "soon" };
-const ABILITIES: Ability[] = [
-  { title: "Collects receipts", line: "Forward it. It’s in your accounts.", img: "/3d/ledger.png", tag: "Pilot", tagKind: "pilot" },
-  { title: "Issues receipts", line: "Say the name. Receipt sent.", img: "/3d/coin.png", tag: "Pilot", tagKind: "pilot" },
-  { title: "Voice notes", line: "You talk. She talks back.", img: "/3d/speech_balloon.png", tag: "Pilot", tagKind: "pilot" },
-  { title: "Your language", line: "English, Yoruba, Hausa.", img: "/3d/sparkles.png", tag: "Pilot", tagKind: "pilot" },
-  { title: "Closes deals", line: "Answers your leads at midnight.", img: "/3d/day-sell.webp", tag: "Coming", tagKind: "soon" },
-  { title: "Business insight", line: "Ask: how did I do?", img: "/3d/day-report.webp", tag: "Pilot", tagKind: "pilot" },
-  { title: "Lender-ready", line: "Accounts a bank can read.", img: "/3d/day-book.webp", tag: "Coming", tagKind: "soon" },
-  { title: "One account", line: "WhatsApp and website. One you.", img: "/3d/mobile_phone.png", tag: "Pilot", tagKind: "pilot" },
-];
-
 export default function Home() {
   return (
     <div className={`pa hx hm ${mono.variable}`}>
@@ -102,28 +90,56 @@ export default function Home() {
           </ol>
         </section>
 
-        {/* 2b. WHAT SOPHIE CAN DO */}
+        {/* 2b. WHAT SOPHIE CAN DO: product visuals, not icons */}
         <section className="hm-abil" id="abilities" aria-labelledby="abil-h">
           <h2 id="abil-h" className="hm-h2 center">Forward a receipt. <em>It’s on your website.</em></h2>
-          <div className="hm-flow" role="img" aria-label="A receipt photo is forwarded to Sophie on WhatsApp, and appears in your accounting on the website.">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <figure><img src="/3d/mobile_phone.png" alt="" width={320} height={320} loading="lazy" /><figcaption>Forward to Sophie</figcaption></figure>
-            <span className="hm-flow-arrow" aria-hidden="true">→</span>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <figure><img src="/3d/ledger.png" alt="" width={320} height={320} loading="lazy" /><figcaption>Appears in your accounts</figcaption></figure>
+
+          <div className="ab-story" role="img" aria-label="Example: a bank receipt is forwarded to Sophie on WhatsApp, Sophie confirms it, and the entry appears in the accounting on the website.">
+            <div className="ab-phone" aria-hidden="true">
+              <div className="ab-phone-top"><span className="ab-av">S</span>Sophie</div>
+              <div className="ab-msg me ab-slip"><b>Bank transfer</b><span>₦45,000</span><i /><i /></div>
+              <div className="ab-msg her">Got it. Written down ✓</div>
+            </div>
+            <span className="ab-arrow" aria-hidden="true">→</span>
+            <div className="ab-browser" aria-hidden="true">
+              <div className="ab-bar"><span /><span /><span /><em>payalone.tech</em></div>
+              <div className="ab-row new"><b>Rice, 3 bags</b><span>Receipt</span><b>₦45,000</b></div>
+              <div className="ab-row"><b>Transport</b><span>Voice note</span><b>₦6,500</b></div>
+              <div className="ab-row"><b>Data</b><span>Text</span><b>₦4,000</b></div>
+            </div>
           </div>
-          <ul className="hm-abil-grid">
-            {ABILITIES.map((a) => (
-              <li key={a.title} className="hm-abil-card">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={a.img} alt="" width={240} height={240} loading="lazy" decoding="async" />
-                <h3>{a.title}</h3>
-                <p>{a.line}</p>
-                <span className={`hm-tag ${a.tagKind}`}>{a.tag}</span>
-              </li>
-            ))}
+
+          <ul className="ab-grid">
+            <li className="ab-card">
+              <div className="ab-vis ab-receipt" aria-hidden="true"><b>Mama Chidi Stores</b><span>Receipt 0042</span><i /><i /><strong>₦12,000</strong><em>Sent ✓</em></div>
+              <h3>Issues receipts</h3><p>Say the name. Receipt sent.</p><span className="hm-tag pilot">Pilot</span>
+            </li>
+            <li className="ab-card">
+              <div className="ab-vis ab-voice" aria-hidden="true"><span className="ab-play">▶</span>{[8,18,12,26,16,30,10,22,14,28,12,18,8].map((h,i)=><i key={i} style={{height:h}} />)}</div>
+              <h3>Voice notes</h3><p>You talk. She talks back.</p><span className="hm-tag pilot">Pilot</span>
+            </li>
+            <li className="ab-card">
+              <div className="ab-vis ab-lang" aria-hidden="true"><span>Hello</span><span>Bawo ni</span><span>Sannu</span></div>
+              <h3>Your language</h3><p>English, Yoruba, Hausa.</p><span className="hm-tag pilot">Pilot</span>
+            </li>
+            <li className="ab-card">
+              <div className="ab-vis ab-chat" aria-hidden="true"><span className="c">Is it still available?</span><span className="s">Yes. ₦12,000. Want it?</span></div>
+              <h3>Closes deals</h3><p>Answers leads at midnight.</p><span className="hm-tag soon">Coming</span>
+            </li>
+            <li className="ab-card">
+              <div className="ab-vis ab-bars" aria-hidden="true">{[34,52,40,66,58,84].map((h,i)=><i key={i} style={{height:h}} />)}</div>
+              <h3>Business insight</h3><p>Ask: how did I do?</p><span className="hm-tag pilot">Pilot</span>
+            </li>
+            <li className="ab-card">
+              <div className="ab-vis ab-doc" aria-hidden="true"><b>Accounts pack</b><i /><i /><i /><em>✓ Lender-ready</em></div>
+              <h3>Lender-ready</h3><p>Accounts a bank can read.</p><span className="hm-tag soon">Coming</span>
+            </li>
+            <li className="ab-card wide">
+              <div className="ab-vis ab-one" aria-hidden="true"><span>WhatsApp</span><span>Website</span><span className="dim">App</span></div>
+              <h3>One account</h3><p>Everywhere you are. One you.</p><span className="hm-tag pilot">Pilot</span>
+            </li>
           </ul>
-          <p className="hm-honest">Pilot: works today for early testers. Coming: not live yet.</p>
+          <p className="hm-honest">Examples use made-up numbers. Pilot: works today for early testers. Coming: not live yet.</p>
         </section>
 
         {/* 3. ASK HER ANYTHING: the conversation */}
