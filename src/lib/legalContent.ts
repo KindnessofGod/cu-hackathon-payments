@@ -151,7 +151,7 @@ export const legal: Record<"privacy" | "terms" | "refunds" | "cookies" | "access
       {
         "h": "6. Accounting and AI replies",
         "b": [
-          "Pay Alone Books and Sophie give accounting summaries and replies produced from the records you enter. They are tools, not professional accounting, tax or legal advice. Check important figures. Sophie is an AI, not a person."
+          "Pay Alone Accounting and Sophie give accounting summaries and replies produced from the records you enter. They are tools, not professional accounting, tax or legal advice. Check important figures. Sophie is an AI, not a person."
         ]
       },
       {
