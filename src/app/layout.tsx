@@ -6,6 +6,7 @@ import "./globals.css";
 import "./app-v5.css";
 import { Analytics } from "@vercel/analytics/next";
 import ReadAloud from "@/components/ReadAloud";
+import LegalFooter from "@/components/legal/LegalFooter";
 
 const sans = Inter({ subsets: ["latin"], variable: "--font-sans", display: "swap" });
 const serif = Instrument_Serif({ subsets: ["latin"], weight: "400", style: ["normal", "italic"], variable: "--font-serif", display: "swap" });
@@ -38,6 +39,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             Demo: pretend wallet, play money. No real money moves.
           </p>
         )}
+        <LegalFooter />
         <Analytics />
       </body>
     </html>

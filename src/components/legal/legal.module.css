@@ -1,0 +1,16 @@
+.wrap { max-width: 44rem; margin: 0 auto; padding: 1.5rem 1.25rem 3rem; color: #1b1b18; font-size: 1.0625rem; line-height: 1.6; }
+.wrap h1 { font-size: 2rem; line-height: 1.2; margin: 1rem 0 .5rem; }
+.wrap h2 { font-size: 1.25rem; margin: 2rem 0 .5rem; }
+.wrap a { color: #0b5d3b; text-decoration: underline; }
+.wrap a:focus-visible, .skip:focus-visible { outline: 3px solid #0b5d3b; outline-offset: 2px; }
+.lead { font-size: 1.125rem; color: #3b3b35; }
+.wrap table { border-collapse: collapse; width: 100%; margin: .75rem 0; }
+.wrap th, .wrap td { border: 1px solid #c9c5b8; padding: .5rem; text-align: left; vertical-align: top; }
+.date { margin-top: 2rem; color: #55554d; font-size: .95rem; }
+.skip { position: absolute; left: -999px; top: 0; background: #fff; padding: .5rem 1rem; }
+.skip:focus { left: .5rem; z-index: 10; }
+.foot { max-width: 60rem; margin: 2rem auto 0; padding: 1.25rem; border-top: 1px solid #d8d4c6; font-size: .9rem; line-height: 1.5; color: #3b3b35; }
+.foot nav { display: flex; flex-wrap: wrap; gap: .25rem 1.1rem; margin-bottom: .6rem; }
+.foot a { color: #0b5d3b; text-decoration: underline; padding: .25rem 0; display: inline-block; }
+.foot a:focus-visible { outline: 3px solid #0b5d3b; outline-offset: 2px; }
+.foot p { margin: 0; }
