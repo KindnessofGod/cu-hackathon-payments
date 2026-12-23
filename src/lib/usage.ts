@@ -17,7 +17,7 @@ export interface UsageEntry {
 }
 
 /** Default hourly caps per IP. Override with USAGE_PER_IP_HOUR_<KIND> (e.g. USAGE_PER_IP_HOUR_AGENT=3). */
-const DEFAULT_HOURLY: Record<UsageKind, number> = { agent: 4, speak: 120, listen: 60, demo_start: 10, judge_instant: 3 };
+const DEFAULT_HOURLY: Record<UsageKind, number> = { agent: 4, speak: 120, listen: 60, demo_start: 10, judge_instant: 10 };
 
 export function hourlyCap(kind: UsageKind): number {
   const v = Number(process.env[`USAGE_PER_IP_HOUR_${kind.toUpperCase()}`]);

@@ -3,22 +3,15 @@
 ## What a judge sees
 `/demo` shows a **simulated** customer and a **simulated** seller side by side on one device (tabs on a phone). The customer already has a ₦50,000 weekly limit. No setup, no second device. It runs on the simulated wallet with play money: no real wallet, no real money. The AI never approves or pays; the customer approves each payment (a tap, or a fingerprint if they turn it on).
 
-## Voice, three ways
-| State | Who | What works |
-|---|---|---|
-| Locked (default) | anyone | The whole demo by touch, with the browser's own voice. |
-| Own ElevenLabs key | any visitor | Spoken read-back and spoken answers ("pay", "no"), paid from **their** key. Not the live conversation (the live agent lives in the owner's ElevenLabs account). |
-| Judge access | approved judge | Live conversation with the Pay Alone agent, on the owner's credits, inside hard caps. |
+## Voice: open to everyone (23 Dec)
+Every visitor to `/demo` gets live voice automatically: no request, sign-up, email or key. The page asks `/api/judge/instant` once, which sets a 24-hour, capped pass in an `httpOnly` cookie. Everything is play money. If a cap is reached, the demo keeps working by touch with the browser's own voice. The older "request judge access" form and "own ElevenLabs key" screens were removed from the page (their API routes still exist, unused by the UI). Set `JUDGE_INSTANT=0` to switch the open pass off in an emergency.
 
-The visitor's key is checked once, then kept only in an encrypted `httpOnly` cookie that ends when the browser closes. It is never saved in our database and never logged. Our server forwards each speech request to ElevenLabs with it.
-
-## Caps on judge access (all changeable, defaults shown)
-- Window: 24 hours (`JUDGE_HOURS`).
-- Live conversations: 3 per judge (`JUDGE_AGENT_SESSIONS`), each at most 10 minutes (the agent's own limit), so at most 30 minutes per judge.
-- Spoken sentences 150, spoken answers 80.
-- Across all judges: 30 live conversations per day (`JUDGE_GLOBAL_AGENT_PER_DAY`).
-- Requests: 3 per connection per hour, 40 waiting at once, a hidden field for bots.
-Only the owner can approve; nobody gets the owner's credits without a tap from the owner.
+## Caps (all changeable with environment variables, defaults shown)
+- Pass window: 24 hours (`JUDGE_HOURS`).
+- Live conversations: 3 per pass (`JUDGE_AGENT_SESSIONS`), each at most 10 minutes, so at most 30 minutes per pass.
+- Spoken sentences 150, spoken answers 80 per pass.
+- Across all visitors per day: 80 live conversations (`JUDGE_GLOBAL_AGENT_PER_DAY`) and 400 passes (`JUDGE_INSTANT_PER_DAY`).
+- Per connection per hour: 10 passes (`USAGE_PER_IP_HOUR_JUDGE_INSTANT`), 4 live conversations, 120 spoken sentences, 60 listens. Usage is visible on `/admin/usage`.
 
 ## One-time setup (Vercel)
 1. Open vercel.com, then the **payalone** project, then **Settings**, then **Environment Variables**.
