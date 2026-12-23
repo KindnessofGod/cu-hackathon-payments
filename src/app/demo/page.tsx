@@ -1,6 +1,6 @@
 "use client";
 // Try Pay Alone on ONE device. A SIMULATED customer (limit already set) and a SIMULATED seller side by side,
-// no setup wall. Voice has three states: locked, your own ElevenLabs key, or approved judge access.
+// no setup wall, no sign-up, no key. Live voice turns on by itself with a capped, play-money-only pass.
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AppBar, Icon } from "@/components/ui";
 import BusinessDemo from "@/components/BusinessDemo";
@@ -11,26 +11,6 @@ import { saySteady, unlockSpeech } from "@/lib/saysteady";
 
 type Voice = "open" | "judge" | "byok" | "locked";
 type Session = { demo: boolean; voice: Voice; payCode?: string };
-type JudgeStatus = { status: "pending" | "approved" | "denied"; expiresAt?: string; usage?: { agent: number; speak: number; listen: number }; limits?: { agent: number } };
-const JUDGE_KEY = "pa_judge";
-
-function readJudge(): { id: string; token: string } | null {
-  try {
-    const v = JSON.parse(localStorage.getItem(JUDGE_KEY) ?? "null");
-    return v?.id && v?.token ? v : null;
-  } catch {
-    return null;
-  }
-}
-function saveJudge(v: { id: string; token: string } | null) {
-  try {
-    if (v) localStorage.setItem(JUDGE_KEY, JSON.stringify(v));
-    else localStorage.removeItem(JUDGE_KEY);
-  } catch {
-    /* private mode: the request still works, it just will not survive a reload */
-  }
-}
-
 export default function DemoPage() {
   const [session, setSession] = useState<Session | null>(null);
   // Judges pick one of two parts: send money between two phones, or run a business with Sophie.
@@ -65,8 +45,6 @@ export default function DemoPage() {
   const [seller, setSeller] = useState<"agent" | "app">("agent");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [panel, setPanel] = useState<"" | "key" | "judge">("");
-  const [judge, setJudge] = useState<JudgeStatus | null>(null);
   const prevVoice = useRef<Voice | null>(null);
 
   const refresh = useCallback(async () => {
@@ -84,25 +62,13 @@ export default function DemoPage() {
     if (session) prevVoice.current = session.voice;
   }, [session]);
 
-  // Judge request: poll until the owner decides.
-  const poll = useCallback(async () => {
-    const mine = readJudge();
-    if (!mine) return;
-    try {
-      const s = await api<JudgeStatus>("/api/judge/status", { method: "POST", body: mine });
-      setJudge(s);
-      if (s.status === "approved") void refresh();
-    } catch {
-      saveJudge(null);
-      setJudge(null);
-    }
-  }, [refresh]);
-  useEffect(() => void poll(), [poll]);
+  // Live voice for every visitor, no request or key: hand out the instant, capped pass once per page load.
+  const passTried = useRef(false);
   useEffect(() => {
-    if (judge?.status !== "pending") return;
-    const t = setInterval(() => void poll(), 5000);
-    return () => clearInterval(t);
-  }, [judge?.status, poll]);
+    if (session?.voice !== "locked" || passTried.current) return;
+    passTried.current = true;
+    api("/api/judge/instant", { method: "POST", body: {} }).then(() => refresh()).catch(() => undefined);
+  }, [session?.voice, refresh]);
 
   const code = session?.payCode ? session.payCode.replace(/(\d{3})(\d{3})/, "$1 $2") : "";
   const step = guide === null ? null : GUIDE[guide];
@@ -305,129 +271,22 @@ export default function DemoPage() {
             <h2 id="voice-h">Voice</h2>
             <p className="muted">
               {voice === "locked"
-                ? "Optional. The demo works fully by touch."
-                : "Voice is on."}
+                ? "Live voice is switching on. The demo works fully by touch."
+                : "Live voice is on. Play money only. Pay Alone is an AI: your browser asks before the microphone is used."}
             </p>
           </div>
-          {voice === "judge" && (
+          {voice !== "locked" && (
             <p className="status good" role="status">
               <span className="status-icon"><Icon name="check" size={18} /></span>
-              <span>Live voice is on (judge access{judge?.limits ? `, ${judge.limits.agent} conversations` : ""}).</span>
-            </p>
-          )}
-          {voice === "byok" && (
-            <p className="status good" role="status">
-              <span className="status-icon"><Icon name="check" size={18} /></span>
-              <span>Your ElevenLabs key is on: spoken read-back and answers.</span>
+              <span>Live voice is on for this browser. There is a small daily limit to keep costs low; if it runs out, touch still works.</span>
             </p>
           )}
           {voice === "locked" && (
-            <>
-              <button className="lime-btn" disabled={busy} onClick={async () => { setBusy(true); try { await api("/api/judge/instant", { method: "POST", body: {} }); await refresh(); } catch (e) { setError(errorText(e).message); } finally { setBusy(false); } }}>Turn on live voice (one tap)</button>
-              <div className="d5-options">
-                <div className="d5-opt on">
-                  <span className="d5-opt-ic" aria-hidden="true"><Icon name="finger" size={22} /></span>
-                  <b>Touch only</b>
-                  <span>Works now.</span>
-                </div>
-                <button className={`d5-opt${panel === "judge" ? " sel" : ""}`} aria-expanded={panel === "judge"} onClick={() => setPanel(panel === "judge" ? "" : "judge")}>
-                  <span className="d5-opt-ic" aria-hidden="true"><Icon name="person" size={22} /></span>
-                  <b>Request judge access</b>
-                  <span>Live voice, 24 hours.</span>
-                </button>
-                <button className={`d5-opt${panel === "key" ? " sel" : ""}`} aria-expanded={panel === "key"} onClick={() => setPanel(panel === "key" ? "" : "key")}>
-                  <span className="d5-opt-ic" aria-hidden="true"><Icon name="speaker" size={22} /></span>
-                  <b>Use my own ElevenLabs key</b>
-                  <span>Spoken read-back.</span>
-                </button>
-              </div>
-              {panel === "key" && <KeyForm onSaved={() => { setPanel(""); void refresh(); }} />}
-              {panel === "judge" && <JudgeForm judge={judge} onRequested={(s) => { setJudge(s); void poll(); }} />}
-            </>
-          )}
-          {voice !== "locked" && (
-            <button className="secondary" onClick={async () => { await api("/api/voice/byok", { method: "DELETE" }).catch(() => undefined); void refresh(); }}>Remove my key from this browser</button>
+            <button className="lime-btn" disabled={busy} onClick={async () => { setBusy(true); try { await api("/api/judge/instant", { method: "POST", body: {} }); await refresh(); } catch (e) { setError(errorText(e).message); } finally { setBusy(false); } }}>Turn on live voice</button>
           )}
         </section>
         </>}
       </main>
     </>
-  );
-}
-
-function KeyForm({ onSaved }: { onSaved: () => void }) {
-  const [key, setKey] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [err, setErr] = useState("");
-  async function save(e: React.FormEvent) {
-    e.preventDefault();
-    setBusy(true);
-    setErr("");
-    try {
-      await api("/api/voice/byok", { method: "POST", body: { key } });
-      setKey("");
-      onSaved();
-    } catch (x) {
-      setErr(errorText(x).message);
-    } finally {
-      setBusy(false);
-    }
-  }
-  return (
-    <form onSubmit={save} style={{ display: "grid", gap: "0.6rem", marginTop: "0.8rem" }}>
-      <label htmlFor="elkey">Your ElevenLabs API key</label>
-      <input id="elkey" type="password" autoComplete="off" spellCheck={false} value={key} onChange={(e) => setKey(e.target.value)} required />
-      <p className="muted" style={{ margin: 0 }}>
-        Kept encrypted in this browser only. Never stored or logged.
-      </p>
-      {err && <p role="alert" style={{ margin: 0, color: "#b3261e" }}>{err}</p>}
-      <button type="submit" disabled={busy || key.length < 20}>{busy ? "Checking…" : "Use this key"}</button>
-    </form>
-  );
-}
-
-function JudgeForm({ judge, onRequested }: { judge: JudgeStatus | null; onRequested: (s: JudgeStatus) => void }) {
-  const [f, setF] = useState({ name: "", email: "", competition: "", website: "" });
-  const [busy, setBusy] = useState(false);
-  const [err, setErr] = useState("");
-  const [alerted, setAlerted] = useState(true);
-  async function send(e: React.FormEvent) {
-    e.preventDefault();
-    setBusy(true);
-    setErr("");
-    try {
-      const r = await api<{ id: string; pollToken: string; alerted: boolean }>("/api/judge/request", { method: "POST", body: f });
-      saveJudge({ id: r.id, token: r.pollToken });
-      setAlerted(r.alerted);
-      onRequested({ status: "pending" });
-    } catch (x) {
-      setErr(errorText(x).message);
-    } finally {
-      setBusy(false);
-    }
-  }
-  if (judge?.status === "pending")
-    return (
-      <p className="status wait" role="status" style={{ marginTop: "0.8rem" }}>
-        <span className="status-icon"><Icon name="clock" size={18} /></span>
-        <span>
-          Request sent{alerted ? " to the owner" : ""}. Keep this page open; voice turns on by itself.
-        </span>
-      </p>
-    );
-  if (judge?.status === "denied") return <p className="status bad" role="status" style={{ marginTop: "0.8rem" }}><span>Not approved. The demo still works by touch.</span></p>;
-  return (
-    <form onSubmit={send} style={{ display: "grid", gap: "0.6rem", marginTop: "0.8rem" }}>
-      <label htmlFor="jn">Your name</label>
-      <input id="jn" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} required maxLength={80} autoComplete="name" />
-      <label htmlFor="je">Email</label>
-      <input id="je" type="email" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} required maxLength={120} autoComplete="email" />
-      <label htmlFor="jc">Competition you are judging for</label>
-      <input id="jc" value={f.competition} onChange={(e) => setF({ ...f, competition: e.target.value })} required maxLength={120} />
-      <input tabIndex={-1} autoComplete="off" aria-hidden="true" value={f.website} onChange={(e) => setF({ ...f, website: e.target.value })} style={{ position: "absolute", left: "-9999px", width: 1, height: 1 }} />
-      <p className="muted" style={{ margin: 0 }}>Live voice for 24 hours. Your details go only to the owner.</p>
-      {err && <p role="alert" style={{ margin: 0, color: "#b3261e" }}>{err}</p>}
-      <button type="submit" disabled={busy}>{busy ? "Sending…" : "Request access"}</button>
-    </form>
   );
 }

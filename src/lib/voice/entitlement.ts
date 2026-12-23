@@ -44,7 +44,7 @@ export async function voiceGrant(customer: { wallet: { id: string } }, jar: { by
     return { who: "byok", elevenKey: key };
   }
   if (capped) return { denied: true, reason: "capped", message: capped };
-  return { denied: true, reason: "locked", message: "Voice is locked in the demo. Add your own ElevenLabs key or request judge access on the Try it page." };
+  return { denied: true, reason: "locked", message: "Live voice is not switched on yet in this browser. Tap Turn on live voice, or carry on by touch." };
 }
 
 /** What the screen may say about voice, without using any allowance. */

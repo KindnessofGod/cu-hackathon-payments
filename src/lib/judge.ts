@@ -37,7 +37,7 @@ export function judgeLimits() {
     agent: num("JUDGE_AGENT_SESSIONS", 3), // live conversations per judge (each is at most 10 minutes: the agent's own limit)
     speak: num("JUDGE_SPEAKS", 150), // spoken sentences (the browser may fetch one sentence more than once)
     listen: num("JUDGE_LISTENS", 80),
-    globalAgentPerDay: num("JUDGE_GLOBAL_AGENT_PER_DAY", 30), // live conversations across ALL judges per day
+    globalAgentPerDay: num("JUDGE_GLOBAL_AGENT_PER_DAY", 80), // live conversations across ALL judges per day
     perIpPerHour: 3,
     pendingMax: 40,
   };
@@ -167,9 +167,9 @@ export async function listJudgeRequests(): Promise<JudgeRequest[]> {
  * Turn it off with JUDGE_INSTANT=0.
  */
 export async function createInstantJudge(ip: string, now = Date.now()): Promise<JudgeRequest> {
-  if (process.env.JUDGE_INSTANT === "0") throw bad("Instant judge access is switched off. Please request judge access instead.");
+  if (process.env.JUDGE_INSTANT === "0") throw bad("Instant judge access is switched off. The demo still works by touch.");
   const day = new Date(now).toISOString().slice(0, 10);
-  const perDay = num("JUDGE_INSTANT_PER_DAY", 25);
+  const perDay = num("JUDGE_INSTANT_PER_DAY", 400);
   const counter = (await getStore().get<{ n: number }>(COUNTERS, `instant-${day}`)) ?? { n: 0 };
   if (counter.n >= perDay) throw new DomainError("not_allowed", "Instant voice access has reached today's limit. The demo still works by touch; please try again tomorrow.");
   await getStore().put(COUNTERS, `instant-${day}`, { n: counter.n + 1 });
