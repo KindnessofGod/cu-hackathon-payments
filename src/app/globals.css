@@ -605,3 +605,10 @@ input:focus, select:focus { border-color: var(--ink); box-shadow: 0 0 0 4px rgba
 .takeover .decide .approve-now { flex: 1 1 auto; display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem; min-height: 4rem; border: 0; border-radius: 999px; background: var(--brand); color: #fff; font-size: 1.3rem; font-weight: 700; box-shadow: 0 10px 24px rgba(15, 59, 48, .3); cursor: pointer; }
 .takeover .decide .approve-now:disabled { opacity: .6; }
 .takeover .decide .refuse { flex: 0 0 auto; min-height: 4rem; padding: 0 1.4rem; border-radius: 999px; border: 1.5px solid var(--line); border-top: 1.5px solid var(--line); }
+
+/* Home: the customer's QR code is always visible, so a shop can scan it without any tap. */
+.home-qr { display: flex; align-items: center; gap: 1rem; margin: 1rem 0; padding: 1rem; background: #fff; border-radius: 1.25rem; box-shadow: 0 1px 0 rgba(0,0,0,.04), 0 8px 24px rgba(0,0,0,.08); }
+.home-qr-img { width: 9rem; height: 9rem; flex: none; border-radius: .5rem; background: #fff; }
+.home-qr-text { display: grid; gap: .3rem; font-size: .95rem; }
+.home-qr-text b { font-size: 1.15rem; }
+.home-qr-code { font-weight: 600; letter-spacing: .04em; }

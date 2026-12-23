@@ -49,7 +49,7 @@ export const legal: Record<"privacy" | "terms" | "refunds" | "cookies" | "access
         "h": "Who we share data with",
         "b": [
           [
-            "Service providers that run Pay Alone: Vercel, which hosts the site and runs privacy-friendly page-view analytics (United States and other regions); Supabase, which stores demo data (database provider); ElevenLabs and Spitch, which turn text into speech for the read-aloud and demo voice (only the text to be spoken is sent); Brevo, which sends email we write to you.",
+            "Service providers that run Pay Alone: Vercel, which hosts the site and runs privacy-friendly page-view analytics (United States and other regions); Supabase, which stores demo data (database provider); ElevenLabs and Spitch, which turn text into speech for the read-aloud and demo voice (only the text to be spoken is sent); Brevo, which sends email we write to you. If our own listening is unavailable, your browser's built-in speech recognition may be used for a spoken yes or no (in Chrome this is handled by Google under its own terms).",
             "Our licensed payment partner, when real-money services start, so it can verify you and move money you approve.",
             "Regulators, police or courts when the law requires it.",
             "We do not sell or rent personal data."

@@ -102,3 +102,26 @@ function toWav(samples: Float32Array, rate: number): Blob {
   }
   return new Blob([buf], { type: "audio/wav" });
 }
+
+type Rec = { lang: string; interimResults: boolean; continuous: boolean; onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null; onend: (() => void) | null; onerror: (() => void) | null; start: () => void; stop: () => void };
+
+/** The browser's own speech recognition, used when our hosted listening is not available. Resolves with the words heard, or "". */
+export function recognizeLocal(maxMs = 7000): Promise<string> {
+  const W = window as unknown as { SpeechRecognition?: new () => Rec; webkitSpeechRecognition?: new () => Rec };
+  const C = W.SpeechRecognition ?? W.webkitSpeechRecognition;
+  if (!C) return Promise.resolve("");
+  return new Promise((resolve) => {
+    let said = "";
+    const r = new C();
+    r.lang = "en-NG";
+    r.interimResults = false;
+    r.continuous = false;
+    r.onresult = (e) => { said = e.results[0]?.[0]?.transcript ?? ""; };
+    r.onend = () => resolve(said);
+    r.onerror = () => resolve(said);
+    const t = setTimeout(() => { try { r.stop(); } catch { /* already stopped */ } }, maxMs);
+    const done = r.onend;
+    r.onend = () => { clearTimeout(t); done?.(); };
+    try { r.start(); } catch { clearTimeout(t); resolve(""); }
+  });
+}
