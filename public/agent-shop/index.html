@@ -18,8 +18,18 @@
     .cust input { flex: 1 1 12rem; font: inherit; font-size: 1.1rem; padding: .65rem .8rem; border: 1.5px solid #44564e; border-radius: .6rem; letter-spacing: .08em; }
     .cust button { font: inherit; padding: .65rem 1.1rem; border-radius: 999px; border: 0; background: #0e7a55; color: #fff; font-weight: 600; }
     .cust p { width: 100%; margin: .25rem 0 0; }
+    .cust { max-width: 34rem; }
+    .cust-h { width: 100%; font: 600 1.1rem var(--sans); margin: 0; }
+    .ways { width: 100%; display: grid; gap: .6rem; }
+    .way { display: grid; gap: .45rem; background: #fff; border-radius: 16px; padding: .8rem 1rem; box-shadow: var(--shadow); }
+    .way label { width: auto; font-weight: 500; font-size: .9rem; }
+    .or { text-align: center; font-weight: 600; color: var(--ink-2); }
+    .cust .scan-btn { background: #0b1f17; }
+    .scan-video { width: 100%; max-height: 14rem; border-radius: .8rem; background: #000; object-fit: cover; }
+    .cust .send-btn { width: 100%; min-height: 3rem; font-size: 1.05rem; }
     .basket b { font-family: var(--serif); font-weight: 400; font-size: 2rem; }
   </style>
+  <script src="jsQR.js"></script>
   <script type="module" src="site.js"></script>
 </head>
 <body>
@@ -31,10 +41,22 @@
       <ul class="shop-items" id="items" aria-label="Items for sale"></ul>
       <div class="basket" id="basket" role="status" aria-live="polite">The basket is empty.</div>
       <form class="cust" id="cust" aria-label="Customer">
-        <label for="paycode">Customer's pay code</label>
-        <input id="paycode" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="6 digits, on their Pay Alone card">
-        <button type="submit">Send payment request</button>
-        <p id="custline" role="status" aria-live="polite">Type the customer's pay code, then press Send payment request.</p>
+        <h2 class="cust-h" id="cust-h">Find the customer, two ways</h2>
+        <div class="ways">
+          <div class="way">
+            <b>1. Scan the customer's QR code</b>
+            <button type="button" id="scanbtn" class="scan-btn" aria-expanded="false">Scan customer's QR code</button>
+            <video id="scanvideo" class="scan-video" playsinline muted hidden aria-label="Camera view for scanning the customer's QR code"></video>
+          </div>
+          <div class="or" aria-hidden="true">or</div>
+          <div class="way">
+            <b>2. Type their pay code</b>
+            <label for="paycode">Customer's pay code</label>
+            <input id="paycode" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="6 digits, shown under their QR code">
+          </div>
+        </div>
+        <button type="submit" class="send-btn">Send payment request</button>
+        <p id="custline" role="status" aria-live="polite">Scan the customer's QR code, or type their pay code, then press Send payment request.</p>
         <div id="paid" class="paid-box" role="status" aria-live="assertive" hidden></div>
       </form>
     </header>

@@ -9,8 +9,8 @@ import { answerSentence, askingSentence } from "@/lib/voice/sentences";
 import { BrowserSpeechOutput, HostedSpeechOutput } from "@/lib/speech";
 import { startAuthentication, startRegistration, WebAuthnAbortService } from "@simplewebauthn/browser";
 import { inNativeApp, nativeCreateKey, nativeSign } from "@/lib/native";
-import { canListen, recordAnswer } from "@/lib/listen";
-import type { Intent } from "@/lib/voice/intent";
+import { canListen, recognizeLocal, recordAnswer } from "@/lib/listen";
+import { intentOf, type Intent } from "@/lib/voice/intent";
 import { LIVE_KEY, stageBrief, stageOpen, stageSend, stageStatus } from "@/lib/stage";
 import { startMirror } from "@/lib/mirror";
 import { nudgeAudio, payChime, report, stageMode, startLive, successChime, type LiveMode, type LiveSession } from "@/lib/liveVoice";
@@ -1258,6 +1258,7 @@ function Approve({
   // and listens for "pay" or "no". The buttons work at the same time.
   const demoAsked = useRef("");
   const askStop = useRef(false);
+  const localOnly = useRef(false); // hosted listening failed once: use the browser's own recognition from now on
   useEffect(() => {
     if (!ready || !prefs.natural || !demoAlert(request) || demoAsked.current === request.id) return;
     const t = setTimeout(() => {
@@ -1393,12 +1394,25 @@ function Approve({
   /** Records one answer and asks the server what it was. */
   async function hear(): Promise<{ intent: Intent; heard: string }> {
     setHearing("listening");
-    const wav = await recordAnswer();
-    if (!wav) return { intent: "unclear", heard: "" };
-    setHearing("thinking");
-    const res = await fetch(`/api/voice/listen?lang=${prefs.lang}`, { method: "POST", body: wav, headers: { "content-type": "audio/wav" } });
-    const data = (await res.json()) as { intent?: Intent; heard?: string };
-    return { intent: data.intent ?? "unclear", heard: data.heard ?? "" };
+    // Once hosted listening has failed, use the browser's own recognition for the rest of this request (no second wait).
+    if (!localOnly.current) {
+      const wav = await recordAnswer();
+      if (!wav) return fallbackHear();
+      setHearing("thinking");
+      const res = await fetch(`/api/voice/listen?lang=${prefs.lang}`, { method: "POST", body: wav, headers: { "content-type": "audio/wav" } });
+      const data = (await res.json().catch(() => ({}))) as { intent?: Intent; heard?: string; unavailable?: boolean };
+      if (data.intent && data.intent !== "unclear") return { intent: data.intent, heard: data.heard ?? "" };
+      if (data.unavailable || !res.ok) localOnly.current = true;
+      if (data.heard) return { intent: data.intent ?? "unclear", heard: data.heard };
+    }
+    return fallbackHear();
+  }
+
+  /** Our hosted listening did not hear it: ask the browser to listen once more, so "pay" and "no" still work. */
+  async function fallbackHear(): Promise<{ intent: Intent; heard: string }> {
+    setHearing("listening");
+    const text = await recognizeLocal();
+    return { intent: text ? intentOf(text, prefs.lang) : "unclear", heard: text.slice(0, 200) };
   }
 
   /**
@@ -1455,7 +1469,7 @@ function Approve({
         continue;
       }
       misses++;
-      if (misses >= 2) break;
+      if (misses >= 3) break;
       await speak({ what: "reply", kind: "unclear" }, "Sorry, I did not catch that. Say pay, or no.", "Sorry, I did not catch that. Say pay, or no.");
     }
     setHearing("");
@@ -1998,6 +2012,14 @@ function Home(props: {
         {note && <p role="status">{note}</p>}
 
         <section className="row-1">
+          <div className="home-qr" aria-label="Your QR code for shops">
+            <img className="home-qr-img" src="/api/wallet/paycode" alt={`QR code for pay code ${customer.payCode.split("").join(" ")}`} />
+            <div className="home-qr-text">
+              <b>Your QR code</b>
+              <span>A shop scans this to ask you for money. Nothing is paid until you approve.</span>
+              <span className="home-qr-code">Pay code {customer.payCode.replace(/(\d{3})(\d{3})/, "$1 $2")}</span>
+            </div>
+          </div>
           <div className="wallet-stack" aria-label="Your wallet">
             <div className="stack-top">
               <div className="stack-row">

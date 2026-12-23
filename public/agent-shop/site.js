@@ -1,7 +1,10 @@
 // Mounts Mama Chidi Shop's assistant and draws the page. Every state speaks (no silent screens).
 import { App, CATALOG } from "./shop.js";
 
-const naira = (cents) => { const c = BigInt(cents); return `$${(c / 100n).toLocaleString("en-US")}.${String(c % 100n).padStart(2, "0")}`; }; // dollars, play money
+const dollars = (cents) => { const c = BigInt(cents); return `$${(c / 100n).toLocaleString("en-US")}.${String(c % 100n).padStart(2, "0")}`; }; // dollars, play money
+// Same display rule as the customer's wallet (src/lib/money.ts nairaOf): CBN rate of 16 Nov 2026, NGN 1,353.97 per USD, nearest 50 naira.
+const nairaOnly = (cents) => ((BigInt(cents) * 135397n + 250000n) / 500000n * 50n).toLocaleString("en-US");
+const naira = (cents) => `${dollars(cents)} (about ₦${nairaOnly(cents)})`;
 // Inside payalone.tech/demo this page is a frame: speak through the page that was tapped (one voice for the demo).
 function host() {
   try { if (window.parent !== window && window.parent.location.origin === location.origin) return window.parent; } catch { /* other site */ }
@@ -38,7 +41,7 @@ function render() {
   const basket = document.getElementById("basket");
   basket.replaceChildren();
   const custline = document.getElementById("custline");
-  if (custline) custline.textContent = s.customer ? `Serving the customer with pay code ${s.customer}.` : "Type the customer's pay code, then press Send payment request.";
+  if (custline) custline.textContent = s.customer ? `Serving the customer with pay code ${s.customer}.` : "Scan the customer's QR code, or type their pay code, then press Send payment request.";
   if (s.cart.length === 0) { basket.textContent = "The basket is empty."; return; }
   const lines = s.cart.map((c) => `${c.qty} × ${CATALOG.find((i) => i.id === c.id).name}`).join(", ");
   const t = document.createElement("b"); t.textContent = naira(s.totalMinor);
@@ -154,7 +157,7 @@ function celebrate(a) {
 }
 async function sendRequest() {
   const ask = App.page.paymentAsk();
-  if (!ask.ok) { say("Add an item and type the customer's pay code first."); return; }
+  if (!ask.ok) { say("Add an item, then scan the customer's QR code or type their pay code first."); return; }
   const btn = document.querySelector("#cust button[type=submit], #cust button");
   if (btn) btn.disabled = true;
   note(`Sending the payment request to pay code ${App.page.getState().customer ?? ""}…`);
@@ -174,3 +177,57 @@ async function sendRequest() {
 }
 document.addEventListener("keydown", (e) => { if (e.key === "Enter" && document.activeElement === document.body) say("You can add items with the buttons, or ask the assistant. Press Tab to reach them."); });
 await Mount.start();
+
+// Scan the customer's QR code with the camera (the code is "paycode:123456"; it only lets the shop ask, never pay).
+(() => {
+  const btn = document.getElementById("scanbtn");
+  const video = document.getElementById("scanvideo");
+  if (!btn || !video) return;
+  let stream = null;
+  let stopped = true;
+  const canvas = document.createElement("canvas");
+  function stop() {
+    stopped = true;
+    if (stream) stream.getTracks().forEach((t) => t.stop());
+    stream = null;
+    video.hidden = true;
+    btn.textContent = "Scan customer's QR code";
+    btn.setAttribute("aria-expanded", "false");
+  }
+  async function start() {
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false });
+    } catch {
+      say("The camera could not be used. Type the customer's six-digit pay code instead.");
+      return;
+    }
+    stopped = false;
+    video.srcObject = stream;
+    video.hidden = false;
+    btn.textContent = "Close the camera";
+    btn.setAttribute("aria-expanded", "true");
+    await video.play().catch(() => undefined);
+    const tick = () => {
+      if (stopped) return;
+      if (video.videoWidth && window.jsQR) {
+        canvas.width = video.videoWidth; canvas.height = video.videoHeight;
+        const ctx = canvas.getContext("2d", { willReadFrequently: true });
+        ctx.drawImage(video, 0, 0);
+        const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        const found = window.jsQR(img.data, img.width, img.height);
+        const m = found ? /^paycode:(\d{6})$/.exec(found.data) : null;
+        if (m) {
+          document.getElementById("paycode").value = m[1];
+          App.page.setCustomer(m[1]);
+          stop();
+          render();
+          say("Scanned. Now press Send payment request.");
+          return;
+        }
+      }
+      requestAnimationFrame(tick);
+    };
+    tick();
+  }
+  btn.addEventListener("click", () => { tell("checkout"); if (stopped) void start(); else stop(); });
+})();
