@@ -24,7 +24,10 @@ export async function POST(req: Request) {
     if (wav.byteLength < 44 || wav.byteLength > MAX_BYTES) return ok({ intent: "unclear", heard: "" });
     try {
       const { text, provider } = await transcribe(wav, lang, grant.who === "byok" ? { elevenKey: grant.elevenKey } : {});
-      return ok({ intent: intentOf(text, lang), heard: text.slice(0, 200), provider });
+      const intent = intentOf(text, lang);
+      // Short answers only (pay / no); logged so a missed answer can be traced by time. Never PINs: those are typed.
+      console.log("listen:", JSON.stringify({ provider, intent, heard: text.slice(0, 80) }));
+      return ok({ intent, heard: text.slice(0, 200), provider });
     } catch (e) {
       console.error("listening failed:", e instanceof Error ? e.message : "unknown");
       return ok({ intent: "unclear", heard: "", unavailable: true });
