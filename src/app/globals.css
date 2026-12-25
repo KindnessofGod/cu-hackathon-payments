@@ -400,7 +400,7 @@ video.scan { width: 100%; border-radius: 16px; border: 2px solid var(--line); ba
 .tooltip { background: var(--deep); color: #fff; font-size: 0.92rem; padding: 0.45rem 0.9rem; border-radius: 999px; position: relative; }
 .tooltip::after { content: ""; position: absolute; left: 50%; bottom: -0.35rem; transform: translateX(-50%) rotate(45deg); width: 0.7rem; height: 0.7rem; background: var(--deep); }
 .mic { position: relative; display: grid; place-items: center; width: 6rem; height: 6rem; }
-.mic-core { position: relative; z-index: 1; display: grid; place-items: center; width: 4.2rem; height: 4.2rem; border-radius: 50%; background: var(--deep); color: var(--lime); box-shadow: 0 10px 26px rgba(15, 59, 48, 0.35); }
+.mic-core { position: relative; z-index: 1; display: grid; place-items: center; width: 100%; height: 2.7rem; border-radius: 0.85rem; background: var(--deep); color: var(--lime); box-shadow: 0 10px 26px rgba(15, 59, 48, 0.35); }
 .mic.listening .mic-core { background: var(--brand); color: #fff; }
 .ripple { position: absolute; inset: 0; border-radius: 50%; border: 2px solid rgba(14, 122, 85, 0.35); opacity: 0; }
 @media (prefers-reduced-motion: no-preference) {
@@ -613,22 +613,22 @@ input:focus, select:focus { border-color: var(--ink); box-shadow: 0 0 0 4px rgba
 .home-qr-text b { font-size: 1.15rem; }
 .home-qr-code { font-weight: 600; letter-spacing: .04em; }
 
-/* Guided demo PIN sheet: dark glass, like a phone lock screen */
-.takeover .pin-sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; max-height: calc(100% - 4rem); overflow-y: auto; padding: 1.3rem 1.4rem calc(1.2rem + env(safe-area-inset-bottom)); border-radius: 1.8rem 1.8rem 0 0; text-align: center; color: #fff;
+/* Guided demo PIN sheet: compact dark-glass sheet at the bottom; the payment stays visible above */
+.takeover .pin-sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; max-height: 62%; overflow-y: auto; padding: 0.9rem 1.2rem calc(0.8rem + env(safe-area-inset-bottom)); border-radius: 1.5rem 1.5rem 0 0; text-align: center; color: #fff;
   background: radial-gradient(120% 80% at 50% 0%, rgba(195, 232, 143, 0.16), transparent 60%), linear-gradient(180deg, #0f3b30 0%, #0a231c 100%);
   box-shadow: 0 -24px 60px rgba(0, 0, 0, 0.35); animation: pin-up .28s ease-out; }
 @keyframes pin-up { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
-.takeover .pin-title { margin: 0; font-size: 1.35rem; font-weight: 700; letter-spacing: -0.01em; }
-.takeover .pin-say { margin: 0.4rem auto 0; max-width: 22rem; font-size: 0.98rem; line-height: 1.4; color: rgba(255, 255, 255, 0.72); }
+.takeover .pin-title { margin: 0; font-size: 1.1rem; font-weight: 700; letter-spacing: -0.01em; }
+.takeover .pin-say { margin: 0.2rem auto 0; max-width: 19rem; font-size: 0.85rem; line-height: 1.35; color: rgba(255, 255, 255, 0.72); }
 .takeover .pin-hidden { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
-.takeover .pin-dots { display: flex; justify-content: center; gap: 1.1rem; margin: 1rem 0 1rem; }
+.takeover .pin-dots { display: flex; justify-content: center; gap: 1rem; margin: 0.5rem 0 0.55rem; }
 .takeover .pin-dots span { width: 0.95rem; height: 0.95rem; border-radius: 50%; border: 2px solid rgba(255, 255, 255, 0.55); transition: background .15s, transform .15s, border-color .15s; }
 .takeover .pin-dots span.on { background: var(--lime); border-color: var(--lime); transform: scale(1.12); box-shadow: 0 0 14px rgba(195, 232, 143, 0.6); }
-.takeover .pin-keys { display: grid; grid-template-columns: repeat(3, 4.2rem); gap: 0.7rem 1.4rem; justify-content: center; }
-.takeover .pin-keys button { width: 4.2rem; height: 4.2rem; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.14); background: rgba(255, 255, 255, 0.08); color: #fff; font-size: 1.75rem; font-weight: 500; cursor: pointer; backdrop-filter: blur(8px); transition: background .12s, transform .08s; }
+.takeover .pin-keys { display: grid; grid-template-columns: repeat(3, minmax(0, 5.6rem)); gap: 0.35rem 0.5rem; justify-content: center; }
+.takeover .pin-keys button { width: 100%; height: 2.7rem; border-radius: 0.85rem; border: 1px solid rgba(255, 255, 255, 0.14); background: rgba(255, 255, 255, 0.08); color: #fff; font-size: 1.35rem; font-weight: 500; cursor: pointer; backdrop-filter: blur(8px); transition: background .12s, transform .08s; }
 .takeover .pin-keys button:active { background: rgba(195, 232, 143, 0.35); transform: scale(0.94); }
 .takeover .pin-keys button:focus-visible, .takeover .pin-ok:focus-visible { outline: 3px solid var(--lime); outline-offset: 3px; }
 .takeover .pin-keys .pin-word { background: transparent; border-color: transparent; font-size: 1rem; font-weight: 600; color: rgba(255, 255, 255, 0.8); }
-.takeover .pin-ok { display: block; width: min(100%, 17rem); margin: 1rem auto 0; min-height: 3.4rem; border: 0; border-radius: 999px; background: var(--lime); color: #0a231c; font-size: 1.15rem; font-weight: 700; cursor: pointer; box-shadow: 0 10px 28px rgba(195, 232, 143, 0.25); }
-.takeover .pin-ok:disabled { opacity: 0.35; box-shadow: none; }
-.takeover .pin-hint { margin: 0.9rem 0 0; font-size: 0.85rem; color: rgba(255, 255, 255, 0.5); }
+.takeover .pin-keys .pin-ok { border: 0; background: var(--lime); color: #0a231c; font-size: 1rem; font-weight: 700; box-shadow: 0 6px 18px rgba(195, 232, 143, 0.25); }
+.takeover .pin-keys .pin-ok:disabled { opacity: 0.4; box-shadow: none; }
+.takeover .pin-hint { margin: 0.45rem 0 0; font-size: 0.78rem; color: rgba(255, 255, 255, 0.5); }

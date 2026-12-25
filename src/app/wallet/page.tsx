@@ -1827,11 +1827,10 @@ function Approve({
             {["1", "2", "3", "4", "5", "6", "7", "8", "9"].map((k) => (
               <button key={k} type="button" onClick={() => pressKey(k)}>{k}</button>
             ))}
-            <button type="button" className="pin-word" onClick={() => { setPin(""); voice.speakPrivate("Cleared"); }}>Clear</button>
-            <button type="button" onClick={() => pressKey("0")}>0</button>
             <button type="button" className="pin-word" onClick={() => { setPin((p) => p.slice(0, -1)); voice.speakPrivate("Deleted"); }}>Delete</button>
+            <button type="button" onClick={() => pressKey("0")}>0</button>
+            <button type="button" className="pin-ok" onClick={confirmPin} disabled={pin.length !== 4}>Confirm</button>
           </div>
-          <button type="button" className="pin-ok" onClick={confirmPin} disabled={pin.length !== 4}>Confirm</button>
           <p className="pin-hint">Demo PIN 2027 · pretend money</p>
         </section>
       )}
