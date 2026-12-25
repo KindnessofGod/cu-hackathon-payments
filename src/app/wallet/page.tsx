@@ -23,8 +23,9 @@ import "./wallet-v5.css";
 
 /** Guided demo only (pretend money, a simulated wallet). The PIN is public on purpose and checked here, not by a bank. */
 const DEMO_PIN = "2027";
-const DEMO_PIN_PROMPT = "Type your 4 number PIN, then press Confirm. In this demo, the PIN is 2 0 2 7.";
-const DEMO_PIN_WRONG = "That PIN is not right. Try again. In this demo, the PIN is 2 0 2 7.";
+// The PIN is never spoken. Each key says its number, so the customer is asked to use an earpiece.
+const DEMO_PIN_PROMPT = "Please put in your earpiece. Then type your 4 number PIN and press Confirm.";
+const DEMO_PIN_WRONG = "That PIN is not right. Please type it again.";
 const HELP_TEXT = "You can ask: who is this, how much is left, or say again. To pay, say pay, or press Approve payment. To refuse, say no, or press Refuse.";
 
 /** English text of the app's answers, for the screen and as the fallback voice. Same records as the server's. */
@@ -1500,6 +1501,13 @@ function Approve({
     say(DEMO_PIN_PROMPT);
   }
 
+  /** One key: say its number (the customer wears an earpiece), add it. */
+  function pressKey(k: string) {
+    if (pin.length >= 4) return;
+    voice.speakPrivate(k);
+    setPin((p) => (p + k).slice(0, 4));
+  }
+
   function confirmPin() {
     if (pin === DEMO_PIN) {
       setPinOpen(false);
@@ -1793,11 +1801,11 @@ function Approve({
         </ol>
       </aside>
       {pinOpen && (
-        <section className="pin-pad" aria-label="Enter your PIN">
+        <section className="pin-sheet" aria-label="Enter your PIN">
           <p className="pin-title">Enter your PIN</p>
           <p className="pin-say" aria-live="polite">{message}</p>
           <input
-            className="pin-field"
+            className="pin-hidden"
             type="password"
             inputMode="numeric"
             autoComplete="off"
@@ -1805,18 +1813,26 @@ function Approve({
             aria-label="PIN, 4 numbers"
             value={pin}
             autoFocus
-            onChange={(e) => setPin(e.target.value.replace(/\D/g, "").slice(0, 4))}
+            onChange={(e) => {
+              const next = e.target.value.replace(/\D/g, "").slice(0, 4);
+              if (next.length > pin.length) voice.speakPrivate(next.slice(-1));
+              setPin(next);
+            }}
             onKeyDown={(e) => { if (e.key === "Enter") confirmPin(); }}
           />
+          <div className="pin-dots" aria-hidden="true">
+            {[0, 1, 2, 3].map((i) => <span key={i} className={i < pin.length ? "on" : ""} />)}
+          </div>
           <div className="pin-keys">
             {["1", "2", "3", "4", "5", "6", "7", "8", "9"].map((k) => (
-              <button key={k} type="button" onClick={() => setPin((p) => (p + k).slice(0, 4))}>{k}</button>
+              <button key={k} type="button" onClick={() => pressKey(k)}>{k}</button>
             ))}
-            <button type="button" onClick={() => setPin("")}>Clear</button>
-            <button type="button" onClick={() => setPin((p) => (p + "0").slice(0, 4))}>0</button>
-            <button type="button" className="pin-ok" onClick={confirmPin} disabled={pin.length !== 4}>Confirm</button>
+            <button type="button" className="pin-word" onClick={() => { setPin(""); voice.speakPrivate("Cleared"); }}>Clear</button>
+            <button type="button" onClick={() => pressKey("0")}>0</button>
+            <button type="button" className="pin-word" onClick={() => { setPin((p) => p.slice(0, -1)); voice.speakPrivate("Deleted"); }}>Delete</button>
           </div>
-          <p className="pin-hint">Demo PIN: 2027 · pretend money</p>
+          <button type="button" className="pin-ok" onClick={confirmPin} disabled={pin.length !== 4}>Confirm</button>
+          <p className="pin-hint">Demo PIN 2027 · pretend money</p>
         </section>
       )}
       <div className="decide">
