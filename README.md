@@ -1,72 +1,87 @@
 <p align="center"><img src="public/icon-512.png" alt="Pay Alone logo" width="120"></p>
 
-# Pay Alone: a wallet for people who must operate alone
+# Pay Alone: an AI voice payment layer for people who must operate alone
 
-Payments for blind, elderly and non-reading people. Built on Interledger Open Payments (test network).
+Built first for **blind and visually impaired people**, and also for elderly people and people who cannot read. Entry in the CU Next Gen Hackathon 2026, Track 2 (Inclusive Payments and Financial Access), and submitted to SLAY HACKS. Built on Interledger **Open Payments**, on the **test network with play money**.
 
-### 👉 [Try the live app: payalone.vercel.app](https://payalone.vercel.app)
+> **Pay Alone is not a bank and holds no money.** Everything here uses play money on the Interledger test wallet or on a clearly labelled SIMULATED wallet. Nothing is real money. There are no real users or customers yet.
 
+### Try it in two minutes: [payalone.tech/demo](https://payalone.tech/demo)
+No sign-up, no keys, one device. A customer and a seller appear side by side, with **play money on the SIMULATED wallet**. Allow the microphone to talk to the voice assistant, or just tap. The **demo PIN is `2027`** (a fingerprint can be used instead where the device supports it). Details and caps: [`docs/JUDGE_DEMO.md`](docs/JUDGE_DEMO.md). Site: https://payalone.tech (also served at payalone.vercel.app). Seller app: `/merchant`. Customer app: `/wallet`.
 
-> **Status, 17 Nov 2026, night:** on the Interledger test wallet, through the hosted app: a one-time payment with consent on the wallet's page, a weekly spending limit set once, payments approved inside the app under that limit (including with Touch ID on an iPad), and the wallet refusing a payment over it. The customer can talk about a request by voice in five languages. "Stop everything" has so far run only against the SIMULATED wallet. The native iPad app is built and installs, but iPadOS has not yet let it open (see Limitations).
-
-Live: https://payalone.vercel.app (seller: `/merchant`, customer: `/wallet`).
-
-<p align="center"><a href="https://payalone.vercel.app"><img src="docs/img/home.png" alt="Pay Alone home screen: I am paying, I am selling" width="760"></a></p>
-
-*The live home screen at payalone.vercel.app (screenshot taken 27 Nov 2026). The seller page asks for a merchant key, and the customer page starts with device setup, so only the home screen is shown here.*
-
-## The customer app
-<p align="center"><img src="docs/img/customer-app.png" alt="Pay Alone customer app on an iPad: pay code, amount left to spend this week, weekly spending chart, people you pay, recent activity, and the voice orb" width="760"></p>
-
-*The customer app on an iPad, 18 Nov 2026, on the Interledger test wallet with play money. It shows the pay code, what is left of the weekly limit, this week's spending, people paid, recent activity and the voice assistant starting up.*
-
-## Two ways to approve a payment
-<p align="center"><img src="docs/img/two-approval-paths.svg" alt="Diagram: path 1 is the app with fingerprint approval; path 2 is a phone call from any phone with a keypad PIN that is never spoken" width="900"></p>
-
-1. **App with fingerprint approval (the original idea).** Built in this repo and live on the hosted demo, on the Interledger test wallet or the SIMULATED wallet.
-2. **Phone call from any phone, keypad PIN never spoken.** A separate prototype, not part of this hosted demo.
-
-In both, the AI never approves, pays or confirms money. Voice is only the interface. The diagram is a drawing of the design, not a screenshot. No real money moves.
+<p align="center"><a href="https://payalone.tech/demo"><img src="docs/img/home.png" alt="Pay Alone home screen: I am paying, I am selling" width="760"></a></p>
 
 ## The problem
-Blind, elderly and non-reading Nigerians often cannot use their own money alone. Banks refuse cards, and apps and ATMs do not talk, so they hand a card and PIN to a helper. Helpers sometimes steal. See `docs/PITCH_EVIDENCE.md`.
+Blind, elderly and non-reading Nigerians often cannot use their own money alone. Banks refuse cards, and apps and ATMs do not talk, so they hand a card and PIN to a helper. Helpers sometimes steal. Evidence: [`docs/PITCH_EVIDENCE.md`](docs/PITCH_EVIDENCE.md).
 
-## Who it is for
-People who cannot complete a payment on their own today: blind and visually impaired people, elderly people, and people who cannot read.
+## The flow
+1. **Customer** has a **pay code** (six digits, spoken aloud) and a **QR code**. They can put it on their lock screen.
+2. **Seller (vendor)** scans or types the pay code, enters an amount, and sends a **request**. The customer never types an amount.
+3. **Pay Alone's AI voice** talks to the customer: it reads the request and the exact amount that will leave the account, **taken from the wallet's quote**, and answers questions ("who is this?", "how much is left?").
+4. The **customer approves inside the app** with a **fingerprint** (WebAuthn passkey) or a **PIN** (the demo PIN is `2027`, play money only). The PIN is never spoken. Doing nothing refuses.
+5. The payment goes through **only inside the spending limit** the customer set once on their wallet's own consent page. The **wallet**, not our server, refuses anything over it. "Stop everything" cancels the permission.
 
-## The idea
-Remove the helper.
+## Savings and practice investing
+The customer app has a **Save and invest** section. **Saving** moves play money to a Pay Alone savings wallet with an Open Payments payment, approved the same way as any payment. **Practice investing** sends play money to a Pay Alone practice wallet and records shares at a live share price (Nigerian and US stocks). **No real shares are bought, it is not financial advice, and real investing would need a licensed broker partner.**
 
-- The person approves a spending limit **once** on their wallet's own consent page.
-- After that, whoever wants money sends a **request**. The person never types an amount.
-- The app reads back the exact amount that will leave the account, taken from the wallet's quote.
-- They approve inside the app. The whole screen is one button, so there is nothing to aim at. Doing nothing refuses.
-- The **wallet**, not our server, refuses anything over the limit. "Stop everything" cancels the permission.
+## How the AI is kept away from money
+- The AI **never approves, pays or confirms** money. Voice is only the interface.
+- Every amount shown or spoken comes from the **wallet's quote**, not from what anyone said.
+- The voice assistant only gets the customer's own records and the quote. Its tools can *prepare* a payment and open the approval prompt. **Only the fingerprint or PIN approves**, and approval is checked on the **server**, tied to that one quote and amount, single use.
+- The AI is told to say "paid" only when the wallet confirmed it.
+- Money is integer minor units with asset code and scale. No floats.
+- Honest limit: the voice is a language model and can misspeak, so the screen always shows the exact amount.
 
-Voice is the interface only. It never approves money.
+## Accessibility
+- The whole approval screen is one large target; there is nothing to aim at.
+- Every screen speaks where you are and what to press next; no silent dead ends.
+- Voice in five languages: English, Nigerian Pidgin, Yoruba, Hausa, Igbo (Igbo through Spitch; ElevenLabs Agents do not support Igbo, so the live conversation falls back to English).
+- Spoken read-back of requests, results and what is left. PIN keys are announced privately and the PIN is never read out.
+- Public accessibility statement at `/accessibility`. **Not yet tested with VoiceOver or TalkBack, and not yet reviewed by a native speaker for the non-English wording.**
 
-## The two apps
-One deployment, two separate apps. Each has its own wallet address and its own key. They share no memory; they meet only through Open Payments and the stored payment request.
+## Tech stack
+| Layer | What we use |
+|---|---|
+| App | Next.js (React, TypeScript), hosted on **Vercel** |
+| Payments | **Interledger Open Payments** (`@interledger/open-payments`), test wallet wallet.interledger-test.dev |
+| Approval | **WebAuthn** passkeys (fingerprint), plus a play-money demo PIN; verified on the server |
+| Live voice conversation | **ElevenLabs Agents** (real-time) with **Gemini 2.5 Flash** as the language model, run by ElevenLabs |
+| Speech to text for short answers ("pay", "no") | **OpenAI**, then **Groq** Whisper, then **ElevenLabs** speech to text, then **Spitch**; browser speech recognition as a last fallback |
+| Text to speech | **ElevenLabs** (English, Pidgin, Yoruba, Hausa) and **Spitch** (Igbo, and backup) |
+| Data | **Postgres** (Supabase) in the hosted app; a local JSON file when `DATABASE_URL` is empty |
+| Other | three.js (voice orb), Web Push, ntfy and Brevo for judge alerts |
 
-| App | Path | What it does |
-|---|---|---|
-| Seller | `/merchant` | Enter the customer's pay code (type it, scan it, or pick a recent customer) and an amount. Creates an incoming payment on the seller's wallet and shows what the wallet reports as received. |
-| Customer | `/wallet` | Shows a pay code. Hears each request, approves or refuses it, sets a spending limit, and can stop everything. |
+Third-party services, libraries and prior work: [`DISCLOSURES.md`](DISCLOSURES.md).
 
 ## How Open Payments is used
 1. `walletAddress.get` for both wallets (asset code and scale, auth and resource servers).
 2. Seller: non-interactive grant, then `incomingPayment.create` with the requested amount and an expiry.
 3. Customer: non-interactive grant, then `quote.create` against that incoming payment. Every amount shown or spoken comes from this quote.
-4. Consent, one of two ways:
-   - **No limit set:** an interactive `outgoing-payment` grant limited to the quote's debit amount. The customer confirms on the wallet's page, and the callback hash is verified before `grant.continue`.
-   - **Limit set:** one interactive grant with `limits.debitAmount` and a repeating `interval` (for example `R/2026-11-16T12:00:00Z/P1W`) and no receiver. Later payments need no redirect; the token is rotated when it is close to expiry.
-5. `outgoingPayment.create` with the quote id. A payment is only created with a valid approval for that exact quote and amount.
-6. The seller app polls its incoming payment. The Open Payments API has no push to clients.
+4. Consent: either a one-time interactive `outgoing-payment` grant limited to the quote's debit amount (callback hash verified), or one interactive grant with `limits.debitAmount` and a repeating `interval`, after which payments need no redirect.
+5. `outgoingPayment.create` with the quote id, only with a valid approval for that exact quote and amount.
+6. The seller app polls its incoming payment (Open Payments has no push to clients).
 7. "Stop everything" calls `grant.cancel`.
 
-Code: `src/lib/op/real.ts` (the SDK calls), `src/lib/domain.ts` (the journey), `src/lib/approval.ts` (per-payment approval).
+Code: `src/lib/op/real.ts`, `src/lib/domain.ts`, `src/lib/approval.ts`, `src/lib/passkey.ts`, `src/lib/voice/providers.ts`.
 
-## What works today
+## Implemented, Simulated, Planned (summary)
+| Area | Status |
+|---|---|
+| Seller request, customer approval, payment on the Interledger test wallet (play money) | **Implemented** |
+| Spending limit set once, payments approved in the app, wallet refuses over-limit | **Implemented** (test wallet) |
+| Fingerprint approval on the web (WebAuthn) | **Implemented**; paid on the owner's iPad Air 3 with Touch ID on 17 Nov |
+| Judge demo at `/demo` with demo PIN 2027 | **Simulated** wallet, play money |
+| Live voice assistant and spoken read-back | **Implemented**, but a language model; not yet tested with many real voices |
+| Savings (play money) | **Implemented** as an Open Payments payment to a Pay Alone savings wallet (test wallet); in `/demo` it runs on the simulated wallet |
+| Practice investing | **Simulated**: the payment is real test money to a practice wallet, the shares are only a record at the live price; no real shares, not advice |
+| "Stop everything" | **Simulated** wallet only so far; **Planned** on the real test wallet |
+| Native iPad app (`ios/`) | Written and installed; **has not opened** (iPadOS certificate check failed) |
+| Lock-screen alerts (Web Push) | Built; **did not deliver on our test iPad**; demo keeps the app open instead |
+| Igbo turn-by-turn conversation, USSD / feature phones, VoiceOver testing, native-speaker review | **Planned** |
+| Real money, a licensed partner, any real users or customers | **None. Not built, not claimed.** |
+
+<details><summary>Full feature-by-feature table (dated, with test notes)</summary>
+
 | Feature | Implemented | Simulated | Planned |
 |---|---|---|---|
 | Seller requests, customer approves, payment made | yes, on the real test wallet (one-time consent) | also runs on the pretend wallet |  |
@@ -102,54 +117,34 @@ Code: `src/lib/op/real.ts` (the SDK calls), `src/lib/domain.ts` (the journey), `
 | USSD / feature-phone access |  |  | yes (not started) |
 | Hosted URL and deployed storage | yes (Vercel and Supabase) |  |  |
 
-## Try it (judges)
-**One-device judge demo (simulated wallet):** open https://payalone.vercel.app/demo. A customer with a ₦50,000 weekly limit and a seller appear side by side on one device, no setup. This runs on the SIMULATED wallet with play money, never the real Interledger test wallet. Live voice turns on by itself for every visitor, with no sign-up, request or key; it is capped per browser, per connection and per day to protect costs, and the demo always works by touch if a cap is reached. Details: [`docs/JUDGE_DEMO.md`](docs/JUDGE_DEMO.md).
-
-**Hosted, real test wallet:** open https://payalone.vercel.app/merchant (seller) on one device and https://payalone.vercel.app/wallet (customer) on another, for example a laptop and a phone or tablet.
-1. Customer: set up the device (the customer wallet address is filled in). Note the six-digit pay code.
-2. Seller: type the pay code and an amount such as 0.01, and send.
-3. Customer: the request fills the screen. Tap once: it is read aloud, then the app listens. Ask "who is this?" or "how much is left?", then say "pay" (or tap twice) or "no". Allow the microphone when asked.
-4. With no spending limit, the payment goes to the wallet's own consent page. That page needs the test wallet account that owns the customer address, so a judge cannot finish this step on the hosted demo; the 3-minute video shows it, and `BUILD_LOG.md` records each real run. To run every step yourself with your own test wallet, use the local setup below with your own keys.
-
-**Simulated, every step, no accounts:** the local setup below with `npm run dev:mock`. A yellow SIMULATED banner shows on every screen.
-
-The demo script is in `docs/DEMO_SCRIPT.md`.
+</details>
 
 ## Run it locally
 Needs Node 20 or newer.
 
 ```bash
 npm install
-```
-
-```bash
 npm run dev:mock
 ```
 
-Open http://localhost:3000. This runs against the **simulated** wallet: a yellow SIMULATED banner shows on every screen and no Open Payments calls are made.
-
-To check the whole journey without clicking, keep the app running and, in a second terminal:
+Open http://localhost:3000. This runs on the **simulated** wallet: a yellow SIMULATED banner shows on every screen and no Open Payments calls are made. With no `DATABASE_URL`, data is kept in a local file. Voice needs your own keys in `.env` (copy `.env.example`; keys such as `ELEVENLABS_API_KEY`, `SPITCH_API_KEY`, `OPENAI_API_KEY`, `GROQ_API_KEY`); without them the demo works by touch with the browser's voice.
 
 ```bash
-npm run e2e
+npm test      # unit tests: money, intervals, approval, callback hash
+npm run e2e   # whole simulated journey, with the app running
 ```
 
-Unit tests (money, intervals, approval, callback hash):
+### With the real test wallet
+1. Create an account at https://wallet.interledger-test.dev, add play money and two wallet addresses (seller, customer).
+2. In Settings > Developer Keys, generate a key for each. Keep the `private.key` files out of git.
+3. Copy `.env.example` to `.env`, set `MOCK_OP=0`, fill in the addresses, key ids, keys and `APP_SECRET`.
+4. `npm run dev`.
 
-```bash
-npm test
-```
-
-### With the real test wallet (not yet verified by us)
-1. Create an account at https://wallet.interledger-test.dev (the only real detail needed is an email), add an account with play money, and add two wallet addresses: one for the seller, one for the customer.
-2. In Settings > Developer Keys, generate a key for each wallet address. Keep the downloaded `private.key` files out of git.
-3. Copy `.env.example` to `.env`, set `MOCK_OP=0`, and fill in the wallet addresses, key ids, keys and `APP_SECRET`.
-4. Run `npm run dev`.
-
-## The native iPad app (optional, for the live demo)
-The website is the prototype judges can reproduce. For the live demo there is also a small native iPad app in `ios/`, so the fingerprint is Apple's ordinary Touch ID prompt instead of the website passkey sheet. It is built without a Mac on GitHub's macOS runners (`.github/workflows/ios.yml`, unsigned) and installed with Sideloadly using a free Apple ID (the app then runs for 7 days). It loads the same hosted app; only the fingerprint step differs.
+The hosted demo cannot finish the real wallet's consent step for a judge (it needs the account that owns the customer address); the video shows it and `BUILD_LOG.md` records each real run.
 
 ## Limitations
+- Pay Alone is **not a bank**. Nothing here is real money, and there are no real users or customers.
+- The demo PIN (2027) is public on purpose and works only for play-money demo customers.
 - The native iPad app has not opened on the owner's iPad: iPadOS's online "Verify App" check for the free developer certificate fails on the owner's mobile connection (also with a VPN, after a network reset, and for a bare test app). It will be retried on Wi-Fi. The website version does everything the app does except the plain Touch ID prompt and the no-tap start.
 - The live voice is a language model: it can misspeak. Mitigations: it only receives the quote's amounts, the screen always shows the exact amount, and only the fingerprint approves. Conversation audio goes to ElevenLabs.
 - Fallback voice answers are matched against short word lists per language (written by Claude, not checked by a native speaker). Only answers of nine words or fewer count; "pay" opens the fingerprint prompt and never pays by itself.
@@ -165,11 +160,8 @@ The website is the prototype judges can reproduce. For the live demo there is al
 - People without a smartphone or tablet are not covered.
 - We assume the public Interledger test wallet is the approved environment; the organizers have not yet confirmed it to us.
 
-## Submitted version
-Commit hash: (record at submission time)
-
 ## Documents
-`docs/BUILD_PROMPT.md` (the build task), `docs/hackathon-participant-guide.md` (rules), `docs/open-payments-technical-findings.md`, `docs/solution-direction-no-helper-wallet.md`, `docs/VOICE_PLAN.md`, `docs/OPEN_ITEMS.md`, `docs/PITCH_EVIDENCE.md`, `DISCLOSURES.md`, `BUILD_LOG.md`, `CLAUDE.md`.
+`docs/JUDGE_DEMO.md`, `docs/DEMO_SCRIPT.md`, `docs/BUILD_PROMPT.md`, `docs/hackathon-participant-guide.md`, `docs/open-payments-technical-findings.md`, `docs/solution-direction-no-helper-wallet.md`, `docs/VOICE_PLAN.md`, `docs/OPEN_ITEMS.md`, `docs/PITCH_EVIDENCE.md`, `DISCLOSURES.md`, `BUILD_LOG.md`, `CLAUDE.md`.
 
 ## AI assistance
-This project was built with AI assistance. Claude (Anthropic) helped with the research (problem evidence, Open Payments and ATM accessibility research) and wrote much of the code (Claude Code), under the team's direction; the team reviewed, ran and tested it. Details, prior work and all third-party services and libraries: [`DISCLOSURES.md`](DISCLOSURES.md).
+This project was built with AI assistance. Claude (Anthropic) helped with the research and wrote much of the code (Claude Code), under the team's direction; the team reviewed, ran and tested it. Details, prior work and all third-party services: [`DISCLOSURES.md`](DISCLOSURES.md).
