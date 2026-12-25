@@ -1,6 +1,9 @@
 import Link from "next/link";
 import { Label, Wave } from "./Brand";
 
+/** The business demo is the Books app (pretend shop for each visitor). */
+export const BOOKS_DEMO_URL = "https://app.payalone.tech/books";
+
 const WHATSAPP = "https://wa.me/2349161250204?text=Hi%20Sophie";
 
 /* One clear choice: which demo to try. WhatsApp sits below as a small extra. */
@@ -29,7 +32,7 @@ export function TalkChoice() {
             <span className="her">Written down. Ask me your profit anytime.</span>
           </div>
           <p className="jg-say">Say a sale, hear your profit, see who owes you.</p>
-          <Link href="/demo?part=business" className="pa-btn lime">Try Business <span aria-hidden="true">→</span></Link>
+          <a href={BOOKS_DEMO_URL} className="pa-btn lime">Try Business <span aria-hidden="true">→</span></a>
         </section>
       </div>
       <div className="tc-wa">

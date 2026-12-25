@@ -4,6 +4,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AppBar, Icon } from "@/components/ui";
 import BusinessDemo from "@/components/BusinessDemo";
+import { BOOKS_DEMO_URL } from "@/components/brand/TalkChoice";
 import { api, errorText } from "@/lib/client";
 import { GUIDE, guideAfter, guideText, type GuideEvent, type Heard } from "@/lib/demoguide";
 import { CHIME_MS, playChime } from "@/lib/chime";
@@ -19,7 +20,8 @@ export default function DemoPage() {
   const [chosen, setChosen] = useState(false);
   useEffect(() => {
     const p = new URLSearchParams(window.location.search).get("part");
-    if (p === "business") setPart("biz");
+    // The business demo lives in the Books app.
+    if (p === "business") { window.location.replace(BOOKS_DEMO_URL); return; }
     if (p === "business" || p === "personal") setChosen(true);
   }, []);
   const [frame, setFrame] = useState(0); // changing this reloads both panes
@@ -187,7 +189,7 @@ export default function DemoPage() {
               <button className="lime-btn" onClick={begin} disabled={busy}>{busy ? "Setting up…" : "Start demo"}</button>
             </div>
           ) : <span>Business: Sophie does your accounting</span>}
-          <a href={part === "pay" ? "/demo?part=business" : "/demo?part=personal"}>Switch to {part === "pay" ? "Business" : "Personal"} <span aria-hidden="true">→</span></a>
+          <a href={part === "pay" ? BOOKS_DEMO_URL : "/demo?part=personal"}>Switch to {part === "pay" ? "Business" : "Personal"} <span aria-hidden="true">→</span></a>
         </nav>
         ) : (
         <section className="d5-pick" aria-label="Choose what to try">
@@ -195,7 +197,7 @@ export default function DemoPage() {
           <button className="d5-card" aria-pressed={part === "pay"} onClick={() => setPart("pay")}>
             <span className="n">01</span><b>Send money between two phones</b><span className="s">A shop asks. A customer hears it and approves it alone.</span>
           </button>
-          <button className="d5-card" aria-pressed={part === "biz"} onClick={() => setPart("biz")}>
+          <button className="d5-card" aria-pressed={part === "biz"} onClick={() => window.location.assign(BOOKS_DEMO_URL)}>
             <span className="n">02</span><b>Run a business with Sophie</b><span className="s">Say a sale, hear your profit, see who owes you.</span>
           </button>
         </section>
