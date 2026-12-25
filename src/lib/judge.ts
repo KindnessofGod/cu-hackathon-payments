@@ -162,7 +162,7 @@ export async function listJudgeRequests(): Promise<JudgeRequest[]> {
 }
 
 /**
- * One-tap judge access, no form and no owner approval. Meant for the hackathon days: it is approved at once,
+ * One-tap judge access, no form and no owner approval. Meant for the days when reviewers are trying the demo: it is approved at once,
  * with the same hard caps as a reviewed judge plus a daily ceiling on how many instant passes are handed out.
  * Turn it off with JUDGE_INSTANT=0.
  */

@@ -1,6 +1,6 @@
 # Pitch evidence summary (for the inclusion case)
 
-Short version for the repo. The full research (34 sourced user stories, 32 first-hand quotes, past-winner analysis, scoring) is in the owner's Claude Project "CU BUILD HACKATHON": `user-stories-disability-elderly-banking.md` and `hackathon-research-report-best-problem.md`. Check each figure at its source before putting it on a slide; most were read as page summaries.
+Short version for the repo. The full research (34 sourced user stories, 32 first-hand quotes, past-winner analysis, scoring) is in the owner's Claude Project: `user-stories-disability-elderly-banking.md` and `research-report-best-problem.md`. Check each figure at its source before putting it on a slide; most were read as page summaries.
 
 ## The problem in one paragraph
 Many blind, elderly and non-reading Nigerians have money in an account but cannot use it alone. Banks refuse cards, apps and ATMs do not talk, so they hand their card and PIN to a helper. Helpers (strangers at ATMs, and sometimes relatives) swap cards and take money. The fix people are offered is to depend on someone else.

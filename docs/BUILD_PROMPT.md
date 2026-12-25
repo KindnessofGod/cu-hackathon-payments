@@ -1,10 +1,10 @@
-# BUILD PROMPT: Open Payments demo for the CU Next Gen Hackathon 2026
+# BUILD PROMPT: Open Payments demo
 
 You are the builder agent. Read this whole file, then `CLAUDE.md`, then the three context docs listed in "Read first". Work on a branch, commit often, and keep `BUILD_LOG.md` current.
 
 ## 0. The situation in six lines
 
-- Competition: CU Next Gen Hackathon 2026 (Covenant University), built on Interledger **Open Payments**. Track 2: Inclusive Payments and Financial Access.
+- Event: a student competition built on Interledger **Open Payments**. Track: inclusive payments and financial access.
 - **Submission deadline: Wednesday 18 Nov 2026, 5:00 PM WAT.** Today is Monday 16 Nov. Plan for finishing build by Tuesday night, with Wednesday morning for the demo video and submission.
 - The builder (Agbo Kindness, a final-year student, student budget, iPad and Windows PC, no Mac) needs a **working, honest demo**, not a slide deck.
 - Product vision: a wallet that blind, elderly and non-reading people operate alone, with no helper. Voice and fingerprint come later. **Right now the job is the core payment transaction, app to app, done properly with Open Payments.** Voice is icing and must be planned for, not built yet.
@@ -13,7 +13,7 @@ You are the builder agent. Read this whole file, then `CLAUDE.md`, then the thre
 
 ## 1. Read first (in this order)
 
-1. `docs/hackathon-participant-guide.md`: the organizers' rules, dates, submission items, judging.
+1. `docs/event-rules.md`: the organizers' rules, dates, submission items, judging.
 2. `docs/open-payments-technical-findings.md`: how Open Payments works (grants, limits, tokens, what the API cannot do) and six unconfirmed items.
 3. `docs/solution-direction-no-helper-wallet.md`: the product direction and design decisions.
 4. `docs/VOICE_PLAN.md`: how voice plugs in later (interface only for now).
@@ -101,7 +101,7 @@ If these are not available when you start, build the whole app against a **clear
 - [ ] README has: problem, users, track, how Open Payments is used, setup, **one-command local run**, hosted URL, test instructions with test wallet steps, limitations.
 - [ ] README has a table **Implemented / Simulated / Planned**, kept honest.
 - [ ] `DISCLOSURES.md`: AI assistance (Claude was used to write code), prior work, dependencies and licences.
-- [ ] `BUILD_LOG.md`: dated log of what was built when (the competition build window opened after the Sunday 15 Nov onboarding call).
+- [ ] `BUILD_LOG.md`: dated log of what was built when (the build window opened after the Sunday 15 Nov onboarding call).
 - [ ] Commit hash of the submitted version recorded in the README at submission time; after submission, Hacker House improvements go on a new branch/tag and the original stays intact.
 - [ ] No keys, tokens, passwords or personal data in the repo, screenshots, logs or video.
 - [ ] Demo video script in `docs/DEMO_SCRIPT.md`, max 3 minutes: user problem (20 s), working app-to-app payment on the test network (90 s), failure and cap enforcement (40 s), what is simulated or planned (20 s), next steps (10 s).

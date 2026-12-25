@@ -62,7 +62,7 @@ See `VOICE_PLAN.md`. Update from the owner's tests: Spitch and ElevenLabs beat l
 3. Launch languages: English and Pidgin first, others as stretch.
 4. Whether laptops can run Docker for a local Rafiki.
 
-## Hackathon dates that constrain this
+## Event dates that constrain this
 - Onboarding Sun 15 Nov, 2 PM WAT. Competitive building starts after it; earlier code must be disclosed.
 - **Submission Wed 18 Nov, 5 PM WAT.**
 - Finalists notified Thu 19 Nov 7 AM; Hacker House Thu 19 and Fri 20; final pitch Sat 21 Nov (5-minute demo plus 3-minute Q&A).

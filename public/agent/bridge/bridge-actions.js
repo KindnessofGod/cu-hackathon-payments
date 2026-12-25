@@ -1,4 +1,4 @@
-// Pay Alone's shared action (Cognizant Open Agentic Web action bridge): another site's agent ASKS the person to pay.
+// Pay Alone's shared action (Open Agentic Web action bridge): another site's agent ASKS the person to pay.
 // It runs in a small window on payalone.tech. The person presses Enter to send the request to their Pay Alone,
 // where they approve it themselves (tap, fingerprint or PIN). Nothing here pays. Play money in the demo.
 const CALLERS = ["https://payalone.tech", "https://www.payalone.tech", "https://pay-alone.vercel.app", "http://localhost:3000"];
