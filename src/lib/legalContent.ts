@@ -2,7 +2,7 @@
 // Re-check against the legal safety rule whenever a feature, provider or cookie is added.
 export type Section = { h: string; b: (string | string[])[]; table?: string[][] };
 export type LegalDoc = { title: string; intro: string; sections: Section[] };
-export const LEGAL_UPDATED = "18 December 2026";
+export const LEGAL_UPDATED = "25 December 2026";
 export const LEGAL_EMAIL = "kindness@ikangrowthenterprise.com.ng";
 export const legal: Record<"privacy" | "terms" | "refunds" | "cookies" | "accessibility" | "deletion" | "contact", LegalDoc> = {
   "privacy": {
@@ -49,7 +49,7 @@ export const legal: Record<"privacy" | "terms" | "refunds" | "cookies" | "access
         "h": "Who we share data with",
         "b": [
           [
-            "Service providers that run Pay Alone: Vercel, which hosts the site and runs privacy-friendly page-view analytics (United States and other regions); Supabase, which stores demo data (database provider); ElevenLabs and Spitch, which turn text into speech for the read-aloud and demo voice (only the text to be spoken is sent); Brevo, which sends email we write to you. If our own listening is unavailable, your browser's built-in speech recognition may be used for a spoken yes or no (in Chrome this is handled by Google under its own terms).",
+            "Service providers that run Pay Alone: Vercel, which hosts the site and runs privacy-friendly page-view analytics (United States and other regions); Supabase, which stores demo data (database provider); ElevenLabs and Spitch, which turn text into speech for the read-aloud and demo voice (only the text to be spoken is sent); OpenAI, Groq, ElevenLabs and Spitch, which turn a short spoken answer to a payment request (such as 'pay' or 'no') into text (only that recording is sent, and we do not store it); Brevo, which sends email we write to you. If our own listening is unavailable, your browser's built-in speech recognition may be used for a spoken yes or no (in Chrome this is handled by Google under its own terms).",
             "Our licensed payment partner, when real-money services start, so it can verify you and move money you approve.",
             "Regulators, police or courts when the law requires it.",
             "We do not sell or rent personal data."
