@@ -44,7 +44,8 @@ const HELP: Record<Lang, string[]> = {
 };
 
 const PAY: Record<Lang, string[]> = {
-  en: ["pay", "yes", "yeah", "approve", "send", "okay", "ok", "go ahead"],
+  // "p", "pe", "pei", "pee" and "paid" are how speech-to-text writes a lone, clipped "pay" (heard live on 25 Dec as "P").
+  en: ["pay", "p", "pe", "pei", "pey", "pee", "paid", "pays", "yes", "yeah", "approve", "send", "okay", "ok", "go ahead"],
   pcm: ["pay", "pay am", "yes", "oya", "send am", "make i pay", "okay", "ok"],
   yo: ["san", "sanwo", "beeni", "bee ni", "o da", "pay", "yes"],
   ig: ["kwuo", "kwuo ugwo", "ee", "eh", "kwu", "pay", "yes"],
