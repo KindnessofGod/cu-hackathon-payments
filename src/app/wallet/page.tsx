@@ -21,6 +21,10 @@ import * as openPeeps from "@dicebear/open-peeps";
 import "./dashboard.css";
 import "./wallet-v5.css";
 
+/** Guided demo only (pretend money, a simulated wallet). The PIN is public on purpose and checked here, not by a bank. */
+const DEMO_PIN = "2027";
+const DEMO_PIN_PROMPT = "Type your 4 number PIN, then press Confirm. In this demo, the PIN is 2 0 2 7.";
+const DEMO_PIN_WRONG = "That PIN is not right. Try again. In this demo, the PIN is 2 0 2 7.";
 const HELP_TEXT = "You can ask: who is this, how much is left, or say again. To pay, say pay, or press Approve payment. To refuse, say no, or press Refuse.";
 
 /** English text of the app's answers, for the screen and as the fallback voice. Same records as the server's. */
@@ -1244,6 +1248,9 @@ function Approve({
   const [hearing, setHearing] = useState<"" | "speaking" | "listening" | "thinking">("");
   const [talk, setTalk] = useState<{ who: "app" | "you"; text: string }[]>([]);
   const [message, setMessage] = useState("");
+  // Guided demo only (pretend money): every approval asks for a PIN on a keypad. The demo PIN is shown and said.
+  const [pinOpen, setPinOpen] = useState(false);
+  const [pin, setPin] = useState("");
   useEffect(() => stageSend("prompt", { id: request.id, text: message }), [message, request.id]);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const autoAsked = useRef(false);
@@ -1451,9 +1458,10 @@ function Approve({
       setHearing("speaking");
       if (said.intent === "pay") {
         setHearing("");
-        // Guided demo (play money): the customer's own spoken "pay" completes it. The real app still asks for
+        // Guided demo (play money): a spoken "pay" opens the PIN keypad. The real app still asks for
         // the fingerprint or a tap after a spoken yes.
-        await activate(true, Boolean(demoAlert(request)));
+        if (demoAlert(request)) return openPin();
+        await activate(true, false);
         return;
       }
       if (said.intent === "refuse") {
@@ -1479,6 +1487,28 @@ function Approve({
     const text = "I will stop listening now. Tap the screen to talk again.";
     setMessage(text);
     say(text);
+  }
+
+  /** Guided demo: open the PIN keypad (instead of paying at once) and say what to do. */
+  function openPin() {
+    if (hearing) askStop.current = true; // stop listening; the keypad takes over
+    setHearing("");
+    setPin("");
+    setPinOpen(true);
+    setMessage(DEMO_PIN_PROMPT);
+    say(DEMO_PIN_PROMPT);
+  }
+
+  function confirmPin() {
+    if (pin === DEMO_PIN) {
+      setPinOpen(false);
+      setPin("");
+      void activate(true, true);
+      return;
+    }
+    setPin("");
+    setMessage(DEMO_PIN_WRONG);
+    say(DEMO_PIN_WRONG);
   }
 
   /** spoken: the customer already heard the request and said "pay". */
@@ -1760,8 +1790,34 @@ function Approve({
           ))}
         </ol>
       </aside>
+      {pinOpen && (
+        <section className="pin-pad" aria-label="Enter your PIN">
+          <p className="pin-title">Enter your PIN</p>
+          <input
+            className="pin-field"
+            type="password"
+            inputMode="numeric"
+            autoComplete="off"
+            maxLength={4}
+            aria-label="PIN, 4 numbers"
+            value={pin}
+            autoFocus
+            onChange={(e) => setPin(e.target.value.replace(/\D/g, "").slice(0, 4))}
+            onKeyDown={(e) => { if (e.key === "Enter") confirmPin(); }}
+          />
+          <div className="pin-keys">
+            {["1", "2", "3", "4", "5", "6", "7", "8", "9"].map((k) => (
+              <button key={k} type="button" onClick={() => setPin((p) => (p + k).slice(0, 4))}>{k}</button>
+            ))}
+            <button type="button" onClick={() => setPin("")}>Clear</button>
+            <button type="button" onClick={() => setPin((p) => (p + "0").slice(0, 4))}>0</button>
+            <button type="button" className="pin-ok" onClick={confirmPin} disabled={pin.length !== 4}>Confirm</button>
+          </div>
+          <p className="pin-hint">Demo PIN: 2027 · pretend money</p>
+        </section>
+      )}
       <div className="decide">
-        <button className="approve-now" onClick={() => void activate(false, true)} disabled={busy || !ready}>
+        <button className="approve-now" onClick={() => (demoAlert(request) ? openPin() : void activate(false, true))} disabled={busy || !ready}>
           <Icon name={needsFinger ? "finger" : "check"} size={26} />
           {busy ? "Paying…" : needsFinger ? "Approve with fingerprint" : "Approve payment"}
         </button>

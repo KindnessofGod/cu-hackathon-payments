@@ -35,7 +35,8 @@ export async function recordAnswer(opts: { maxMs?: number; silenceMs?: number; w
       const now = performance.now();
       if (blocks < 3) floor = Math.max(floor, rms);
       blocks++;
-      if (blocks > 3 && rms > Math.max(0.02, floor * 2.5)) {
+      // The floor is capped: a quick "pay" right after the prompt (or the prompt's echo) must not count as noise.
+      if (blocks > 3 && rms > Math.max(0.015, Math.min(floor * 2.5, 0.05))) {
         heardSpeech = true;
         lastLoud = now;
       }
