@@ -1496,6 +1496,7 @@ function Approve({
     setPin("");
     setPinOpen(true);
     setMessage(DEMO_PIN_PROMPT);
+    setTalk((t) => [...t, { who: "app", text: DEMO_PIN_PROMPT }]);
     say(DEMO_PIN_PROMPT);
   }
 
@@ -1508,6 +1509,7 @@ function Approve({
     }
     setPin("");
     setMessage(DEMO_PIN_WRONG);
+    setTalk((t) => [...t, { who: "app", text: DEMO_PIN_WRONG }]);
     say(DEMO_PIN_WRONG);
   }
 
@@ -1793,6 +1795,7 @@ function Approve({
       {pinOpen && (
         <section className="pin-pad" aria-label="Enter your PIN">
           <p className="pin-title">Enter your PIN</p>
+          <p className="pin-say" aria-live="polite">{message}</p>
           <input
             className="pin-field"
             type="password"
