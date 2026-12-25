@@ -63,9 +63,12 @@ export async function synthesize(text: string, lang: Lang, opts: { elevenKey?: s
 // and Pidgin. Either one backs up the other.
 const ELEVEN_STT_MODEL = process.env.ELEVENLABS_STT_MODEL || "scribe_v1";
 const ELEVEN_STT_LANG: Record<Lang, string | undefined> = { en: "eng", pcm: undefined, yo: "yor", ig: "ibo", ha: "hau" };
-const STT_ORDER: Record<Lang, Provider[]> = {
-  en: ["elevenlabs", "spitch"],
-  pcm: ["elevenlabs", "spitch"],
+// English and Pidgin: OpenAI first, then Groq Whisper, both primed with the words we expect (a lone "pay" was
+// written as "P" by ElevenLabs Scribe on 25 Dec). A service with no key on the server is skipped.
+type Hearer = Provider | "openai" | "groq";
+const STT_ORDER: Record<Lang, Hearer[]> = {
+  en: ["openai", "groq", "elevenlabs", "spitch"],
+  pcm: ["openai", "groq", "elevenlabs", "spitch"],
   yo: ["spitch", "elevenlabs"],
   ig: ["spitch", "elevenlabs"],
   ha: ["spitch", "elevenlabs"],
@@ -94,6 +97,28 @@ async function elevenHear(wav: Uint8Array, lang: Lang, own?: string): Promise<st
   return data.text ?? "";
 }
 
+// The hint tells the model what a short answer to a payment request sounds like.
+const HINT = "A one or two word answer to a payment request: pay, no, refuse, yes, okay, who is this, how much is left, say again, help.";
+
+async function whisperLike(url: string, key: string | undefined, model: string, wav: Uint8Array): Promise<string> {
+  if (!key) throw new Error("no key");
+  const form = new FormData();
+  form.append("model", model);
+  form.append("file", new Blob([wav as BlobPart], { type: "audio/wav" }), "answer.wav");
+  form.append("language", "en");
+  form.append("prompt", HINT);
+  form.append("response_format", "json");
+  const res = await fetch(url, { method: "POST", headers: { authorization: `Bearer ${key}` }, body: form, signal: AbortSignal.timeout(TIMEOUT_MS) });
+  if (!res.ok) throw new Error(`${model} ${res.status}`);
+  const data = (await res.json()) as { text?: string };
+  return data.text ?? "";
+}
+
+const openaiHear = (wav: Uint8Array) =>
+  whisperLike("https://api.openai.com/v1/audio/transcriptions", process.env.OPENAI_API_KEY, process.env.OPENAI_STT_MODEL || "gpt-4o-mini-transcribe", wav);
+const groqHear = (wav: Uint8Array) =>
+  whisperLike("https://api.groq.com/openai/v1/audio/transcriptions", process.env.GROQ_API_KEY, process.env.GROQ_STT_MODEL || "whisper-large-v3-turbo", wav);
+
 async function spitchHear(wav: Uint8Array, lang: Lang): Promise<string> {
   if (!process.env.SPITCH_API_KEY) throw new Error("not available");
   const client = new Spitch({ apiKey: process.env.SPITCH_API_KEY, timeout: TIMEOUT_MS, maxRetries: 0 });
@@ -102,11 +127,13 @@ async function spitchHear(wav: Uint8Array, lang: Lang): Promise<string> {
 }
 
 /** Returns what was said and which service heard it, or throws if every service failed. */
-export async function transcribe(wav: Uint8Array, lang: Lang, opts: { elevenKey?: string } = {}): Promise<{ text: string; provider: Provider }> {
+export async function transcribe(wav: Uint8Array, lang: Lang, opts: { elevenKey?: string } = {}): Promise<{ text: string; provider: Hearer }> {
   const errors: string[] = [];
   for (const p of opts.elevenKey ? STT_ORDER[lang].filter((x) => x === "elevenlabs") : STT_ORDER[lang]) {
     try {
-      return { text: p === "spitch" ? await spitchHear(wav, lang) : await elevenHear(wav, lang, opts.elevenKey), provider: p };
+      const text =
+        p === "openai" ? await openaiHear(wav) : p === "groq" ? await groqHear(wav) : p === "spitch" ? await spitchHear(wav, lang) : await elevenHear(wav, lang, opts.elevenKey);
+      return { text, provider: p };
     } catch (e) {
       errors.push(`${p}: ${e instanceof Error ? e.message.slice(0, 80) : "failed"}`);
     }
