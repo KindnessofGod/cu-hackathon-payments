@@ -1,20 +1,23 @@
-<p align="center"><img src="public/icon-512.png" alt="Pay Alone logo" width="120"></p>
+<p align="center"><img src="docs/img/banner.png" alt="Pay Alone: pay by voice, approve alone" width="100%"></p>
 
-# Pay Alone: an AI voice payment layer for people who must operate alone
+<p align="center"><b>An AI voice payment layer for blind and visually impaired people first</b>, and for elderly people and people who cannot read.<br>Built on Interledger <b>Open Payments</b>. CU Next Gen Hackathon 2026, Track 2, and SLAY HACKS.</p>
 
-Built first for **blind and visually impaired people**, and also for elderly people and people who cannot read. Entry in the CU Next Gen Hackathon 2026, Track 2 (Inclusive Payments and Financial Access), and submitted to SLAY HACKS. Built on Interledger **Open Payments**, on the **test network with play money**.
-
-> **Pay Alone is not a bank and holds no money.** Everything here uses play money on the Interledger test wallet or on a clearly labelled SIMULATED wallet. Nothing is real money. There are no real users or customers yet.
+> **Pay Alone is not a bank and holds no money.** Everything here is play money on the Interledger test wallet or a clearly labelled SIMULATED wallet. There are no real users or customers yet.
 
 ### Try it in two minutes: [payalone.tech/demo](https://payalone.tech/demo)
-No sign-up, no keys, one device. A customer and a seller appear side by side, with **play money on the SIMULATED wallet**. Allow the microphone to talk to the voice assistant, or just tap. The **demo PIN is `2027`** (a fingerprint can be used instead where the device supports it). Details and caps: [`docs/JUDGE_DEMO.md`](docs/JUDGE_DEMO.md). Site: https://payalone.tech (also served at payalone.vercel.app). Seller app: `/merchant`. Customer app: `/wallet`.
+No sign-up, one device, play money. **Demo PIN: `2027`**. Allow the microphone to talk to the voice assistant, or just tap. Details: [`docs/JUDGE_DEMO.md`](docs/JUDGE_DEMO.md).
 
-<p align="center"><a href="https://payalone.tech/demo"><img src="docs/img/home.png" alt="Pay Alone home screen: I am paying, I am selling" width="760"></a></p>
+<p align="center"><img src="docs/img/flow.gif" alt="The demo flow: pay code, request, approval, PIN, paid" width="360"></p>
+
+## The flow
+<p align="center"><img src="docs/img/flow.png" alt="Five steps: pay code or QR, vendor request read aloud by the AI, fingerprint or PIN choice, approval, paid inside the limit" width="100%"></p>
+
+*Screenshots of the live demo at payalone.tech/demo, 25 Dec 2026, simulated wallet, play money.*
 
 ## The problem
 Blind, elderly and non-reading Nigerians often cannot use their own money alone. Banks refuse cards, and apps and ATMs do not talk, so they hand a card and PIN to a helper. Helpers sometimes steal. Evidence: [`docs/PITCH_EVIDENCE.md`](docs/PITCH_EVIDENCE.md).
 
-## The flow
+## The flow in words
 1. **Customer** has a **pay code** (six digits, spoken aloud) and a **QR code**. They can put it on their lock screen.
 2. **Seller (vendor)** scans or types the pay code, enters an amount, and sends a **request**. The customer never types an amount.
 3. **Pay Alone's AI voice** talks to the customer: it reads the request and the exact amount that will leave the account, **taken from the wallet's quote**, and answers questions ("who is this?", "how much is left?").
@@ -25,6 +28,8 @@ Blind, elderly and non-reading Nigerians often cannot use their own money alone.
 The customer app has a **Save and invest** section. **Saving** moves play money to a Pay Alone savings wallet with an Open Payments payment, approved the same way as any payment. **Practice investing** sends play money to a Pay Alone practice wallet and records shares at a live share price (Nigerian and US stocks). **No real shares are bought, it is not financial advice, and real investing would need a licensed broker partner.**
 
 ## How the AI is kept away from money
+<p align="center"><img src="docs/img/architecture.png" alt="Architecture: the voice AI only prepares a payment; only a fingerprint or PIN approves, checked on the server; the wallet enforces the limit" width="100%"></p>
+
 - The AI **never approves, pays or confirms** money. Voice is only the interface.
 - Every amount shown or spoken comes from the **wallet's quote**, not from what anyone said.
 - The voice assistant only gets the customer's own records and the quote. Its tools can *prepare* a payment and open the approval prompt. **Only the fingerprint or PIN approves**, and approval is checked on the **server**, tied to that one quote and amount, single use.
