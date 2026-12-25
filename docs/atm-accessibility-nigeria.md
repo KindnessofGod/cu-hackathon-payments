@@ -162,7 +162,7 @@ Open Payments today: not involved. Needs: verified screen scripts per bank and A
 Buildable now: a spoken script for one flow, marked as guidance and unverified. Not recommended for the demo: wrong guidance could cost money.
 Risks: menus change and differ by model; the phone cannot see the screen; it encourages cash use rather than direct payment.
 
-Recommendation for the hackathon: show A on test money (it is the existing journey, honestly labelled), mention B as the partner roadmap. Skip C in the demo.
+Recommendation for the demo: show A on test money (it is the existing journey, honestly labelled), mention B as the partner roadmap. Skip C in the demo.
 
 ## Open questions / unconfirmed
 1. Does the final 13 March 2026 CBN ATM text keep the 2% tactile rule or add anything for disability? Circular not read.

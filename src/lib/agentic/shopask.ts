@@ -1,4 +1,4 @@
-// A shop's agent asks Pay Alone for money through the action bridge (Cognizant Open Agentic Web).
+// A shop's agent asks Pay Alone for money through the action bridge (Open Agentic Web).
 // Plain code checks the ask here. The server then makes the same request the seller screen makes, to the demo
 // customer only (dollars, play money), and the customer approves it in their own Pay Alone screen. Nothing here pays. Play money.
 export const SHOP_ASK_MAX_CENTS = BigInt(10_000); // $100: the demo customer's weekly limit

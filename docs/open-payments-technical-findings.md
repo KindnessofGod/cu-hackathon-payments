@@ -23,7 +23,7 @@ A blind, elderly or non-reading person sends, pays and receives money entirely o
 - Rafiki is open source and ships a Local Playground: two mock wallets (Cloud Nine Wallet, Happy Life Bank) with the real Open Payments APIs, auth server and a mock account servicing entity, run with Docker.
 - The Interledger test wallet itself is also open source (interledger/testnet).
 - So a spoken, screen-reader-first consent screen could be built as the IdP of a mock wallet. This is real Open Payments software, not a fake.
-- Caveats: heavy to run (Docker, several services, Postgres, Redis). Rafiki docs say it must not be used in production by non-regulated entities. The hackathon guide says to use the test environment confirmed at onboarding, so ask whether a local Rafiki counts.
+- Caveats: heavy to run (Docker, several services, Postgres, Redis). Rafiki docs say it must not be used in production by non-regulated entities. The event guide says to use the test environment confirmed at onboarding, so ask whether a local Rafiki counts.
 
 ### 4. Tokens are short-lived, grants are not
 - Access tokens last 10 minutes by default. The client rotates them at the token's `manage` URL and gets a new token for the same grant.

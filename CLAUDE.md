@@ -1,7 +1,7 @@
 # CLAUDE.md: project context for any Claude session working in this repo
 
 ## What this project is
-Entry in the **CU Next Gen Hackathon 2026** (Covenant University, Interledger **Open Payments**), **Track 2: Inclusive Payments and Financial Access**. Owner: Agbo Kindness, 500-level Computer Engineering student, student budget, owns an iPad and a Windows PC, no Mac, no paid Apple developer account.
+Entry in a student competition built on Interledger **Open Payments**, track: inclusive payments and financial access. Owner: Agbo Kindness, 500-level Computer Engineering student, student budget, owns an iPad and a Windows PC, no Mac, no paid Apple developer account.
 
 Vision: a wallet that blind, elderly and non-reading people operate **alone**, with no helper (the helper is the security risk: card swaps, PIN sharing, relatives overdrawing). The person sets a spending cap once on the wallet's consent page; each payment is then approved inside our app (spoken read-back plus fingerprint later). Voice is the interface only; it never approves money.
 
@@ -20,12 +20,12 @@ The current priority is the **core Open Payments transaction, app to app** (rece
 
 ## Docs map
 - `docs/BUILD_PROMPT.md`: the task, scope, stack, checklist, timeline.
-- `docs/hackathon-participant-guide.md`: organizers' rules and rubric (captured 14 Nov from their Notion page; rules and FAQ toggles were not fully readable).
+- `docs/event-rules.md`: organizers' rules and rubric (captured 14 Nov from their public page; rules and FAQ toggles were not fully readable).
 - `docs/open-payments-technical-findings.md`: how Open Payments works plus six unconfirmed items.
 - `docs/solution-direction-no-helper-wallet.md`: design decisions and honest limits.
 - `docs/VOICE_PLAN.md`: voice decisions (Spitch and ElevenLabs beat local models in the owner's tests).
 - `docs/OPEN_ITEMS.md`: unknowns and questions for organizers.
-- `docs/PITCH_EVIDENCE.md`: short evidence summary for the inclusion case. Full research lives in the owner's Claude Project "CU BUILD HACKATHON".
+- `docs/PITCH_EVIDENCE.md`: short evidence summary for the inclusion case. Full research lives in the owner's Claude Project.
 
 ## Style
 Plain, direct English. Small commits with clear messages. Ask the owner only for the human tasks in `docs/BUILD_PROMPT.md` section 5 or for real product decisions.

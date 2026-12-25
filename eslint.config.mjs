@@ -13,7 +13,7 @@ const eslintConfig = defineConfig([
     "build/**",
     "next-env.d.ts",
     ".claude/**",
-    // Vendored Cognizant agent runtime and plain static agent files.
+    // Vendored agent runtime and plain static agent files.
     "public/agent/**",
     "public/agent-shop/**",
   ]),

@@ -1,8 +1,8 @@
-# CU Next Gen Hackathon: Participant Guide & Registration
+# Event rules: Participant Guide & Registration
 
-Source: the organizers' Notion page https://nextgencu.notion.site/CU-Next-Gen-Hackathon-Participant-Guide-Registration-415eb48b72668158af35f17fc39a12f3 (short link bit.ly/cunextgenhack). Captured 14 Nov and re-read 15 Nov 2026. Details marked "to be confirmed" on the page may have changed. Telegram: https://t.me/+zsB6mr8qM4JhODg8
+Source: the organizers' public participant page (link omitted from this copy). Captured 14 Nov and re-read 15 Nov 2026. Details marked "to be confirmed" on the page may have changed. Telegram: https://t.me/+zsB6mr8qM4JhODg8
 
-**Tagline:** Build for financial inclusion. A student hackathon building practical solutions with Interledger Open Payments. Open to students across all universities. Teams of 2 or more. Over 2 million NGN in prizes and rewards, plus swag and mentorship.
+**Tagline:** Build for financial inclusion. A student event building practical solutions with Interledger Open Payments. Open to students across all universities. Teams of 2 or more. Over 2 million NGN in prizes and rewards, plus swag and mentorship.
 
 ## Read on 15 Nov: what the page does and does not provide
 - It names **no wallets, API keys, credits, sandbox or starter code**. Tooling is deferred to the onboarding call: "Use the tools and testing environment confirmed during onboarding."

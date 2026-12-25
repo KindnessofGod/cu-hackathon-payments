@@ -1,6 +1,6 @@
 <p align="center"><img src="docs/img/banner.png" alt="Pay Alone: pay by voice, approve alone" width="100%"></p>
 
-<p align="center"><b>An AI voice payment layer for blind and visually impaired people first</b>, and for elderly people and people who cannot read.<br>Built on Interledger <b>Open Payments</b>. CU Next Gen Hackathon 2026, Track 2, and SLAY HACKS.</p>
+<p align="center"><b>An AI voice payment layer for blind and visually impaired people first</b>, and for elderly people and people who cannot read.<br>Built on Interledger <b>Open Payments</b>. Track: inclusive payments and financial access.</p>
 
 > **Pay Alone is not a bank and holds no money.** Everything here is play money on the Interledger test wallet or a clearly labelled SIMULATED wallet. There are no real users or customers yet.
 
@@ -163,10 +163,10 @@ The hosted demo cannot finish the real wallet's consent step for a judge (it nee
 - Our server holds the spending permission (encrypted at rest). The limit caps what a breach or a trick could cost.
 - The app has no login. A device is recognised by a cookie set at setup.
 - People without a smartphone or tablet are not covered.
-- We assume the public Interledger test wallet is the approved environment; the organizers have not yet confirmed it to us.
+- We assume the public Interledger test wallet is the approved environment; the event organizers have not yet confirmed it to us.
 
 ## Documents
-`docs/JUDGE_DEMO.md`, `docs/DEMO_SCRIPT.md`, `docs/BUILD_PROMPT.md`, `docs/hackathon-participant-guide.md`, `docs/open-payments-technical-findings.md`, `docs/solution-direction-no-helper-wallet.md`, `docs/VOICE_PLAN.md`, `docs/OPEN_ITEMS.md`, `docs/PITCH_EVIDENCE.md`, `DISCLOSURES.md`, `BUILD_LOG.md`, `CLAUDE.md`.
+`docs/JUDGE_DEMO.md`, `docs/DEMO_SCRIPT.md`, `docs/BUILD_PROMPT.md`, `docs/event-rules.md`, `docs/open-payments-technical-findings.md`, `docs/solution-direction-no-helper-wallet.md`, `docs/VOICE_PLAN.md`, `docs/OPEN_ITEMS.md`, `docs/PITCH_EVIDENCE.md`, `DISCLOSURES.md`, `BUILD_LOG.md`, `CLAUDE.md`.
 
 ## AI assistance
 This project was built with AI assistance. Claude (Anthropic) helped with the research and wrote much of the code (Claude Code), under the team's direction; the team reviewed, ran and tested it. Details, prior work and all third-party services: [`DISCLOSURES.md`](DISCLOSURES.md).
