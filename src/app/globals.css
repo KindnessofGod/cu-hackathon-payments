@@ -631,4 +631,9 @@ input:focus, select:focus { border-color: var(--ink); box-shadow: 0 0 0 4px rgba
 .takeover .pin-keys .pin-word { background: transparent; border-color: transparent; font-size: 1rem; font-weight: 600; color: rgba(255, 255, 255, 0.8); }
 .takeover .pin-keys .pin-ok { border: 0; background: var(--lime); color: #0a231c; font-size: 1rem; font-weight: 700; box-shadow: 0 6px 18px rgba(195, 232, 143, 0.25); }
 .takeover .pin-keys .pin-ok:disabled { opacity: 0.4; box-shadow: none; }
-.takeover .pin-hint { margin: 0.45rem 0 0; font-size: 0.78rem; color: rgba(255, 255, 255, 0.5); }
+.takeover .pin-demo { display: inline-block; margin: 0.6rem auto 0; padding: 0.3rem 0.85rem; border-radius: 999px; background: rgba(195, 232, 143, 0.14); border: 1px solid rgba(195, 232, 143, 0.35); font-size: 0.9rem; color: rgba(255, 255, 255, 0.85); }
+.takeover .pin-demo b { color: var(--lime); letter-spacing: 0.12em; font-size: 1rem; }
+.takeover .pin-choice { display: grid; gap: 0.55rem; width: min(100%, 18rem); margin: 0.9rem auto 0; }
+.takeover .pin-choice button { display: flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 3.1rem; border-radius: 999px; font-size: 1.05rem; font-weight: 700; cursor: pointer; border: 1px solid rgba(255, 255, 255, 0.18); background: rgba(255, 255, 255, 0.08); color: #fff; }
+.takeover .pin-choice button:first-child { background: var(--lime); color: #0a231c; border-color: transparent; }
+.takeover .pin-choice button:focus-visible { outline: 3px solid var(--lime); outline-offset: 3px; }

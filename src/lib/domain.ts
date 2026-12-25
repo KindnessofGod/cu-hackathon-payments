@@ -1,6 +1,6 @@
 // What the two apps do, in one place. Route handlers call these; nothing here renders UI.
 import { randomInt } from "crypto";
-import { challengeIsValid, issueChallenge, verifyApproval, type ApprovalChallenge, type ApprovalProof } from "./approval";
+import { challengeIsValid, issueChallenge, verifyApproval, verifyDemoPin, type ApprovalChallenge, type ApprovalProof } from "./approval";
 import { makeInterval, periodEnd, periodKey, type Every } from "./interval";
 import { amountFromSpeech, exceedsCap, formatAmount, parseMajor, remainingOfCap, speakAmount, type Amount } from "./money";
 import { alertCustomer } from "./push";
@@ -723,7 +723,9 @@ export async function approveRequest(
 ): Promise<{ request: PaymentRequest; redirectUrl?: string }> {
   const r = await getRequestFor(customer, requestId);
   if (r.status !== "quoted" || !r.quote) throw new DomainError("wrong_state", r.failure?.message ?? "That request is no longer open.");
-  if (hasFingerprint(customer, baseUrl)) {
+  if (verifyDemoPin(Boolean(customer.demo), subjectOf(r), r.approval, proof)) {
+    // Guided demo (play money): the demo PIN, checked here on the server, approves instead of the fingerprint.
+  } else if (hasFingerprint(customer, baseUrl)) {
     // A fingerprint is set up, so a tap alone is not enough.
     const p = (proof && typeof proof === "object" ? proof : {}) as Partial<ApprovalProof> & { signature?: unknown };
     if ((p.method !== "passkey" && p.method !== "device-key") || !challengeIsValid(subjectOf(r), r.approval, p.challenge)) {

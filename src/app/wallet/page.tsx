@@ -22,8 +22,9 @@ import "./dashboard.css";
 import "./wallet-v5.css";
 
 /** Guided demo only (pretend money, a simulated wallet). The PIN is public on purpose and checked here, not by a bank. */
-const DEMO_PIN = "2027";
 // The PIN is never spoken. Each key says its number, so the customer is asked to use an earpiece.
+const DEMO_CHOOSE_PROMPT = "How do you want to approve? Press Use fingerprint, or press Use PIN.";
+const DEMO_NO_FINGER = "This demo wallet has no fingerprint yet. Press Use PIN. To add one later, open Settings and press Set up my fingerprint.";
 const DEMO_PIN_PROMPT = "Please put in your earpiece. Then type your 4 number PIN and press Confirm.";
 const DEMO_PIN_WRONG = "That PIN is not right. Please type it again.";
 const HELP_TEXT = "You can ask: who is this, how much is left, or say again. To pay, say pay, or press Approve payment. To refuse, say no, or press Refuse.";
@@ -1250,7 +1251,8 @@ function Approve({
   const [talk, setTalk] = useState<{ who: "app" | "you"; text: string }[]>([]);
   const [message, setMessage] = useState("");
   // Guided demo only (pretend money): every approval asks for a PIN on a keypad. The demo PIN is shown and said.
-  const [pinOpen, setPinOpen] = useState(false);
+  // "choose": fingerprint or PIN; "pin": the keypad.
+  const [pinStep, setPinStep] = useState<"" | "choose" | "pin">("");
   const [pin, setPin] = useState("");
   useEffect(() => stageSend("prompt", { id: request.id, text: message }), [message, request.id]);
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -1490,12 +1492,31 @@ function Approve({
     say(text);
   }
 
-  /** Guided demo: open the PIN keypad (instead of paying at once) and say what to do. */
+  /** Guided demo: after "pay" or Approve payment, ask how to approve: fingerprint or PIN. */
   function openPin() {
-    if (hearing) askStop.current = true; // stop listening; the keypad takes over
+    if (hearing) askStop.current = true; // stop listening; the choice takes over
     setHearing("");
     setPin("");
-    setPinOpen(true);
+    setPinStep("choose");
+    setMessage(DEMO_CHOOSE_PROMPT);
+    setTalk((t) => [...t, { who: "app", text: DEMO_CHOOSE_PROMPT }]);
+    say(DEMO_CHOOSE_PROMPT);
+  }
+
+  function chooseFinger() {
+    if (needsFinger) {
+      setPinStep("");
+      void activate(true, true);
+      return;
+    }
+    setMessage(DEMO_NO_FINGER);
+    setTalk((t) => [...t, { who: "app", text: DEMO_NO_FINGER }]);
+    say(DEMO_NO_FINGER);
+  }
+
+  function choosePin() {
+    setPin("");
+    setPinStep("pin");
     setMessage(DEMO_PIN_PROMPT);
     setTalk((t) => [...t, { who: "app", text: DEMO_PIN_PROMPT }]);
     say(DEMO_PIN_PROMPT);
@@ -1509,20 +1530,18 @@ function Approve({
   }
 
   function confirmPin() {
-    if (pin === DEMO_PIN) {
-      setPinOpen(false);
+    if (pin.length === 4) {
+      // The server checks the PIN (demo customers only); a wrong one pays nothing.
+      const typed = pin;
       setPin("");
-      void activate(true, true);
-      return;
+      void activate(true, true, typed).then((r) => {
+        if (r !== "wrong-pin") setPinStep("");
+      });
     }
-    setPin("");
-    setMessage(DEMO_PIN_WRONG);
-    setTalk((t) => [...t, { who: "app", text: DEMO_PIN_WRONG }]);
-    say(DEMO_PIN_WRONG);
   }
 
   /** spoken: the customer already heard the request and said "pay". */
-  async function activate(spoken = false, direct = false): Promise<string> {
+  async function activate(spoken = false, direct = false, demoPin?: string): Promise<string> {
     const quiet = liveOn.current; // the live agent does the talking
     if (busy || !ready) {
       if (!quiet) say(sentence);
@@ -1550,11 +1569,12 @@ function Approve({
       say(text);
       return "";
     }
-    let proof: { method: "confirm-button" | "passkey" | "device-key"; challenge?: string; response?: unknown; signature?: string } = {
-      method: "confirm-button",
+    let proof: { method: "confirm-button" | "passkey" | "device-key" | "demo-pin"; challenge?: string; response?: unknown; signature?: string; pin?: string } = {
+      method: demoPin ? "demo-pin" : "confirm-button",
       challenge: request.challenge,
+      ...(demoPin ? { pin: demoPin } : {}),
     };
-    if (needsFinger) {
+    if (needsFinger && !demoPin) {
       // The fingerprint signs this request's challenge only, so it cannot pay anything else.
       const useNative = inNativeApp() && fingerprint.some((f) => f.kind === "device");
       const passkeys = fingerprint.filter((f) => f.kind === "passkey");
@@ -1666,6 +1686,14 @@ function Approve({
       await done(res.request);
     } catch (e) {
       const err = errorText(e);
+      if (demoPin && err.kind === "not_allowed") {
+        // Wrong demo PIN: nothing was paid and the request still waits. Type it again.
+        setBusy(false);
+        setMessage(DEMO_PIN_WRONG);
+        setTalk((t) => [...t, { who: "app", text: DEMO_PIN_WRONG }]);
+        say(DEMO_PIN_WRONG);
+        return "wrong-pin";
+      }
       await done({ ...request, status: "failed", failure: { kind: err.kind, message: err.message, walletSaid: err.walletSaid } });
     }
     return "done";
@@ -1800,7 +1828,20 @@ function Approve({
           ))}
         </ol>
       </aside>
-      {pinOpen && (
+      {pinStep === "choose" && (
+        <section className="pin-sheet" aria-label="Approve payment">
+          <p className="pin-title">Approve payment</p>
+          <p className="pin-say" aria-live="polite">{message}</p>
+          <div className="pin-choice">
+            <button type="button" autoFocus onClick={chooseFinger}>
+              <Icon name="finger" size={22} /> Use fingerprint
+            </button>
+            <button type="button" onClick={choosePin}>Use PIN</button>
+          </div>
+          <p className="pin-demo">Demo PIN: <b>2027</b> · pretend money</p>
+        </section>
+      )}
+      {pinStep === "pin" && (
         <section className="pin-sheet" aria-label="Enter your PIN">
           <p className="pin-title">Enter your PIN</p>
           <p className="pin-say" aria-live="polite">{message}</p>
@@ -1831,7 +1872,7 @@ function Approve({
             <button type="button" onClick={() => pressKey("0")}>0</button>
             <button type="button" className="pin-ok" onClick={confirmPin} disabled={pin.length !== 4}>Confirm</button>
           </div>
-          <p className="pin-hint">Demo PIN 2027 · pretend money</p>
+          <p className="pin-demo">Demo PIN: <b>2027</b> · pretend money</p>
         </section>
       )}
       <div className="decide">
