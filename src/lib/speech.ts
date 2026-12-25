@@ -18,11 +18,17 @@ export interface SpeechOutput {
 // eslint-disable-next-line @typescript-eslint/no-unused-vars -- held on purpose so the line is not garbage-collected
 let lastSpoken: SpeechSynthesisUtterance | null = null;
 export class BrowserSpeechOutput implements SpeechOutput {
-  speak(text: string): Promise<void> {
+  /** Private words (PIN keys): spoken, but never shown on the demo guide. */
+  speakPrivate(text: string): Promise<void> {
+    return this.speak(text, true);
+  }
+  speak(text: string, hidden?: unknown): Promise<void> {
+    const opts = { private: hidden === true };
     return new Promise((resolve) => {
       if (typeof window === "undefined" || !("speechSynthesis" in window)) return resolve();
       const synth = speechHost(window).speechSynthesis ?? window.speechSynthesis;
-      tellDemo(window, "said", text); // the guided demo shows these exact words while they are spoken
+      // The guided demo shows these exact words while they are spoken, except private ones (PIN keys).
+      if (!opts.private) tellDemo(window, "said", text);
       synth.cancel();
       const u = new SpeechSynthesisUtterance(text);
       u.lang = "en-NG";
