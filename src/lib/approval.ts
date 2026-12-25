@@ -13,8 +13,9 @@ export interface ApprovalChallenge {
 }
 
 export interface ApprovalProof {
-  method: "confirm-button" | "passkey" | "device-key";
+  method: "confirm-button" | "passkey" | "device-key" | "demo-pin";
   challenge: string;
+  pin?: string; // "demo-pin" only
   response?: unknown; // WebAuthn assertion, for "passkey"
 }
 
@@ -51,4 +52,14 @@ export function verifyApproval(subject: ApprovalSubject, issued: ApprovalChallen
   if (!proof || typeof proof !== "object") return false;
   const p = proof as Partial<ApprovalProof>;
   return p.method === "confirm-button" && challengeIsValid(subject, issued, p.challenge, now);
+}
+
+/** The guided demo's PIN (play money only). Shown on the demo screen; never accepted for a real customer. */
+export const DEMO_PIN = "2027";
+
+/** The demo PIN proof: only for a demo customer, only with the demo PIN, only for this exact request. Checked on the server. */
+export function verifyDemoPin(isDemo: boolean, subject: ApprovalSubject, issued: ApprovalChallenge | undefined, proof: unknown, now = Date.now()): boolean {
+  if (!isDemo || !proof || typeof proof !== "object") return false;
+  const p = proof as Partial<ApprovalProof>;
+  return p.method === "demo-pin" && p.pin === DEMO_PIN && challengeIsValid(subject, issued, p.challenge, now);
 }

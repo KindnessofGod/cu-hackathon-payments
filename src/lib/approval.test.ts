@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from "vitest";
-import { issueChallenge, verifyApproval } from "./approval";
+import { issueChallenge, verifyApproval, verifyDemoPin } from "./approval";
 
 beforeAll(() => {
   process.env.APP_SECRET = "test-secret-test-secret-test-secret-1234";
@@ -26,5 +26,14 @@ describe("approval", () => {
     expect(verifyApproval(subject, fresh, undefined)).toBe(false);
     expect(verifyApproval(subject, fresh, { method: "confirm-button", challenge: "made-up" })).toBe(false);
     expect(verifyApproval(subject, undefined, { method: "confirm-button", challenge: fresh.challenge })).toBe(false);
+  });
+  it("accepts the demo PIN only for a demo customer, the right PIN and this request", () => {
+    const c = issueChallenge(subject);
+    const proof = { method: "demo-pin", challenge: c.challenge, pin: "2027" };
+    expect(verifyDemoPin(true, subject, c, proof)).toBe(true);
+    expect(verifyDemoPin(false, subject, c, proof)).toBe(false);
+    expect(verifyDemoPin(true, subject, c, { ...proof, pin: "1234" })).toBe(false);
+    expect(verifyDemoPin(true, { ...subject, debitValue: "999999" }, c, proof)).toBe(false);
+    expect(verifyApproval(subject, c, proof)).toBe(false);
   });
 });

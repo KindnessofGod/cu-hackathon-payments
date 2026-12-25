@@ -127,9 +127,10 @@ async function spitchHear(wav: Uint8Array, lang: Lang): Promise<string> {
 }
 
 /** Returns what was said and which service heard it, or throws if every service failed. */
-export async function transcribe(wav: Uint8Array, lang: Lang, opts: { elevenKey?: string } = {}): Promise<{ text: string; provider: Hearer }> {
+export async function transcribe(wav: Uint8Array, lang: Lang, opts: { elevenKey?: string; skip?: Hearer[] } = {}): Promise<{ text: string; provider: Hearer }> {
   const errors: string[] = [];
-  for (const p of opts.elevenKey ? STT_ORDER[lang].filter((x) => x === "elevenlabs") : STT_ORDER[lang]) {
+  const order = (opts.elevenKey ? STT_ORDER[lang].filter((x) => x === "elevenlabs") : STT_ORDER[lang]).filter((x) => !opts.skip?.includes(x));
+  for (const p of order) {
     try {
       const text =
         p === "openai" ? await openaiHear(wav) : p === "groq" ? await groqHear(wav) : p === "spitch" ? await spitchHear(wav, lang) : await elevenHear(wav, lang, opts.elevenKey);
