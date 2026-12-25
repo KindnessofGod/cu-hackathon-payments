@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AppBar, Icon } from "@/components/ui";
 import { api, errorText, type ApiError } from "@/lib/client";
-import { formatAmount, nairaOf, speakAmount, type Amount } from "@/lib/money";
+import { formatAmount, nairaFee, nairaOf, speakAmount, type Amount } from "@/lib/money";
 import { speechHost, tellDemo } from "@/lib/speechhost";
 import { answerSentence, askingSentence } from "@/lib/voice/sentences";
 import { BrowserSpeechOutput, HostedSpeechOutput } from "@/lib/speech";
@@ -21,7 +21,7 @@ import * as openPeeps from "@dicebear/open-peeps";
 import "./dashboard.css";
 import "./wallet-v5.css";
 
-const HELP_TEXT = "You can ask: who is this, how much is left, or say again. To pay, say pay. To refuse, say no.";
+const HELP_TEXT = "You can ask: who is this, how much is left, or say again. To pay, say pay, or press Approve payment. To refuse, say no, or press Refuse.";
 
 /** English text of the app's answers, for the screen and as the fallback voice. Same records as the server's. */
 function replyText(kind: "who" | "left", r: RequestView, cap: CapView | null): string {
@@ -316,7 +316,10 @@ function requestSentence(r: RequestView): string {
       : `You are sending ${speakAmount(r.requested)} to ${r.merchantName}. Getting the exact amount from your wallet.`;
   const who = r.knownPayee ? r.merchantName : `A new person you have never paid, called ${r.merchantName},`;
   if (!r.debitAmount || !r.receiveAmount) return `${who} is asking for ${speakAmount(r.requested)}. Getting the exact amount from your wallet.`;
-  return `${who} is asking for ${speakAmount(r.receiveAmount)}. ${speakAmount(r.debitAmount)} will leave your account.`;
+  const fee = nairaFee(r.receiveAmount, r.debitAmount);
+  return fee
+    ? `${who} is asking for ${speakAmount(r.receiveAmount)}. The charge is ${fee} naira. In total, ${speakAmount(r.debitAmount)} will leave your account.`
+    : `${who} is asking for ${speakAmount(r.receiveAmount)}. ${speakAmount(r.debitAmount)} will leave your account.`;
 }
 
 /** The new-request alert: shown on screen and spoken word for word, so what you hear is what you see. */
@@ -483,7 +486,7 @@ export default function WalletPage() {
             await new Promise((w) => setTimeout(w, 1200 * (attempt + 1)));
           }
         }
-        const said = res.naira ? `The customer asked for ${res.naira} naira; the test wallet runs in dollars, so it is sent as its dollar value at the CBN rate. Say it once, as ${res.naira} naira only; give the dollar amount only if they ask. ` : "";
+        const said = res.naira ? `The seller asked for about ${res.naira} naira; the test wallet runs in dollars, so the exact figures are the ones below, the same as on the screen. Never give the dollar amount unless asked. ` : "";
         sentByVoice.current = res.id;
         liveFor.current = res.id;
         for (let i = 0; i < 25; i++) {
@@ -491,11 +494,11 @@ export default function WalletPage() {
           const r = st?.pending;
           if (r && r.id === res.id && r.debitAmount && r.receiveAmount) {
             const consent = r.needsWalletConsent ? " There is no spending limit, so after the fingerprint the wallet will open its own page to confirm." : "";
-            const recv = res.naira ? `${res.naira} naira` : speakAmount(r.receiveAmount);
+            const recv = speakAmount(r.receiveAmount); // the figure on screen, never the seller's typed number
             const same = speakAmount(r.receiveAmount) === speakAmount(r.debitAmount);
             return same
               ? `${said}ready, not paid yet: ${r.merchantName} will receive ${recv}, no fee. Say it in ONE short sentence ("${r.merchantName} will get ${recv}. Shall I pay?"), not twice.${consent}`
-              : `${said}ready, not paid yet: ${r.merchantName} will receive ${recv}; ${speakAmount(r.debitAmount)} will leave the customer's account, fees included.${consent} Ask the customer if they want to pay.`;
+              : `${said}ready, not paid yet. Say all three numbers, in this order, once: ${r.merchantName} is asking for ${recv}; the charge is ${nairaFee(r.receiveAmount, r.debitAmount) ?? "a small fee"} naira; in total ${speakAmount(r.debitAmount)} will leave the customer's account. Never say only the request amount. Then tell them: to pay, say pay or press Approve payment; to refuse, say no or press Refuse.${consent}`;
           }
           if (!r || r.id !== res.id) {
             if (st?.last?.id === res.id) return `could not prepare: ${st.last.failure?.message ?? "the wallet did not accept it"}. Nothing was paid.`;
@@ -1424,7 +1427,7 @@ function Approve({
   async function askByVoice(): Promise<void> {
     if (busy || !ready || hearing) return;
     const MAX_TURNS = 8;
-    const prompt = "To pay, say pay. To refuse, say no.";
+    const prompt = "To pay, say pay, or press Approve payment. To refuse, say no, or press Refuse.";
     setMessage(`${sentence}${consentNote} ${prompt}`);
     setHearing("speaking");
     await speak({ what: "asking", answer: "1" }, `${sentence} ${prompt}`, `${sentence} ${prompt}`);
@@ -1464,13 +1467,13 @@ function Approve({
       }
       if (said.intent === "who" || said.intent === "left" || said.intent === "help") {
         misses = 0;
-        const text = said.intent === "help" ? HELP_TEXT : `${replyText(said.intent, request, cap)} Say pay, or no.`;
+        const text = said.intent === "help" ? HELP_TEXT : `${replyText(said.intent, request, cap)} Say pay, or press Approve payment. Say no, or press Refuse.`;
         await speak({ what: "reply", kind: said.intent }, text, text);
         continue;
       }
       misses++;
       if (misses >= 3) break;
-      await speak({ what: "reply", kind: "unclear" }, "Sorry, I did not catch that. Say pay, or no.", "Sorry, I did not catch that. Say pay, or no.");
+      await speak({ what: "reply", kind: "unclear" }, "Sorry, I did not catch that. Say pay, or press Approve payment. Say no, or press Refuse.", "Sorry, I did not catch that. Say pay, or press Approve payment. Say no, or press Refuse.");
     }
     setHearing("");
     const text = "I will stop listening now. Tap the screen to talk again.";
@@ -1714,13 +1717,13 @@ function Approve({
                 ? BigInt(leftAfter.value) < BigInt(0)
                   ? "More than what is left of your limit"
                   : `Left of your limit after this: ${formatAmount(leftAfter)}`
-                : "Fees included"}</span>
+                : "Total, charge included"}</span>
           </span>
           <span className="pay-link">to {titleCase(request.merchantName)}</span>
           <span className="pay-card dark">
             <span className="pc-label">{request.outgoing ? "They get" : `${titleCase(request.merchantName)} gets`}</span>
             <Money a={request.receiveAmount ?? request.requested} size="lg" />
-            <span className="pc-foot">{fee && fee.value !== "0" ? `Fee ${formatAmount(fee)}` : "No fee"}</span>
+            <span className="pc-foot">{fee && fee.value !== "0" ? (nairaFee(request.receiveAmount ?? request.requested, request.debitAmount ?? request.requested) ? `Charge ₦${nairaFee(request.receiveAmount ?? request.requested, request.debitAmount ?? request.requested)}` : `Fee ${formatAmount(fee)}`) : "No fee"}</span>
           </span>
         </span>
         <span className="pay-bar" id="approve-how">

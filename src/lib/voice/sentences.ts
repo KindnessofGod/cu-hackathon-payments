@@ -4,7 +4,7 @@
 //
 // The Pidgin, Yoruba, Igbo and Hausa wording was written by Claude and has NOT been checked by a native
 // speaker. The app says so wherever a language is chosen.
-import { speakAmount, type Amount } from "../money";
+import { nairaFee, speakAmount, type Amount } from "../money";
 
 export type Lang = "en" | "pcm" | "yo" | "ig" | "ha";
 export const LANGS: Lang[] = ["en", "pcm", "yo", "ig", "ha"];
@@ -15,7 +15,7 @@ export function isLang(x: unknown): x is Lang {
 
 interface Words {
   newPerson: (name: string) => string;
-  asking: (who: string, receive: string, debit: string) => string;
+  asking: (who: string, receive: string, debit: string, fee?: string) => string;
   paid: (who: string, debit: string) => string;
   notPaid: string;
   left: (left: string, limit: string) => string;
@@ -37,11 +37,11 @@ export type HowTo = "finger" | "tapFinger" | "tap" | "button";
 const W: Record<Lang, Words> = {
   en: {
     newPerson: (n) => `A new person you have never paid, called ${n},`,
-    asking: (who, r, d) => `${who} is asking for ${r}. ${d} will leave your account.`,
+    asking: (who, r, d, f) => (f ? `${who} is asking for ${r}. The charge is ${f} naira. In total, ${d} will leave your account.` : `${who} is asking for ${r}. ${d} will leave your account.`),
     paid: (who, d) => `Paid. ${d} left your account for ${who}.`,
     notPaid: "Not paid. No money moved.",
     left: (l, lim) => `${l} is left of your limit of ${lim}.`,
-    answer: "To pay, say pay. To refuse, say no.",
+    answer: "To pay, say pay, or press Approve payment. To refuse, say no, or press Refuse.",
     again: "Say pay, or no.",
     who: (n, t) => (t > 0 ? `This is ${n}. You have paid them ${t === 1 ? "once" : `${t} times`} before.` : `This is ${n}. You have never paid this person before.`),
     noLimit: "You have no spending limit set, so your wallet will ask you on its own page.",
@@ -53,7 +53,7 @@ const W: Record<Lang, Words> = {
   },
   pcm: {
     newPerson: (n) => `New person wey you never pay before, ${n},`,
-    asking: (who, r, d) => `${who} dey ask for ${r}. ${d} go comot from your account.`,
+    asking: (who, r, d, f) => (f ? `${who} dey ask for ${r}. The charge na ${f} naira. Everything together, ${d} go comot from your account.` : `${who} dey ask for ${r}. ${d} go comot from your account.`),
     paid: (who, d) => `E don pay. ${d} don comot from your account go ${who}.`,
     notPaid: "E no pay. No money move.",
     left: (l, lim) => `${l} remain for your limit of ${lim}.`,
@@ -121,7 +121,7 @@ export function askingSentence(lang: Lang, a: { name: string; known: boolean; re
   const w = W[lang];
   const r = speakAmount(a.receive);
   const d = speakAmount(a.debit);
-  const full = w.asking(a.known ? a.name : w.newPerson(a.name), r, d);
+  const full = w.asking(a.known ? a.name : w.newPerson(a.name), r, d, nairaFee(a.receive, a.debit) ?? undefined);
   // No fee: the same amount twice is just noise, so keep only the first sentence ("X is asking for ...").
   return r === d ? full.slice(0, full.indexOf(". ") + 1) || full : full;
 }

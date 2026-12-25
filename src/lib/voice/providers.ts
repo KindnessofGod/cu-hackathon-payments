@@ -5,8 +5,8 @@ import Spitch from "spitch";
 import type { Lang } from "./sentences";
 
 const TIMEOUT_MS = 8000;
-// A female voice by default (ElevenLabs premade "Sarah"). Set ELEVENLABS_FEMALE_VOICE_ID to use another.
-const ELEVEN_VOICE = process.env.ELEVENLABS_FEMALE_VOICE_ID || "EXAVITQu4vr4xnSDxMaL";
+// The voice is Ify, the same ElevenLabs voice as the Books page. Set ELEVENLABS_FEMALE_VOICE_ID to use another.
+const ELEVEN_VOICE = process.env.ELEVENLABS_FEMALE_VOICE_ID || "b8XX4QShLFkd3yZQlz8T";
 const ELEVEN_MODEL = process.env.ELEVENLABS_TTS_MODEL || "eleven_v4";
 const ELEVEN_LANG: Record<Lang, string | undefined> = { en: "en", pcm: "en", yo: "yo", ha: "ha", ig: undefined };
 const SPITCH_VOICE: Partial<Record<Lang, "lucy" | "sade" | "amina" | "ngozi">> = { en: "lucy", yo: "sade", ha: "amina", ig: "ngozi" };

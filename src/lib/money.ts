@@ -81,6 +81,15 @@ export function nairaOf(a: Amount): string | null {
   return group(naira.toString());
 }
 
+/** The charge in naira, the difference of the two naira figures shown on screen, so the three numbers always add up. */
+export function nairaFee(receive: Amount, debit: Amount): string | null {
+  const r = nairaOf(receive), d = nairaOf(debit);
+  if (!r || !d) return null;
+  const n = (s: string) => BigInt(s.replace(/,/g, ""));
+  const fee = n(d) - n(r);
+  return fee > BigInt(0) ? group(fee.toString()) : null;
+}
+
 /** For speech: naira first. A dollar amount is said as its naira figure only ("2,000 naira"); the screen shows the
  *  dollars small. Other currencies in their own words. (5 Dec: back to naira for the Nigerian demo video.) */
 export function speakAmount(a: Amount): string {

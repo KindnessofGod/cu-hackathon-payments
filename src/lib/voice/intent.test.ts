@@ -7,6 +7,9 @@ describe("intentOf", () => {
     expect(intentOf("Yes, please.", "en")).toBe("pay");
     expect(intentOf("No.", "en")).toBe("refuse");
   });
+  it("hears a lone pay that speech-to-text wrote as P", () => {
+    for (const t of ["P", "P.", "Pei", "Paid"]) expect(intentOf(t, "en")).toBe("pay");
+  });
   it("treats any no word as a refusal, since refusing moves no money", () => {
     expect(intentOf("No, pay", "en")).toBe("refuse");
     expect(intentOf("yes no", "en")).toBe("refuse");

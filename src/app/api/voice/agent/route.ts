@@ -4,7 +4,7 @@ import { baseUrl, fail, requireCustomer, voiceJar, voiceLocked } from "@/lib/htt
 import { voiceGrant } from "@/lib/voice/entitlement";
 import { recordUsage } from "@/lib/usage";
 import { getStore } from "@/lib/store";
-import { exceedsCap, remainingOfCap, speakAmount } from "@/lib/money";
+import { exceedsCap, nairaFee, remainingOfCap, speakAmount } from "@/lib/money";
 import { growSummary, growText } from "@/lib/grow";
 import { askingSentence, isLang, type Lang } from "@/lib/voice/sentences";
 import { AGENT_LANG, agentSignedUrl, agentToken } from "@/lib/voice/agentToken";
@@ -120,7 +120,7 @@ export async function GET(req: Request) {
               ? `The customer is SENDING money to ${r.merchantName} (they asked for this).`
               : `${r.merchantName} is ASKING the customer for money.`,
         `${r.merchantName} will receive ${speakAmount(receiveAmount)}.`,
-        `${speakAmount(debitAmount)} will leave the customer's account, fees included.`,
+        `The charge is ${nairaFee(receiveAmount, debitAmount) ?? "a small fee"} naira. In total ${speakAmount(debitAmount)} will leave the customer's account. Always say the request amount, the charge and the total together, never the request amount alone.`,
         `Times paid this person before: ${timesPaid}.`,
         active ? (over ? "This is OVER the limit, so the wallet will refuse it." : `After this payment, ${speakAmount(remainingOfCap(active.left, debitAmount))} will be left of the limit.`) : "No limit is set, so the wallet will open its own page to confirm this one payment.",
       ].join(" ");
