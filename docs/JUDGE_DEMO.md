@@ -1,7 +1,9 @@
 # Judge demo: how it works and how to run it
 
 ## What a judge sees
-`/demo` shows a **simulated** customer and a **simulated** seller side by side on one device (tabs on a phone). The customer already has a ₦50,000 weekly limit. No setup, no second device. It runs on the simulated wallet with play money: no real wallet, no real money. The AI never approves or pays; the customer approves each payment (a tap, or a fingerprint if they turn it on).
+`/demo` shows a **simulated** customer and a **simulated** seller side by side on one device (tabs on a phone). The customer already has a ₦50,000 weekly limit. No setup, no second device. It runs on the simulated wallet with play money: no real wallet, no real money. The AI never approves or pays; the customer approves each payment with a **PIN (demo PIN `2027`, play money only, never spoken)** or a fingerprint where the device supports it.
+
+Listening for a short "pay" or "no": OpenAI, then Groq Whisper, then ElevenLabs, then Spitch, and the browser's own speech recognition as a last fallback. Live conversation: ElevenLabs Agents with Gemini 2.5 Flash. The AI never approves money.
 
 ## Voice: open to everyone (23 Dec)
 Every visitor to `/demo` gets live voice automatically: no request, sign-up, email or key. The page asks `/api/judge/instant` once, which sets a 24-hour, capped pass in an `httpOnly` cookie. Everything is play money. If a cap is reached, the demo keeps working by touch with the browser's own voice. The older "request judge access" form and "own ElevenLabs key" screens were removed from the page (their API routes still exist, unused by the UI). Set `JUDGE_INSTANT=0` to switch the open pass off in an emergency.
