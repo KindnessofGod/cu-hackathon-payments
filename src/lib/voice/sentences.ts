@@ -171,3 +171,12 @@ export function paidWithLeftSentence(lang: Lang, a: { name: string; debit: Amoun
 export function howtoSentence(lang: Lang, how: HowTo) {
   return W[lang].howto[how];
 }
+
+/** Moving money into the customer's own savings: no seller, so it is said as a move, from the wallet's quote. */
+export function savingSentence(lang: Lang, a: { receive: Amount; debit: Amount }) {
+  const r = speakAmount(a.receive);
+  const d = speakAmount(a.debit);
+  const fee = nairaFee(a.receive, a.debit);
+  if (lang === "pcm") return fee ? `You wan put ${r} for your savings. The charge na ${fee} naira. Everything together, ${d} go comot from your account.` : `You wan put ${r} for your savings. No charge.`;
+  return fee ? `You are moving ${r} into your savings. The charge is ${fee} naira. In total, ${d} will leave your account.` : `You are moving ${r} into your savings. There is no charge.`;
+}

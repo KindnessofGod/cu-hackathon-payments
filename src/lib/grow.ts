@@ -4,6 +4,8 @@
 // the live price; no shares are bought. Real investing needs a licensed broker partner.
 import { customerHistory, DomainError, prepareOutgoing, type Customer, type PaymentRequest } from "./domain";
 import { formatAmount, NGN_PER_USD_KOBO, type Amount } from "./money";
+import { isMockWallet } from "./op";
+import { MOCK_HOST } from "./op/mock";
 
 type Watch = { symbol: string; name: string; about: string; market: "NGX" | "US" };
 export const WATCH: Watch[] = [
@@ -128,9 +130,13 @@ export function findShare(said: string) {
 const savingsUrl = () => process.env.SAVINGS_WALLET_ADDRESS_URL || "https://ilp.interledger-test.dev/gloria-savings";
 const investUrl = () => process.env.INVEST_WALLET_ADDRESS_URL || "https://ilp.interledger-test.dev/gloria-invest";
 
+/** The demo wallet saves into its own pretend savings pot on the simulated wallet (play money). */
+export const DEMO_SAVINGS = `${MOCK_HOST}/demo-savings`;
+
 export async function saveMoney(customer: Customer, amountMajor: string): Promise<PaymentRequest & { saidNaira?: string }> {
-  if (!savingsUrl()) throw new DomainError("wrong_state", "The savings wallet is not set up yet.");
-  return prepareOutgoing(customer, savingsUrl(), "your savings", amountMajor, { purpose: "save", description: "Savings, with Pay Alone" });
+  const to = isMockWallet(customer.wallet.id) ? DEMO_SAVINGS : savingsUrl();
+  if (!to) throw new DomainError("wrong_state", "The savings wallet is not set up yet.");
+  return prepareOutgoing(customer, to, "your savings", amountMajor, { purpose: "save", description: "Savings, with Pay Alone" });
 }
 
 export async function investPractice(customer: Customer, share: string, amountMajor: string): Promise<PaymentRequest & { saidNaira?: string }> {

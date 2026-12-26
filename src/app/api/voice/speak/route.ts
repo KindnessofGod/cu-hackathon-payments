@@ -4,7 +4,7 @@ import { voiceGrant } from "@/lib/voice/entitlement";
 import { recordUsage } from "@/lib/usage";
 import { synthesize } from "@/lib/voice/providers";
 import { exceedsCap, remainingOfCap } from "@/lib/money";
-import { answerSentence, askingSentence, howtoSentence, isLang, leftSentence, paidWithLeftSentence, replySentence, resultSentence, type HowTo, type ReplyKind } from "@/lib/voice/sentences";
+import { answerSentence, askingSentence, howtoSentence, savingSentence, isLang, leftSentence, paidWithLeftSentence, replySentence, resultSentence, type HowTo, type ReplyKind } from "@/lib/voice/sentences";
 
 const REPLIES: ReplyKind[] = ["who", "left", "help", "unclear"];
 
@@ -34,7 +34,10 @@ export async function GET(req: Request) {
       const r = await getRequestFor(customer, q.get("id") ?? "");
       if (what === "asking") {
         if (!r.quote) return new Response(null, { status: 409 });
-        text = askingSentence(lang, { name: r.merchantName, known: Boolean(customer.contacts[r.merchantWalletId]), receive: r.quote.receiveAmount, debit: r.quote.debitAmount });
+        text =
+          r.purpose === "save"
+            ? savingSentence(lang, { receive: r.quote.receiveAmount, debit: r.quote.debitAmount })
+            : askingSentence(lang, { name: r.merchantName, known: Boolean(customer.contacts[r.merchantWalletId]), receive: r.quote.receiveAmount, debit: r.quote.debitAmount });
         if (q.get("answer") === "1") text += ` ${answerSentence(lang)}`;
       } else if (what === "reply") {
         // An answer to the customer's question while the request is waiting. Built from our records only.
