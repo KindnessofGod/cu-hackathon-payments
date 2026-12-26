@@ -1254,6 +1254,13 @@ function Approve({
   // "choose": fingerprint or PIN; "pin": the keypad.
   const [pinStep, setPinStep] = useState<"" | "choose" | "pin">("");
   const [pin, setPin] = useState("");
+  // The computer keyboard works on the PIN sheet too: numbers type, Backspace or Delete removes one, Enter confirms.
+  const pinKeys = useRef<(e: KeyboardEvent) => void>(() => {});
+  useEffect(() => {
+    const on = (e: KeyboardEvent) => pinKeys.current(e);
+    window.addEventListener("keydown", on);
+    return () => window.removeEventListener("keydown", on);
+  }, []);
   useEffect(() => stageSend("prompt", { id: request.id, text: message }), [message, request.id]);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const autoAsked = useRef(false);
@@ -1528,6 +1535,33 @@ function Approve({
     voice.speakPrivate(k);
     setPin((p) => (p + k).slice(0, 4));
   }
+
+  function deleteKey() {
+    setPin((p) => p.slice(0, -1));
+    voice.speakPrivate("Deleted");
+  }
+
+  pinKeys.current = (e: KeyboardEvent) => {
+    if (!pinStep || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (/^[0-9]$/.test(e.key)) {
+      e.preventDefault();
+      if (pinStep === "choose") {
+        // Typing a number on the choice screen goes straight to the PIN.
+        setPinStep("pin");
+        setMessage(DEMO_PIN_PROMPT);
+        voice.speakPrivate(e.key);
+        setPin(e.key);
+        return;
+      }
+      pressKey(e.key);
+    } else if (pinStep === "pin" && (e.key === "Backspace" || e.key === "Delete")) {
+      e.preventDefault();
+      deleteKey();
+    } else if (pinStep === "pin" && e.key === "Enter") {
+      e.preventDefault();
+      if (pin.length === 4) confirmPin();
+    }
+  };
 
   function confirmPin() {
     if (pin.length === 4) {
@@ -1845,22 +1879,6 @@ function Approve({
         <section className="pin-sheet" aria-label="Enter your PIN">
           <p className="pin-title">Enter your PIN</p>
           <p className="pin-say" aria-live="polite">{message}</p>
-          <input
-            className="pin-hidden"
-            type="password"
-            inputMode="numeric"
-            autoComplete="off"
-            maxLength={4}
-            aria-label="PIN, 4 numbers"
-            value={pin}
-            autoFocus
-            onChange={(e) => {
-              const next = e.target.value.replace(/\D/g, "").slice(0, 4);
-              if (next.length > pin.length) voice.speakPrivate(next.slice(-1));
-              setPin(next);
-            }}
-            onKeyDown={(e) => { if (e.key === "Enter") confirmPin(); }}
-          />
           <div className="pin-dots" aria-hidden="true">
             {[0, 1, 2, 3].map((i) => <span key={i} className={i < pin.length ? "on" : ""} />)}
           </div>
@@ -1868,7 +1886,7 @@ function Approve({
             {["1", "2", "3", "4", "5", "6", "7", "8", "9"].map((k) => (
               <button key={k} type="button" onClick={() => pressKey(k)}>{k}</button>
             ))}
-            <button type="button" className="pin-word" onClick={() => { setPin((p) => p.slice(0, -1)); voice.speakPrivate("Deleted"); }}>Delete</button>
+            <button type="button" className="pin-word" onClick={deleteKey}>Delete</button>
             <button type="button" onClick={() => pressKey("0")}>0</button>
             <button type="button" className="pin-ok" onClick={confirmPin} disabled={pin.length !== 4}>Confirm</button>
           </div>
