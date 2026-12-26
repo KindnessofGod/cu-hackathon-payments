@@ -8,6 +8,7 @@ export default function LegalFooter() {
       <nav aria-label="Legal links">
         <Link href="/privacy">Privacy</Link>
         <Link href="/terms">Terms</Link>
+        <Link href="/electronic-signature">Electronic signature</Link>
         <Link href="/refunds">Refunds and disputes</Link>
         <Link href="/cookies">Cookies</Link>
         <Link href="/accessibility">Accessibility</Link>
@@ -15,8 +16,8 @@ export default function LegalFooter() {
         <Link href="/contact">Contact</Link>
       </nav>
       <p>
-        Pay Alone is not a bank and does not hold your money. Payments are processed by licensed partners. Sophie and other voices
-        are AI. Run by IKAN GROWTH ENTERPRISE, Lagos, Nigeria.
+        Pay Alone is not a bank and does not hold your money. Real payments will be processed by licensed partners once live. Sophie and other voices
+        are AI. Run by IKAN LABS TECHNOLOGIES LIMITED (RC 10089712), Lagos, Nigeria.
       </p>
     </footer>
   );

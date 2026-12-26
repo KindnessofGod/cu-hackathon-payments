@@ -214,7 +214,7 @@ export default function Home() {
 
       <footer className="hx-foot">
         <div className="hx-wrap hx-foot-in">
-          <div><Logo /><p>© 2026 iKan Growth Enterprise</p></div>
+          <div><Logo /><p>© 2026 IKAN LABS TECHNOLOGIES LIMITED</p></div>
           <nav aria-label="Footer">
             <Link href="/judges">Try the demo</Link>
             <Link href="/wallet">Customer app</Link>
