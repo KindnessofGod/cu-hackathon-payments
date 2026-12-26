@@ -30,7 +30,7 @@ describe("one-device demo", () => {
     const { customer } = await startDemo("https://example.test");
     const req = await createRequest(customer.payCode, "20");
     const pending = await pendingRequest(customer);
-    expect(pending?.quote?.debitAmount.value).toBe("2020"); // $20 plus the simulated 1% fee
+    expect(pending?.quote?.debitAmount.value).toBe("2004"); // $20 plus the simulated 50 naira charge (4 cents)
     const c = issueChallenge({ requestId: pending!.id, quoteId: pending!.quote!.id, debitValue: pending!.quote!.debitAmount.value, assetCode: "USD", assetScale: 2 });
     expect(c).toBeTruthy();
     const proof = { method: "confirm-button", challenge: pending!.approval!.challenge };

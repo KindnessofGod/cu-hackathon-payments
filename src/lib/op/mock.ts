@@ -2,7 +2,7 @@
 // real keys exist. Nothing here talks to Open Payments, and every screen shows a SIMULATED banner
 // while it is active. Its fee, its limit checks and its consent page are stand-ins, not evidence.
 import { randomBytes, randomUUID } from "crypto";
-import type { Amount } from "../money";
+import { nairaOf, type Amount } from "../money";
 import { periodKey } from "../interval";
 import { getStore } from "../store";
 import { interactionHash } from "./hash";
@@ -88,8 +88,8 @@ export class MockGateway implements PaymentsGateway {
       throw new OpError("expired", "The payment request has expired.", { status: 400, description: "simulated: incoming payment expired" });
     }
     const receive = p.incomingAmount!;
-    // Simulated fee of 1%, rounded up to a whole minor unit. The real wallet sets its own fee.
-    const fee = (BigInt(receive.value) + BigInt(99)) / BigInt(100);
+    // Simulated fee (Kindness, 26 Dec: the demo charge is 50 naira). The real wallet sets its own fee.
+    const fee = demoFee(receive);
     const q: MockQuote = {
       id: `${MOCK_HOST}/quotes/${randomUUID()}`,
       walletId: args.wallet.id,
@@ -228,4 +228,19 @@ export async function decideMockConsent(grantId: string, approve: boolean): Prom
 
 export async function getMockGrant(grantId: string): Promise<MockGrant | null> {
   return getStore().get<MockGrant>("mock_grants", grantId);
+}
+
+/**
+ * The demo's simulated charge: the fewest cents that make the naira figure on screen exactly 50 naira more
+ * (naira is shown rounded to the nearest 50). Other currencies: 1%, rounded up. Not a real fee.
+ */
+export function demoFee(receive: Amount): bigint {
+  const n = (a: Amount) => BigInt((nairaOf(a) ?? "0").replace(/,/g, ""));
+  if (receive.assetCode === "USD" && receive.assetScale === 2) {
+    const base = n(receive);
+    for (let f = BigInt(1); f < BigInt(20); f++) {
+      if (n({ ...receive, value: (BigInt(receive.value) + f).toString() }) - base === BigInt(50)) return f;
+    }
+  }
+  return (BigInt(receive.value) + BigInt(99)) / BigInt(100);
 }
