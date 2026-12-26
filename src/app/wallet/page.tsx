@@ -5,7 +5,8 @@ import { AppBar, Icon } from "@/components/ui";
 import { api, errorText, type ApiError } from "@/lib/client";
 import { formatAmount, nairaFee, nairaOf, speakAmount, type Amount } from "@/lib/money";
 import { speechHost, tellDemo } from "@/lib/speechhost";
-import { answerSentence, askingSentence } from "@/lib/voice/sentences";
+import { answerSentence, askingSentence, savingSentence } from "@/lib/voice/sentences";
+import { saveCommand } from "@/lib/voice/command";
 import { BrowserSpeechOutput, HostedSpeechOutput } from "@/lib/speech";
 import { startAuthentication, startRegistration, WebAuthnAbortService } from "@simplewebauthn/browser";
 import { inNativeApp, nativeCreateKey, nativeSign } from "@/lib/native";
@@ -209,6 +210,8 @@ interface RequestView {
   knownPayee: boolean;
   /** The customer asked to send this by voice; no seller asked. */
   outgoing?: boolean;
+  /** "save": the customer is moving money into their own savings. */
+  purpose?: "save" | "invest";
   timesPaidBefore: number;
   requested: Amount;
   debitAmount?: Amount;
@@ -316,6 +319,7 @@ function savePref(key: string, value: string) {
 
 function requestSentence(r: RequestView): string {
   r = { ...r, merchantName: titleCase(r.merchantName) }; // the same name as on screen
+  if (r.purpose === "save" && r.debitAmount && r.receiveAmount) return savingSentence("en", { receive: r.receiveAmount, debit: r.debitAmount });
   if (r.outgoing)
     return r.debitAmount && r.receiveAmount
       ? `You are sending ${speakAmount(r.receiveAmount)} to ${r.merchantName}. ${speakAmount(r.debitAmount)} will leave your account.`
@@ -331,7 +335,9 @@ function requestSentence(r: RequestView): string {
 /** The new-request alert: shown on screen and spoken word for word, so what you hear is what you see. */
 /** Guided demo only: the customer's own Pay Alone voice says these exact words (our fixed server sentences). */
 function demoAlert(r: RequestView): string | null {
-  if (typeof window === "undefined" || speechHost(window) === window || r.outgoing || !r.receiveAmount || !r.debitAmount) return null;
+  if (typeof window === "undefined" || speechHost(window) === window || !r.receiveAmount || !r.debitAmount) return null;
+  if (r.purpose === "save") return `${savingSentence("en", { receive: r.receiveAmount, debit: r.debitAmount })} ${answerSentence("en")}`;
+  if (r.outgoing) return null;
   return `${askingSentence("en", { name: titleCase(r.merchantName), known: Boolean(r.knownPayee), receive: r.receiveAmount, debit: r.debitAmount })} ${answerSentence("en")}`;
 }
 
@@ -1837,10 +1843,10 @@ function Approve({
         aria-describedby="approve-how"
       >
         <span className="pay-head">
-          <Peep name={request.merchantName} size={84} />
+          <Peep name={request.merchantName} size={84} self={request.purpose === "save"} />
           <span className="pay-who">{titleCase(request.merchantName)}</span>
-          <span className="pay-what">{request.outgoing ? "You are sending money" : "is asking you to pay"}</span>
-          {!request.knownPayee && <span className="new-tag">New person</span>}
+          <span className="pay-what">{request.purpose === "save" ? "Your own money, kept for later" : request.outgoing ? "You are sending money" : "is asking you to pay"}</span>
+          {!request.knownPayee && request.purpose !== "save" && <span className="new-tag">New person</span>}
         </span>
         <span className="pay-stack">
           <span className="pay-card lime">
@@ -2043,6 +2049,24 @@ function LiveOverlay({ live }: { live: Live }) {
 
 // ---------- home ----------
 
+/** One short answer: the browser's own recognition and our server's listening at once; the server's words win. */
+async function heardOnce(): Promise<string> {
+  const local = canListenTwice() ? recognizeAlongside() : null;
+  try {
+    const wav = await recordAnswer();
+    if (wav) {
+      const res = await fetch("/api/voice/listen?lang=en", { method: "POST", body: wav, headers: { "content-type": "audio/wav" } });
+      const data = (await res.json().catch(() => ({}))) as { heard?: string };
+      if (data.heard && saveCommand(data.heard)) return data.heard.slice(0, 200);
+      const mine = local ? await Promise.race([local.result, new Promise<string[]>((r) => setTimeout(() => r([]), 1500))]) : [];
+      return (mine.find((t) => saveCommand(t)) ?? data.heard ?? mine[0] ?? "").slice(0, 200);
+    }
+    return local ? ((await local.result)[0] ?? "").slice(0, 200) : await recognizeLocal();
+  } finally {
+    local?.stop();
+  }
+}
+
 function Home(props: {
   customer: CustomerView;
   history: HistoryItem[];
@@ -2068,10 +2092,44 @@ function Home(props: {
   const [note, setNote] = useState("");
   async function talk() {
     setNote("");
+    if (typeof window !== "undefined" && speechHost(window) !== window) return demoCommand();
     if (!(await live.start())) {
       const text = "The voice is not available right now. Please try again in a moment.";
       setNote(text);
       say(text);
+    }
+  }
+  /**
+   * Guided demo: the live conversation needs a judge code, so the microphone button takes one short spoken
+   * command instead. Only savings for now. The amount then comes back from the wallet's quote and is read out
+   * on the approval screen, which still needs the PIN or fingerprint. Voice never moves money.
+   */
+  async function demoCommand() {
+    const ask = "What would you like to do? You can say: put 5,000 naira in my savings.";
+    setNote(ask);
+    warmMic();
+    try {
+      await voice.speak(ask);
+      const heard = await heardOnce();
+      const amount = saveCommand(heard);
+      if (!amount) {
+        const text = heard
+          ? `I heard: ${heard}. I can only put money in your savings in this demo. Press Talk and say: put 5,000 naira in my savings.`
+          : "I did not hear anything. Press Talk and say: put 5,000 naira in my savings.";
+        setNote(text);
+        say(text);
+        return;
+      }
+      setNote(`I heard: ${heard}. Getting the exact amount from your wallet.`);
+      await api("/api/wallet/grow", { method: "POST", body: { action: "save", amount } });
+      props.refresh(); // the approval screen opens and reads the wallet's own amount
+    } catch (e) {
+      const err = errorText(e);
+      const text = err.kind === "unknown" ? "I could not use the microphone. Please press Talk and try again." : err.message;
+      setNote(text);
+      say(text);
+    } finally {
+      releaseMic();
     }
   }
   const openSettings = () => {

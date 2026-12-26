@@ -89,7 +89,8 @@ export class MockGateway implements PaymentsGateway {
     }
     const receive = p.incomingAmount!;
     // Simulated fee (Kindness, 26 Dec: the demo charge is 50 naira). The real wallet sets its own fee.
-    const fee = demoFee(receive);
+    // Moving money into the demo's own savings pot has no charge.
+    const fee = p.walletAddress.endsWith("/demo-savings") ? BigInt(0) : demoFee(receive);
     const q: MockQuote = {
       id: `${MOCK_HOST}/quotes/${randomUUID()}`,
       walletId: args.wallet.id,

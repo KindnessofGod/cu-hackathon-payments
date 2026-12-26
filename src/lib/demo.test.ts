@@ -23,7 +23,7 @@ describe("one-device demo", () => {
     expect(customer.wallet.id.startsWith(MOCK_HOST)).toBe(true);
     const cap = capSummary(customer.cap);
     expect(cap?.status).toBe("active");
-    expect(cap?.limit.value).toBe("10000"); // $100 in cents
+    expect(cap?.limit.value).toBe("100000"); // $1,000 in cents
     expect((await customerFromDeviceToken(deviceToken))?.id).toBe(customer.id);
   });
   it("runs a whole payment on the simulated wallet: seller asks, customer approves, seller sees it received", async () => {
@@ -37,6 +37,18 @@ describe("one-device demo", () => {
     const done = await approveRequest(customer, req.id, proof, "https://example.test");
     expect(done.request.status).toBe("paid");
     expect((await merchantView(req.id)).status).toBe("received");
+  });
+  it("saves into the demo's own pretend savings pot, with no charge, approved by the demo PIN", async () => {
+    const { saveMoney, growSummary } = await import("./grow");
+    const { customer } = await startDemo("https://example.test");
+    const r = await saveMoney(customer, "5000"); // naira
+    const pending = await pendingRequest(customer);
+    expect(pending?.id).toBe(r.id);
+    expect(pending?.purpose).toBe("save");
+    expect(pending?.quote?.debitAmount.value).toBe(pending?.quote?.receiveAmount.value); // no charge
+    const done = await approveRequest(customer, r.id, { method: "demo-pin", pin: "2027", challenge: pending!.approval!.challenge }, "https://example.test");
+    expect(done.request.status).toBe("paid");
+    expect((await growSummary(customer)).saved?.value).toBe(pending?.quote?.receiveAmount.value);
   });
   it("a limit locked with another server key fails the payment cleanly instead of leaving it stuck", async () => {
     const { customer } = await startDemo("https://example.test");

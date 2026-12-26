@@ -9,7 +9,7 @@ import { sign } from "./secret";
 import { getStore } from "./store";
 
 export const DEMO_SELLER_COOKIE = "cw_demo_seller";
-export const DEMO_LIMIT = "100"; // $100 a week, play money
+export const DEMO_LIMIT = "1000"; // $1,000 a week (about 1.35 million naira), play money
 
 /** Creates the simulated customer and sets the weekly limit, so the judge can pay straight away. */
 export async function startDemo(baseUrl: string): Promise<{ customer: Customer; deviceToken: string }> {
