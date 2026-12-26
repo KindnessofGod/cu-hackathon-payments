@@ -620,7 +620,6 @@ input:focus, select:focus { border-color: var(--ink); box-shadow: 0 0 0 4px rgba
 @keyframes pin-up { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
 .takeover .pin-title { margin: 0; font-size: 1.1rem; font-weight: 700; letter-spacing: -0.01em; }
 .takeover .pin-say { margin: 0.2rem auto 0; max-width: 19rem; font-size: 0.85rem; line-height: 1.35; color: rgba(255, 255, 255, 0.72); }
-.takeover .pin-hidden { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 .takeover .pin-dots { display: flex; justify-content: center; gap: 1rem; margin: 0.5rem 0 0.55rem; }
 .takeover .pin-dots span { width: 0.95rem; height: 0.95rem; border-radius: 50%; border: 2px solid rgba(255, 255, 255, 0.55); transition: background .15s, transform .15s, border-color .15s; }
 .takeover .pin-dots span.on { background: var(--lime); border-color: var(--lime); transform: scale(1.12); box-shadow: 0 0 14px rgba(195, 232, 143, 0.6); }

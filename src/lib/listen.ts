@@ -12,7 +12,7 @@ export async function recordAnswer(opts: { maxMs?: number; silenceMs?: number; w
   const maxMs = opts.maxMs ?? 6000;
   const silenceMs = opts.silenceMs ?? 1000;
   const waitForSpeechMs = opts.waitForSpeechMs ?? 5000;
-  const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, channelCount: 1 } });
+  const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: false, autoGainControl: true, channelCount: 1 } });
   const ctx = new AudioContext();
   await ctx.resume();
   const source = ctx.createMediaStreamSource(stream);
@@ -104,7 +104,7 @@ function toWav(samples: Float32Array, rate: number): Blob {
   return new Blob([buf], { type: "audio/wav" });
 }
 
-type Rec = { lang: string; interimResults: boolean; continuous: boolean; onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null; onend: (() => void) | null; onerror: (() => void) | null; start: () => void; stop: () => void };
+type Rec = { lang: string; interimResults: boolean; continuous: boolean; maxAlternatives?: number; onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null; onend: (() => void) | null; onerror: (() => void) | null; start: () => void; stop: () => void };
 
 /** The browser's own speech recognition, used when our hosted listening is not available. Resolves with the words heard, or "". */
 export function recognizeLocal(maxMs = 7000): Promise<string> {
@@ -125,4 +125,40 @@ export function recognizeLocal(maxMs = 7000): Promise<string> {
     r.onend = () => { clearTimeout(t); done?.(); };
     try { r.start(); } catch { clearTimeout(t); resolve(""); }
   });
+}
+
+/** iPhone and iPad: the browser's recognition and our recording cannot share the microphone there. */
+export function canListenTwice(): boolean {
+  if (typeof navigator === "undefined") return false;
+  const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.userAgent.includes("Macintosh") && navigator.maxTouchPoints > 1);
+  const W = window as unknown as { SpeechRecognition?: unknown; webkitSpeechRecognition?: unknown };
+  return !ios && Boolean(W.SpeechRecognition ?? W.webkitSpeechRecognition);
+}
+
+/**
+ * The browser's own recognition, run AT THE SAME TIME as our recording (26 Dec: a lone "pay" kept coming back
+ * from the recording as "PP" or "TPP"). Gives every guess the browser has (up to 5), so "pay" is found even
+ * when it is not the first guess. stop() ends it early.
+ */
+export function recognizeAlongside(maxMs = 7000): { result: Promise<string[]>; stop: () => void } {
+  const W = window as unknown as { SpeechRecognition?: new () => Rec; webkitSpeechRecognition?: new () => Rec };
+  const C = W.SpeechRecognition ?? W.webkitSpeechRecognition;
+  if (!C) return { result: Promise.resolve([]), stop: () => {} };
+  const r = new C();
+  const result = new Promise<string[]>((resolve) => {
+    let said: string[] = [];
+    r.lang = "en-NG";
+    r.interimResults = false;
+    r.continuous = false;
+    r.maxAlternatives = 5;
+    r.onresult = (e) => {
+      const first = e.results[0];
+      said = first ? Array.from(first, (a) => a.transcript) : [];
+    };
+    const t = setTimeout(() => { try { r.stop(); } catch { /* already stopped */ } }, maxMs);
+    r.onend = () => { clearTimeout(t); resolve(said); };
+    r.onerror = () => { clearTimeout(t); resolve(said); };
+    try { r.start(); } catch { clearTimeout(t); resolve([]); }
+  });
+  return { result, stop: () => { try { r.stop(); } catch { /* already stopped */ } } };
 }
