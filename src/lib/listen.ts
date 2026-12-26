@@ -7,12 +7,38 @@ export function canListen(): boolean {
 }
 
 const TARGET_RATE = 16000;
+const MIC: MediaStreamConstraints = { audio: { echoCancellation: true, noiseSuppression: false, autoGainControl: true, channelCount: 1 } };
+
+// 26 Dec root cause: each answer opened the microphone fresh, right after the app finished speaking. The echo
+// canceller and gain control start cold on a new microphone and need about half a second to settle, so the first
+// word was mangled ("pay" came back as "PP", "TPP", "Pipi"; "Faptos, I said pay now" kept only the later words).
+// Now the microphone opens BEFORE the app reads the request and stays open for the whole conversation, so it has
+// settled (and heard the app's own voice) by the time the customer answers.
+let warm: Promise<MediaStream> | null = null;
+
+/** Open the microphone ahead of time and keep it open until releaseMic(). Not on iPhone/iPad (it changes the audio route there). */
+export function warmMic(): void {
+  if (warm || !canListen() || isIos()) return;
+  warm = navigator.mediaDevices.getUserMedia(MIC);
+  warm.catch(() => { warm = null; });
+}
+
+export function releaseMic(): void {
+  const w = warm;
+  warm = null;
+  void w?.then((st) => st.getTracks().forEach((t) => t.stop()), () => {});
+}
+
+function isIos(): boolean {
+  return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.userAgent.includes("Macintosh") && navigator.maxTouchPoints > 1);
+}
 
 export async function recordAnswer(opts: { maxMs?: number; silenceMs?: number; waitForSpeechMs?: number } = {}): Promise<Blob | null> {
   const maxMs = opts.maxMs ?? 6000;
   const silenceMs = opts.silenceMs ?? 1000;
   const waitForSpeechMs = opts.waitForSpeechMs ?? 5000;
-  const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: false, autoGainControl: true, channelCount: 1 } });
+  const shared = warm;
+  const stream = shared ? await shared : await navigator.mediaDevices.getUserMedia(MIC);
   const ctx = new AudioContext();
   await ctx.resume();
   const source = ctx.createMediaStreamSource(stream);
@@ -49,7 +75,7 @@ export async function recordAnswer(opts: { maxMs?: number; silenceMs?: number; w
   await done;
   node.disconnect();
   source.disconnect();
-  stream.getTracks().forEach((t) => t.stop());
+  if (!shared) stream.getTracks().forEach((t) => t.stop());
   const rate = ctx.sampleRate;
   await ctx.close();
   if (!heardSpeech) return null;
@@ -130,9 +156,8 @@ export function recognizeLocal(maxMs = 7000): Promise<string> {
 /** iPhone and iPad: the browser's recognition and our recording cannot share the microphone there. */
 export function canListenTwice(): boolean {
   if (typeof navigator === "undefined") return false;
-  const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.userAgent.includes("Macintosh") && navigator.maxTouchPoints > 1);
   const W = window as unknown as { SpeechRecognition?: unknown; webkitSpeechRecognition?: unknown };
-  return !ios && Boolean(W.SpeechRecognition ?? W.webkitSpeechRecognition);
+  return !isIos() && Boolean(W.SpeechRecognition ?? W.webkitSpeechRecognition);
 }
 
 /**

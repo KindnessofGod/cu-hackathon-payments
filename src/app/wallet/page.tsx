@@ -9,7 +9,7 @@ import { answerSentence, askingSentence } from "@/lib/voice/sentences";
 import { BrowserSpeechOutput, HostedSpeechOutput } from "@/lib/speech";
 import { startAuthentication, startRegistration, WebAuthnAbortService } from "@simplewebauthn/browser";
 import { inNativeApp, nativeCreateKey, nativeSign } from "@/lib/native";
-import { canListen, canListenTwice, recognizeAlongside, recognizeLocal, recordAnswer } from "@/lib/listen";
+import { canListen, canListenTwice, recognizeAlongside, recognizeLocal, recordAnswer, releaseMic, warmMic } from "@/lib/listen";
 import { intentOf, type Intent } from "@/lib/voice/intent";
 import { LIVE_KEY, stageBrief, stageOpen, stageSend, stageStatus } from "@/lib/stage";
 import { startMirror } from "@/lib/mirror";
@@ -1465,6 +1465,15 @@ function Approve({
    */
   async function askByVoice(): Promise<void> {
     if (busy || !ready || hearing) return;
+    warmMic(); // open the microphone before the request is read, so it has settled when the customer answers
+    try {
+      await askByVoiceTurns();
+    } finally {
+      releaseMic();
+    }
+  }
+
+  async function askByVoiceTurns(): Promise<void> {
     const MAX_TURNS = 8;
     const prompt = "To pay, say pay, or press Approve payment. To refuse, say no, or press Refuse.";
     setMessage(`${sentence}${consentNote} ${prompt}`);
