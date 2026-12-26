@@ -9,7 +9,7 @@ import { answerSentence, askingSentence } from "@/lib/voice/sentences";
 import { BrowserSpeechOutput, HostedSpeechOutput } from "@/lib/speech";
 import { startAuthentication, startRegistration, WebAuthnAbortService } from "@simplewebauthn/browser";
 import { inNativeApp, nativeCreateKey, nativeSign } from "@/lib/native";
-import { canListen, recognizeLocal, recordAnswer } from "@/lib/listen";
+import { canListen, canListenTwice, recognizeAlongside, recognizeLocal, recordAnswer } from "@/lib/listen";
 import { intentOf, type Intent } from "@/lib/voice/intent";
 import { LIVE_KEY, stageBrief, stageOpen, stageSend, stageStatus } from "@/lib/stage";
 import { startMirror } from "@/lib/mirror";
@@ -1415,6 +1415,28 @@ function Approve({
   async function hear(): Promise<{ intent: Intent; heard: string }> {
     setHearing("listening");
     // Once hosted listening has failed, use the browser's own recognition for the rest of this request (no second wait).
+    // Two listeners at once where the device allows it: the browser's own recognition (every guess it has) and our
+    // recording sent to the server. The first clear "pay" or "no" wins.
+    if (!localOnly.current && canListenTwice()) {
+      const local = recognizeAlongside();
+      const fromLocal = local.result.then((all) => {
+        const hit = all.map((t) => ({ t, i: intentOf(t, prefs.lang) })).find((x) => x.i !== "unclear");
+        return { intent: hit?.i ?? ("unclear" as Intent), heard: (hit?.t ?? all[0] ?? "").slice(0, 200) };
+      });
+      const fromServer = (async () => {
+        const wav = await recordAnswer();
+        if (!wav) return { intent: "unclear" as Intent, heard: "" };
+        setHearing("thinking");
+        const res = await fetch(`/api/voice/listen?lang=${prefs.lang}`, { method: "POST", body: wav, headers: { "content-type": "audio/wav" } });
+        const data = (await res.json().catch(() => ({}))) as { intent?: Intent; heard?: string };
+        return { intent: data.intent ?? ("unclear" as Intent), heard: data.heard ?? "" };
+      })().catch(() => ({ intent: "unclear" as Intent, heard: "" }));
+      const clear = (p: Promise<{ intent: Intent; heard: string }>) => p.then((r) => (r.intent !== "unclear" ? r : new Promise<never>(() => {})));
+      const both = Promise.all([fromLocal, fromServer]).then(([l, s]) => (s.heard ? s : l));
+      const said = await Promise.race([clear(fromLocal), clear(fromServer), both]);
+      local.stop();
+      return said;
+    }
     if (!localOnly.current) {
       const wav = await recordAnswer();
       if (!wav) return fallbackHear();
