@@ -2,9 +2,10 @@
 // Re-check against the legal safety rule whenever a feature, provider or cookie is added.
 export type Section = { h: string; b: (string | string[])[]; table?: string[][] };
 export type LegalDoc = { title: string; intro: string; sections: Section[] };
-export const LEGAL_UPDATED = "25 December 2026";
+export const LEGAL_UPDATED = "26 December 2026";
 export const LEGAL_EMAIL = "kindness@ikangrowthenterprise.com.ng";
-export const legal: Record<"privacy" | "terms" | "refunds" | "cookies" | "accessibility" | "deletion" | "contact", LegalDoc> = {
+export const LEGAL_PHONE = "0810 301 6096";
+export const legal: Record<"privacy" | "terms" | "refunds" | "cookies" | "accessibility" | "deletion" | "contact" | "esign", LegalDoc> = {
   "privacy": {
     "title": "Privacy policy",
     "intro": "How Pay Alone handles your personal data on the Pay Alone website and demo (payalone.tech). Written to follow the Nigeria Data Protection Act 2023, with extra rights for visitors from the UK and EU (GDPR) and US states.",
@@ -12,7 +13,7 @@ export const legal: Record<"privacy" | "terms" | "refunds" | "cookies" | "access
       {
         "h": "Who we are",
         "b": [
-          "Pay Alone is run by IKAN GROWTH ENTERPRISE, a business name registered with the Corporate Affairs Commission of Nigeria (registration 8629634), Lagos State, Nigeria. We are the data controller. Contact: kindness@ikangrowthenterprise.com.ng."
+          "Pay Alone is a product of IKAN LABS TECHNOLOGIES LIMITED, a software company registered with the Corporate Affairs Commission of Nigeria (RC 10089712), Lagos, Nigeria. We do not hold customer money. Real payments will be carried out by licensed partners, named on this site once they are live. IKAN LABS TECHNOLOGIES LIMITED is the data controller. Contact: kindness@ikangrowthenterprise.com.ng or 0810 301 6096."
         ]
       },
       {
@@ -34,7 +35,8 @@ export const legal: Record<"privacy" | "terms" | "refunds" | "cookies" | "access
             "Name, phone number and email, if you give them: to set up your account and reply to you (contract).",
             "Payment and accounting records you create, such as payee, amount and time: to do what you ask and keep records the law requires (contract and legal obligation).",
             "What you say or type to Pay Alone or Sophie: to understand your request. Voice is turned into text; we do not keep voice recordings (contract). Microphone use needs your permission each time.",
-            "Identity details (such as BVN) only when real-money services need them. They are passed to our licensed partner for checking; we keep the result, not a copy (legal obligation).",
+            "Identity details (BVN or NIN) only when a payment account needs them. They are passed to the licensed partner for checking. We do not keep the full number: we keep the result, the last 4 digits and a scrambled code that stops one identity being used for two accounts (legal obligation).",
+            "Approximate location worked out from your IP address: to estimate your country, limit abuse and flag possible fraud (legitimate interest). We do not collect precise GPS location.",
             "Basic device and log data, and page-view counts: to keep the service safe and working (legitimate interest)."
           ]
         ]
@@ -80,7 +82,7 @@ export const legal: Record<"privacy" | "terms" | "refunds" | "cookies" | "access
             "Nigeria (NDPA 2023): access, correction, deletion, objection, restriction, withdrawing consent, and moving your data. You may complain to the Nigeria Data Protection Commission (ndpc.gov.ng).",
             "UK and EU (GDPR): the same rights, and you may complain to your local data protection authority.",
             "California and other US states: you may ask to know, delete or correct your data. We do not sell or share personal data for advertising, and we will not treat you worse for asking.",
-            "To use any right, email kindness@ikangrowthenterprise.com.ng or use the Delete my data page. We reply within 30 days."
+            "To use any right, email kindness@ikangrowthenterprise.com.ng, call 0810 301 6096 or use the Delete my data page. We reply within 30 days."
           ]
         ]
       },
@@ -117,7 +119,7 @@ export const legal: Record<"privacy" | "terms" | "refunds" | "cookies" | "access
       {
         "h": "1. Who we are",
         "b": [
-          "Pay Alone is run by IKAN GROWTH ENTERPRISE, a business name registered with the Corporate Affairs Commission of Nigeria (registration 8629634), Lagos State, Nigeria. Contact: kindness@ikangrowthenterprise.com.ng. By using Pay Alone you agree to these terms."
+          "Pay Alone is a product of IKAN LABS TECHNOLOGIES LIMITED, a software company registered with the Corporate Affairs Commission of Nigeria (RC 10089712), Lagos, Nigeria. We do not hold customer money. Real payments will be carried out by licensed partners, named on this site once they are live. In these terms, \"we\" means that company. Contact: kindness@ikangrowthenterprise.com.ng or 0810 301 6096. By using Pay Alone you agree to these terms."
         ]
       },
       {
@@ -201,7 +203,13 @@ export const legal: Record<"privacy" | "terms" | "refunds" | "cookies" | "access
         ]
       },
       {
-        "h": "14. Law",
+        "h": "14. Agreeing electronically",
+        "b": [
+          "Where we ask you to tap \"I agree\", or press the key we name, that counts as your signature. See Electronic signature consent."
+        ]
+      },
+      {
+        "h": "15. Law",
         "b": [
           "These terms are governed by the laws of the Federal Republic of Nigeria. We will try to settle disputes by talking first. This pre-launch version awaits review by a Nigerian lawyer."
         ]
@@ -403,13 +411,19 @@ export const legal: Record<"privacy" | "terms" | "refunds" | "cookies" | "access
       {
         "h": "Operator",
         "b": [
-          "Pay Alone is run by IKAN GROWTH ENTERPRISE, a business name registered with the Corporate Affairs Commission of Nigeria (registration 8629634), Lagos State, Nigeria."
+          "Pay Alone is a product of IKAN LABS TECHNOLOGIES LIMITED, a software company registered with the Corporate Affairs Commission of Nigeria (RC 10089712), Lagos, Nigeria. We do not hold customer money. Real payments will be carried out by licensed partners, named on this site once they are live."
         ]
       },
       {
         "h": "Email",
         "b": [
           "kindness@ikangrowthenterprise.com.ng. We reply within 2 working days."
+        ]
+      },
+      {
+        "h": "Phone",
+        "b": [
+          "0810 301 6096."
         ]
       },
       {
@@ -421,7 +435,68 @@ export const legal: Record<"privacy" | "terms" | "refunds" | "cookies" | "access
       {
         "h": "Postal address",
         "b": [
-          "Lagos State, Nigeria. A full registered address will be added before launch."
+          "IKAN LABS TECHNOLOGIES LIMITED (RC 10089712), Lagos, Nigeria."
+        ]
+      }
+    ]
+  },
+  "esign": {
+    "title": "Electronic signature consent",
+    "intro": "How agreeing by a tap or a key press works when Pay Alone asks you to accept an agreement.",
+    "sections": [
+      {
+        "h": "Who this is with",
+        "b": [
+          "Pay Alone is a product of IKAN LABS TECHNOLOGIES LIMITED, a software company registered with the Corporate Affairs Commission of Nigeria (RC 10089712), Lagos, Nigeria."
+        ]
+      },
+      {
+        "h": "What counts as your signature",
+        "b": [
+          "When Pay Alone shows or reads you an agreement and asks you to agree, tapping \"I agree\", or pressing the key we name for agreeing, is your electronic signature. You agree that it has the same effect as signing on paper. Nigerian law, including section 93 of the Evidence Act 2011 as amended, recognises electronic signatures."
+        ]
+      },
+      {
+        "h": "What it covers",
+        "b": [
+          [
+            "Our terms of use and any other agreement with IKAN LABS TECHNOLOGIES LIMITED that asks you to agree.",
+            "The licensed partner's account agreement, when real-money services are live. That agreement is between you and the partner. We name the partner and show or read you its agreement before asking you to agree."
+          ]
+        ]
+      },
+      {
+        "h": "Before you agree",
+        "b": [
+          [
+            "Read or listen to the whole agreement. You can ask to hear it again.",
+            "Agree only for yourself. Someone may read it to you, but the tap or key press must be your own choice.",
+            "If you do not agree, do not tap. The service that needs the agreement will not be available to you."
+          ]
+        ]
+      },
+      {
+        "h": "It does not approve payments",
+        "b": [
+          "Agreeing to terms never sends money. Each payment needs its own approval. Never tell anyone your PIN."
+        ]
+      },
+      {
+        "h": "Your record and copy",
+        "b": [
+          "When you agree to an account agreement, we record the version and the time. Ask us for a copy of anything you agreed to."
+        ]
+      },
+      {
+        "h": "Paper, and changing your mind",
+        "b": [
+          "You may ask for a paper copy or another way to agree; for a partner's agreement, the partner's rules apply. You can stop using electronic signature for future agreements by telling us. This does not undo agreements or payments already made."
+        ]
+      },
+      {
+        "h": "Contact",
+        "b": [
+          "Email kindness@ikangrowthenterprise.com.ng or call 0810 301 6096."
         ]
       }
     ]
